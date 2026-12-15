@@ -151,41 +151,28 @@ jobs:
       - uses: actions/checkout@v6
         with:
           submodules: 'recursive'
-      - name: Install Prerequisites
-        shell: bash
-        run: |
-          if [[ ${{ matrix.config }} == "sitl" ]]; then
-            export DO_AP_STM_ENV=0
-          fi
-          Tools/environment_install/install-prereqs-mac.sh -y
-          source ~/.bash_profile
-      # Put ccache into github cache for faster build
-      - name: Prepare ccache timestamp
-        id: ccache_cache_timestamp
-        shell: bash
-        run: |
-          NOW=$(date -u +"%F-%T")
-          echo "timestamp=${NOW}" >> $GITHUB_OUTPUT
-      - name: ccache cache files
-        uses: actions/cache@v5
+      # Use binary tools instead of building Homebrew's LLVM dependencies on Intel.
+      - uses: actions/setup-python@v6
         with:
-          path: ~/.ccache
-          key: ${{github.workflow}}-ccache-${{runner.arch}}-${{matrix.config}}-${{steps.ccache_cache_timestamp.outputs.timestamp}}
-          restore-keys: ${{github.workflow}}-ccache-${{runner.arch}}-${{matrix.config}}-
-      - name: setup ccache
+          python-version: '3.11'
+      - name: Install build dependencies
         run: |
-          . .github/workflows/ccache.env
+          python -m pip install setuptools wheel lxml pymavlink pyserial empy==3.3.4 dronecan intelhex pyyaml pexpect
+      - name: Install STM32 toolchain
+        if: matrix.config == 'CubeOrange'
+        shell: bash
+        run: |
+          toolchain=gcc-arm-none-eabi-10-2020-q4-major
+          archive="$RUNNER_TEMP/$toolchain-mac.tar.bz2"
+          curl -fsSL --retry 3 "https://firmware.ardupilot.org/Tools/STM32-tools/$toolchain-mac.tar.bz2" -o "$archive"
+          tar -xjf "$archive" -C "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/$toolchain/bin" >> "$GITHUB_PATH"
       - name: test build ${{matrix.config}}
         env:
           CI_BUILD_TARGET: ${{matrix.config}}
         shell: bash
         run: |
-          source ~/.bash_profile
-          PATH="/github/home/.local/bin:$PATH"
-          echo $PATH
           ./waf configure --board ${{matrix.config}}
           ./waf
           ./waf configure --board ${{matrix.config}} --debug
           ./waf
-          ccache -s
-          ccache -z
