@@ -17068,7 +17068,8 @@ return update, 1000
             self.PositionWhenGPSIsZero,
             self.DynamicRpmNotches, # Do not add attempts to this - failure is sign of a bug
             self.DynamicRpmNotchesRateThread,
-            self.RateThreadPostFilterGyroLog,
+            # Full-rate gyro samples can overrun the SITL file writer at 100x.
+            Test(self.RateThreadPostFilterGyroLog, speedup=5),
             self.PIDNotches,
             self.mission_NAV_LOITER_TURNS,
             self.mission_NAV_LOITER_TURNS_off_center,
@@ -17117,7 +17118,8 @@ return update, 1000
             self.Callisto,
             self.PerfInfo,
             self.ModeAllowsEntryWhenNoPilotInput,
-            self.Replay,
+            # Replay needs a lossless log even on a loaded CI runner.
+            Test(self.Replay, speedup=5),
             self.FETtecESC,
             self.ProximitySensors,
             self.GroundEffectCompensation_touchDownExpected,
