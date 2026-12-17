@@ -13815,6 +13815,55 @@ class AutoTestCopter(vehicle_test_suite.TestSuite):
 
         self.progress("Sprayer OK")
 
+    def SkybrushOptions(self):
+        """Check CollMot opt-in behaviour and persistence across a restart."""
+        self.assert_parameter_value("CM_FLOCK_OPTIONS", 0)
+        self.assert_parameter_value("FS_EKF_ACTION", 1)
+        self.set_parameters({
+            "CM_FLOCK_OPTIONS": 2,
+            "FS_THR_ENABLE": 3,
+            "FS_OPTIONS": 0,
+        })
+        self.reboot_sitl()
+        self.assert_parameter_value("CM_FLOCK_OPTIONS", 2)
+        self.takeoff(5, mode="GUIDED")
+        self.context_collect("STATUSTEXT")
+        self.set_parameter("SIM_RC_FAIL", 1)
+        self.wait_statustext("Radio Failsafe - Continuing Guided Mode", timeout=10, check_context=True)
+        self.assert_mode_is("GUIDED")
+        self.set_parameter("SIM_RC_FAIL", 0)
+        self.wait_statustext("Radio Failsafe Cleared", timeout=10, check_context=True)
+
+        # The yaw option alone must not override the radio failsafe.
+        self.set_parameter("CM_FLOCK_OPTIONS", 4)
+        self.set_parameter("WP_YAW_BEHAVIOR", 1)
+        self.fly_guided_move_local(0, 0, 5)
+        self.guided_achieve_heading(90)
+        self.fly_guided_move_local(15, 0, 5)
+        self.assert_heading(90, accuracy=10)
+        self.set_parameter("SIM_RC_FAIL", 1)
+        self.wait_mode("LAND", timeout=10)
+        self.wait_disarmed()
+        self.set_parameter("SIM_RC_FAIL", 0)
+
+    def SkybrushEKF(self):
+        """Check the optional EKF action in an armed position mode on the ground."""
+        self.set_parameters({
+            "DISARM_DELAY": 0,
+            "FS_DR_ENABLE": 0,
+            "FS_EKF_ACTION": 42,
+        })
+        self.zero_throttle()
+        self.change_mode("LOITER")
+        self.wait_ready_to_arm()
+        self.arm_vehicle()
+        self.context_collect("STATUSTEXT")
+        self.set_parameter("SIM_GPS1_ENABLE", 0)
+        self.wait_statustext("EKF Failsafe: forced disarm", timeout=60, check_context=True)
+        self.wait_disarmed(timeout=5)
+        self.set_parameter("SIM_GPS1_ENABLE", 1)
+        self.reboot_sitl()
+
     def SkybrushShow(self):
         """Check SHOW preflight, telemetry, lights-only authorization and flight."""
         fixture_dir = pathlib.Path(self.rootdir()) / "modules/libskybrush/test/fixtures"
@@ -13879,6 +13928,10 @@ class AutoTestCopter(vehicle_test_suite.TestSuite):
             extended = self.assert_receive_message("DATA96", timeout=8)
             if extended.type != 0x5b or extended.len <= 14 or self.armed():
                 raise NotAchievedException("Missing extended SHOW status or unexpected arming")
+            # In drone_show_extended_status_t the configuration hash follows the trajectory index.
+            config_hash = (int(self.get_parameter("SHOW_CFG_HASH_HI")) << 16) | int(self.get_parameter("SHOW_CFG_HASH_LO"))
+            if extended.len < 52 or not config_hash or int.from_bytes(extended.data[48:52], "little") != config_hash:
+                raise NotAchievedException("SHOW configuration hash missing or inconsistent with DATA96")
             self.set_parameter("SHOW_START_AUTH", 0)
             self.set_parameter("SHOW_START_TIME", -1)
             self.change_mode("STABILIZE")
@@ -13955,6 +14008,8 @@ class AutoTestCopter(vehicle_test_suite.TestSuite):
              self.NavDelay,
              self.GuidedSubModeChange,
              self.SkybrushShow,
+             self.SkybrushOptions,
+             self.SkybrushEKF,
              self.MAV_CMD_CONDITION_YAW,
              self.LoiterToAlt,
              self.PayloadPlaceMission,

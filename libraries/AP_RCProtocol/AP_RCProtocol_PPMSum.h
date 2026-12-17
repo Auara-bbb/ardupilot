@@ -27,6 +27,9 @@ public:
     AP_RCProtocol_PPMSum(AP_RCProtocol &_frontend) : AP_RCProtocol_Backend(_frontend) {}
     void process_pulse(uint32_t width_s0, uint32_t width_s1) override;
 private:
+#ifdef COLLMOT_HACKS_FRSKY_SHORTER_FINAL_PPMSUM_PULSE
+    bool _previous_short_pulse = false;
+#endif
     // state of ppm decoder
     struct {
         int8_t _channel_counter;

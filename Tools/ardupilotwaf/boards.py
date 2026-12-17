@@ -807,6 +807,10 @@ class SITLBoard(Board):
 
         env.BOARD_CLASS = "SITL"
 
+        # Apple linkers require aligned pointers. Keep the packed layout for ELF decoders.
+        if cfg.env.DEST_OS == 'darwin':
+            env.DEFINES.update(AP_FWVERSION_UNPACKED=1)
+
         cfg.define('AP_SIM_ENABLED', 1)
         cfg.define('HAL_WITH_SPI', 1)
         cfg.define('HAL_WITH_RAMTRON', 1)

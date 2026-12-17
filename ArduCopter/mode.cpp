@@ -631,6 +631,10 @@ bool Mode::_TakeOff::triggered_ms(const float target_climb_rate_ms) const
 
 bool Mode::is_disarmed_or_landed() const
 {
+    //返回true如果无人机没有解锁或已经降落，否则返回false
+    //！motors->armed()表示无人机电机没有解锁，
+    //!copter.ap.auto_armed已经解锁，但还没有进入“自动起飞/已推油门”的状态。，
+    //copter.ap.land_complete表示无人机已经降落。
     if (!motors->armed() || !copter.ap.auto_armed || copter.ap.land_complete) {
         return true;
     }

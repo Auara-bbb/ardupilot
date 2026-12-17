@@ -57,7 +57,9 @@ jobs:
           set -eo pipefail
           export PATH="/github/home/.local/bin:$PATH"
           export BUILDLOGS="$GITHUB_WORKSPACE/buildlogs"
-          python3 -u Tools/autotest/autotest.py --speedup=5 test.Copter.SkybrushShow 2>&1 | tee "$BUILDLOGS/show.log"
+          python3 -u Tools/autotest/autotest.py --speedup=5 \
+            test.Copter.SkybrushShow test.Copter.SkybrushOptions test.Copter.SkybrushEKF \
+            2>&1 | tee "$BUILDLOGS/show.log"
 
       - name: Upload test logs
         if: always()
@@ -104,6 +106,8 @@ jobs:
             > build/firmware-symbols.txt
 
           grep -F 'ModeDroneShow::run()' \
+            build/firmware-symbols.txt
+          grep -F 'AC_CollMotFlockCtrl::var_info' \
             build/firmware-symbols.txt
 
       - name: Prepare firmware

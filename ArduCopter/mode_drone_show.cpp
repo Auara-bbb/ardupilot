@@ -368,139 +368,140 @@ void ModeDroneShow::wait_for_start_time_start()
 // waits for the start time of the show
 void ModeDroneShow::wait_for_start_time_run()
 {
-    AC_DroneShowManager_Copter& show_manager = copter.g2.drone_show_manager;
-    float time_until_takeoff_sec = show_manager.get_time_until_takeoff_sec();
-    float time_since_takeoff_sec = -time_until_takeoff_sec;
-    const float latest_takeoff_attempt_after_scheduled_takeoff_time_in_seconds = 5.0f;
+    AC_DroneShowManager_Copter& show_manager = copter.g2.drone_show_manager;//得到 show_manager对象
+    float time_until_takeoff_sec = show_manager.get_time_until_takeoff_sec();//得到距离起飞的时间
+    float time_since_takeoff_sec = -time_until_takeoff_sec;//得到距离起飞的时间
+    const float latest_takeoff_attempt_after_scheduled_takeoff_time_in_seconds = 5.0f;//起飞之后超时允许之后的5秒内尝试起飞
 
-    if (show_manager.is_collective_rth_triggered()) {
+    if (show_manager.is_collective_rth_triggered()) {//如果集体返航被触发
         // if collective RTH was triggered, we should not continue with the
         // takeoff but rather land immediately
-        landing_start();
+        landing_start();//开始降落
         return;
     }
 
     // Drone is in standby so keep all I terms in controllers at zero
-    attitude_control->reset_yaw_target_and_rate();
-    attitude_control->reset_rate_controller_I_terms();
-    pos_control->NED_standby_reset();
+    attitude_control->reset_yaw_target_and_rate();//重置偏航目标和速率
+    attitude_control->reset_rate_controller_I_terms();//重置速率控制器的积分项
+    pos_control->NED_standby_reset();//重置NED位置控制器的积分项
 
     // Force attitude controller to zero target angles and yaw rate in case it
     // received something else from somewhere before we switched to this mode
-    attitude_control->input_euler_angle_roll_pitch_euler_rate_yaw_cd(0.0f, 0.0f, 0.0f);
+    attitude_control->input_euler_angle_roll_pitch_euler_rate_yaw_cd(0.0f, 0.0f, 0.0f);//输入欧拉角滚转俯仰偏航速率为0
 
     // This is copied from ModeStabilize::run() -- it is needed to allow the
     // user to turn on the motors and spin them up while idling on the ground.
     // The part that allows unlimited throttle is removed; we allow unlimited
     // throttle only if we somehow ended up in the air for some strange reason
-    if (!motors->armed()) {
-        motors->set_desired_spool_state(AP_Motors::DesiredSpoolState::SHUT_DOWN);
-    } else if (!copter.ap.land_complete) {
-        motors->set_desired_spool_state(AP_Motors::DesiredSpoolState::THROTTLE_UNLIMITED);
+    if (!motors->armed()) {//如果电机没有启动
+        motors->set_desired_spool_state(AP_Motors::DesiredSpoolState::SHUT_DOWN);//设置电机状态为关闭
+    } else if (!copter.ap.land_complete) {//如果无人机没有降落
+        motors->set_desired_spool_state(AP_Motors::DesiredSpoolState::THROTTLE_UNLIMITED);//设置电机状态为无限油门
     } else {
-        motors->set_desired_spool_state(AP_Motors::DesiredSpoolState::GROUND_IDLE);
+        motors->set_desired_spool_state(AP_Motors::DesiredSpoolState::GROUND_IDLE);//设置电机状态为地面空闲
     }
 
-    if (time_since_takeoff_sec > latest_takeoff_attempt_after_scheduled_takeoff_time_in_seconds + 1) {
+    //超时之后的处理逻辑
+    if (time_since_takeoff_sec > latest_takeoff_attempt_after_scheduled_takeoff_time_in_seconds + 1) {//如果距离起飞时间超过5秒+1秒
         // We are late to the party, just move to the landed or poshold state.
         // The +1 second is needed to ensure that we show a "giving up"
         // failure message below
-        if (is_disarmed_or_landed()) {
-            landed_start();
-        } else {
+        if (is_disarmed_or_landed()) {//如果无人机没有解锁或已经降落
+            landed_start();//开始降落
+        } else {//如果无人机上锁或者已经起飞
             // In theory, this branch should not happen because we don't move to
             // the "wait for start time" phase if we are flying
-            loiter_start();
+            loiter_start();//开始悬停
         }
-    } else {
-        if (time_until_takeoff_sec <= 10) {
-            if (!_preflight_calibration_done) {
+    } else {//如果距离起飞时间没有超过5秒+1秒
+        if (time_until_takeoff_sec <= 10) {//如果距离起飞时间小于等于10秒
+            if (!_preflight_calibration_done) {//如果预飞行校准没有完成
                 // We calibrate the barometer 10 seconds before our takeoff time.
                 //
                 // Preflight calibration does not hurt anyone so we don't need the
                 // takeoff authorization for this
 
                 // This is copied from GCS_MAVLINK::_handle_command_preflight_calibration_baro()
-                AP::baro().update_calibration();
+                AP::baro().update_calibration();//更新气压计校准
 
-                _preflight_calibration_done = true;
+                _preflight_calibration_done = true;//标记预飞行校准已经完成
             }
 
-            if (!_home_position_set) {
+            if (!_home_position_set) {//如果家位置没有设置
                 // Update our home to the current location so we have zero AGL
-                if (!try_to_update_home_position()) {
-                    gcs().send_text(MAV_SEVERITY_CRITICAL, "Could not set home position, giving up");
-                    AP::logger().Write_Error(LogErrorSubsystem::NAVIGATION, LogErrorCode::FAILED_TO_INITIALISE);
-                    error_start();
+                if (!try_to_update_home_position()) {//尝试更新家位置，如果失败
+                    gcs().send_text(MAV_SEVERITY_CRITICAL, "Could not set home position, giving up");//发送消息到地面站，严重错误，无法设置家位置，放弃
+                    AP::logger().Write_Error(LogErrorSubsystem::NAVIGATION, LogErrorCode::FAILED_TO_INITIALISE);//记录错误，导航子系统，初始化失败
+                    error_start();//进入错误状态
                 } else {
-                    _home_position_set = true;
+                    _home_position_set = true;//标记家位置已经设置
                 }
             }
         } else {
             // We still have plenty of time until takeoff so note that we haven't
             // done the preflight calibration and haven't set the home position.
-            _preflight_calibration_done = false;
-            _home_position_set = false;
+            _preflight_calibration_done = false;//标记预飞行校准没有完成
+            _home_position_set = false;//标记家位置没有设置
         }
 
         // Handle starting or stopping the motors depending on the authorization
-        if (show_manager.has_authorization_to_start_motors()) {
+        if (show_manager.has_authorization_to_start_motors()) {//如果有授权启动电机
             if (
                 _motors_started && !motors->armed() &&
-                AP::arming().last_disarm_method() == AP_Arming::Method::DISARMDELAY
+                AP::arming().last_disarm_method() == AP_Arming::Method::DISARMDELAY//如果电机已经启动，但是没有解锁，并且上次解锁方法是延迟解锁
             ) {
                 // ArduCopter disarmed the motors because the drone was idling
                 // on the ground for too long, typically because the takeoff was
                 // postponed. Start them again in the usual way, before the
                 // takeoff
-                _motors_started = false;
+                _motors_started = false;//标记电机没有启动
             }
 
-            if (_motors_started && time_until_takeoff_sec > get_auto_disarm_delay_sec()) {
+            if (_motors_started && time_until_takeoff_sec > get_auto_disarm_delay_sec()) {//如果电机已经启动，并且距离起飞时间大于自动解锁延迟时间
                 // The takeoff was postponed (e.g., the show was suspended) so
                 // much that ArduCopter would disarm the motors anyway before
                 // the takeoff. Stop them now; they are started again before
                 // the new takeoff time
-                stop_motors_if_started();
+                stop_motors_if_started();//停止电机
             }
 
-            if (time_until_takeoff_sec <= get_motor_start_lead_time_sec() && !_motors_started) {
+            if (time_until_takeoff_sec <= get_motor_start_lead_time_sec() && !_motors_started) {//如果距离起飞时间小于等于电机启动提前时间，并且电机没有启动
                 // We attempt to start the motors 8 seconds before our takeoff time
                 // (or earlier with a short auto-disarm delay), and we keep on doing
                 // so until 5 seconds after the takeoff time, when we give up.
                 //
                 // No need to set the home position once again; arming the motors
                 // will reset AGL to zero.
-                if (time_since_takeoff_sec < latest_takeoff_attempt_after_scheduled_takeoff_time_in_seconds) {
-                    if (try_to_start_motors_if_prepared_to_take_off()) {
+                if (time_since_takeoff_sec < latest_takeoff_attempt_after_scheduled_takeoff_time_in_seconds) {//如果距离起飞时间小于5秒
+                    if (try_to_start_motors_if_prepared_to_take_off()) {//尝试启动电机，如果成功
                         // Great, motors started
-                        _motors_started = true;
+                        _motors_started = true;//标记电机已经启动
                     }
-                } else {
-                    gcs().send_text(MAV_SEVERITY_CRITICAL, "Failed to start motors, giving up");
-                    AP::logger().Write_Error(LogErrorSubsystem::NAVIGATION, LogErrorCode::FAILED_TO_INITIALISE);
-                    error_start();
+                } else {//如果距离起飞时间大于等于5秒
+                    gcs().send_text(MAV_SEVERITY_CRITICAL, "Failed to start motors, giving up");//发送消息到地面站，严重错误，无法启动电机，放弃
+                    AP::logger().Write_Error(LogErrorSubsystem::NAVIGATION, LogErrorCode::FAILED_TO_INITIALISE);//记录错误，导航子系统，初始化失败
+                    error_start();//进入错误状态
                 }
             }
 
-            if (time_until_takeoff_sec <= 0 && _motors_started && _home_position_set) {
+            if (time_until_takeoff_sec <= 0 && _motors_started && _home_position_set) {//如果距离起飞时间小于等于0，并且电机已经启动，并且家位置已经设置
                 // Time to take off!
-                takeoff_start();
+                takeoff_start();//开始起飞
             }
-        } else {
+        } else {//如果没有授权启动电机
             // No authorization; stop the motors if we have started them. Note
             // that we don't do anything if _motors_started is false. The motors
             // may still be running in this case, but in this case they were
             // started by the operator with a MAVLink command for testing
             // purposes.
-            stop_motors_if_started();
+            stop_motors_if_started();//停止电机
 
             // If we are authorized to test the lights, check whether it is
             // time to start the test
-            if (show_manager.get_authorization_scope() == DroneShowAuthorization_Granted_Lights_Only) {
-                float to_wait = show_manager.get_time_until_start_sec();
-                if (to_wait <= 0) {
-                    light_testing_start();
+            if (show_manager.get_authorization_scope() == DroneShowAuthorization_Granted_Lights_Only) {//如果授权范围是仅限灯光
+                float to_wait = show_manager.get_time_until_start_sec();//得到距离开始时间的时间
+                if (to_wait <= 0) {//如果距离开始时间小于等于0
+                    light_testing_start();//开始灯光测试
                 }
             }
         }

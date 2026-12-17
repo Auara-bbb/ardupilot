@@ -267,7 +267,7 @@ const AP_Param::Info Copter::var_info[] = {
     // @Param: FS_EKF_ACTION
     // @DisplayName: EKF Failsafe Action
     // @Description: Controls the action that will be taken when an EKF failsafe is invoked
-    // @Values: 0:Report only, 1:Switch to Land mode if current mode requires position, 2:Switch to AltHold mode if current mode requires position, 3:Switch to Land mode from all modes
+    // @Values: 0:Report only, 1:Switch to Land mode if current mode requires position, 2:Switch to AltHold mode if current mode requires position, 3:Switch to Land mode from all modes, 42:Force disarm in position modes (CollMot builds only - stops motors in flight)
     // @User: Advanced
     GSCALAR(fs_ekf_action, "FS_EKF_ACTION",    FS_EKF_ACTION_DEFAULT),
 
@@ -574,6 +574,12 @@ const AP_Param::Info Copter::var_info[] = {
     // @Group: CC
     // @Path: ../libraries/AC_CustomControl/AC_CustomControl.cpp
     GOBJECT(custom_control, "CC", AC_CustomControl),
+#endif
+
+#if COLLMOT_EXTENSIONS_ENABLED
+    // @Group: CM_
+    // @Path: collmot_flockctrl.cpp
+    GOBJECT(collmot, "CM_", AC_CollMotFlockCtrl),
 #endif
 
     // @Group:

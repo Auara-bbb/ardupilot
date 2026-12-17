@@ -1048,6 +1048,11 @@ void ModeGuided::set_yaw_state_rad(bool use_yaw, float yaw_rad, bool use_yaw_rat
     } else if (use_yaw_rate) {
         auto_yaw.set_rate_rad(yaw_rate_rads);
     } else {
+#if COLLMOT_EXTENSIONS_ENABLED
+        if (copter.collmot.enabled(AC_CollMotFlockCtrl::Option::KEEP_GUIDED_YAW)) {
+            return;
+        }
+#endif
         auto_yaw.set_mode_to_default(false);
     }
 }

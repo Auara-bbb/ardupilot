@@ -27,12 +27,19 @@ void AP_RCProtocol_PPMSum::process_pulse(uint32_t width_s0, uint32_t width_s1)
     if (width_s0 == 0 || width_s1 == 0) {
         //invalid data: reset frame
         ppm_state._channel_counter = -1;
+#ifdef COLLMOT_HACKS_FRSKY_SHORTER_FINAL_PPMSUM_PULSE
+        _previous_short_pulse = false;
+#endif
         return;
     }
     uint32_t width_usec = width_s0 + width_s1;
-    if (width_usec >= 2700) {
-        // a long pulse indicates the end of a frame. Reset the
-        // channel counter so next pulse is channel 0
+    bool frame_end = width_usec >= 2700;
+#ifdef COLLMOT_HACKS_FRSKY_SHORTER_FINAL_PPMSUM_PULSE
+    // Modified FrSky receivers end each frame with a 32 us pulse on either polarity.
+    frame_end |= width_s0 < 50 || _previous_short_pulse;
+    _previous_short_pulse = width_s1 < 50;
+#endif
+    if (frame_end) {
         if (ppm_state._channel_counter >= MIN_RCIN_CHANNELS) {
             add_input(ppm_state._channel_counter, ppm_state._pulse_capt, false);
         }

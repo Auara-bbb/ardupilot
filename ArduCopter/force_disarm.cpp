@@ -1,7 +1,6 @@
 #include "Copter.h"
 
-/// Disarms the vehicle forcibly and unconditionally. Used for the hard fence,
-/// the bubble fence.
+/// Used by the hard fence, bubble fence and optional EKF disarm action.
 void Copter::force_disarm_without_questions(const AP_Arming::Method method)
 {
     // Try to disarm the motors forcibly via the AP_Arming module

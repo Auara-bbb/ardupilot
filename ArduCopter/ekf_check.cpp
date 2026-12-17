@@ -205,6 +205,12 @@ void Copter::failsafe_ekf_event()
                 set_mode_land_with_pause(ModeReason::EKF_FAILSAFE);
             }
             break;
+#if COLLMOT_EXTENSIONS_ENABLED
+        case FS_EKF_ACTION_DISARM:
+            force_disarm_without_questions(AP_Arming::Method::EKFFAILSAFE);
+            GCS_SEND_TEXT(MAV_SEVERITY_CRITICAL, "EKF Failsafe: forced disarm");
+            return;
+#endif
         case FS_EKF_ACTION_LAND:
         case FS_EKF_ACTION_LAND_EVEN_STABILIZE:
         default:

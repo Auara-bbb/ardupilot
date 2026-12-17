@@ -3,5 +3,5 @@
 BATT_MONITOR 3
 BATT_VOLT_PIN 10
 BATT_VOLT_MULT 7.666667
-# The UART8 module protocol has not been established.
+# Disable TELEM3 (USART6). The onboard UART8 module uses SERIAL4.
 SERIAL5_PROTOCOL -1

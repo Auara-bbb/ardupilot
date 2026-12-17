@@ -186,6 +186,10 @@
  #endif
 #endif
 
+#if COLLMOT_EXTENSIONS_ENABLED
+#include "collmot_flockctrl.h"
+#endif
+
 class Copter : public AP_Vehicle {
 public:
     friend class GCS_MAVLINK_Copter;
@@ -565,6 +569,10 @@ private:
 #if AP_ADSB_AVOIDANCE_ENABLED
     // avoidance of adsb enabled vehicles (normally manned vehicles)
     AP_Avoidance_Copter avoidance_adsb{adsb};
+#endif
+
+#if COLLMOT_EXTENSIONS_ENABLED
+    AC_CollMotFlockCtrl collmot;
 #endif
 
     // last valid RC input time

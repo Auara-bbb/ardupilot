@@ -43,6 +43,11 @@ void Copter::failsafe_radio_on_event()
             desired_action = FailsafeAction::LAND;
     }
 
+    bool continue_guided = failsafe_option(FailsafeOption::RC_CONTINUE_IF_GUIDED);
+#if COLLMOT_EXTENSIONS_ENABLED
+    continue_guided |= collmot.enabled(AC_CollMotFlockCtrl::Option::CONTINUE_GUIDED_ON_RC_LOSS);
+#endif
+
     // Conditions to deviate from FS_THR_ENABLE selection and send specific GCS warning
     if (should_disarm_on_failsafe()) {
         // should immediately disarm when we're on the ground
@@ -65,7 +70,7 @@ void Copter::failsafe_radio_on_event()
         announce_failsafe("Radio", "Continuing Auto");
         desired_action = FailsafeAction::NONE;
 
-    } else if ((flightmode->in_guided_mode()) && failsafe_option(FailsafeOption::RC_CONTINUE_IF_GUIDED)) {
+    } else if (flightmode->in_guided_mode() && continue_guided) {
         announce_failsafe("Radio", "Continuing Guided Mode");
         desired_action = FailsafeAction::NONE;
 

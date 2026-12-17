@@ -227,6 +227,7 @@ public:
         k_param_gcs4_unused,         // unused in ArduPilot-4.7
         k_param_gcs5_unused,         // unused in ArduPilot-4.7
         k_param_gcs6_unused,         // unused in ArduPilot-4.7
+        k_param_collmot = 134,
 
         //
         // 135 : reserved for Solo until features merged with master
