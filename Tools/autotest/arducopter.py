@@ -13816,7 +13816,7 @@ class AutoTestCopter(vehicle_test_suite.TestSuite):
         self.progress("Sprayer OK")
 
     def SkybrushShow(self):
-        """Check SHOW preflight, authorization, manual hover and scheduled flight."""
+        """Check SHOW preflight, telemetry, lights-only authorization and flight."""
         fixture_dir = pathlib.Path(self.rootdir()) / "modules/libskybrush/test/fixtures"
         show = pathlib.Path("collmot/show.skyb")
         created_dir = not show.parent.exists()
@@ -13841,11 +13841,11 @@ class AutoTestCopter(vehicle_test_suite.TestSuite):
                 "SHOW_START_TIME": -1,
             })
 
-            def schedule_show():
+            def schedule_show(authorization=1):
                 now = self.assert_receive_message("SYSTEM_TIME").time_unix_usec // 1000000
                 # GPS epoch and simulated UTC offset. Allow time for the preflight checks.
                 self.set_parameter("SHOW_START_TIME", (now - 315964800 + 18 + 12) % 604800)
-                self.set_parameter("SHOW_START_AUTH", 1)
+                self.set_parameter("SHOW_START_AUTH", authorization)
 
             self.run_cmd_do_set_mode(127)
             schedule_show()
@@ -13857,6 +13857,32 @@ class AutoTestCopter(vehicle_test_suite.TestSuite):
             self.set_parameter("SHOW_START_TIME", -1)
             shutil.copyfile(fixture_dir / "hover_3m.skyb", show)
             self.run_cmd_int(reload_show)
+            self.start_subtest("Lights-only authorization switches to SHOW without arming")
+            self.set_parameter("SHOW_MODE_BOOT", 2)
+            schedule_show(authorization=3)
+            self.wait_mode(127, timeout=5)
+            # Standard Skybrush telemetry uses DATA16 and DATA96 with the same
+            # 14-byte prefix (DroneShow_CustomPackets.h). Check the wire values.
+            deadline = self.get_sim_time() + 24
+            while self.get_sim_time() < deadline:
+                status = self.assert_receive_message("DATA16", timeout=3)
+                if self.armed():
+                    raise NotAchievedException("Armed during lights-only playback")
+                if status.type != 0x5b or status.len != 14:
+                    continue
+                if (status.data[7] & 0x0f) == 10:  # DroneShow_TestingLights
+                    if ((status.data[9] >> 2) & 3) != 3 or not (status.data[6] & 0x80):
+                        raise NotAchievedException("Invalid lights-only authorization or trajectory flag")
+                    break
+            else:
+                raise NotAchievedException("Did not receive Skybrush lights-only status")
+            extended = self.assert_receive_message("DATA96", timeout=8)
+            if extended.type != 0x5b or extended.len <= 14 or self.armed():
+                raise NotAchievedException("Missing extended SHOW status or unexpected arming")
+            self.set_parameter("SHOW_START_AUTH", 0)
+            self.set_parameter("SHOW_START_TIME", -1)
+            self.change_mode("STABILIZE")
+
             self.start_subtest("Reject an incorrect takeoff position through the retry deadline")
             self.set_parameter("SHOW_TAKEOFF_ERR", 3)
             self.set_parameter("SHOW_ORIGIN_LAT", position.lat + 1000)
@@ -13877,6 +13903,7 @@ class AutoTestCopter(vehicle_test_suite.TestSuite):
             self.run_cmd_do_set_mode(127)
             schedule_show()
             self.wait_armed(timeout=10)
+            self.run_cmd_int(reload_show, want_result=mavutil.mavlink.MAV_RESULT_FAILED)
             self.set_parameter("SHOW_START_AUTH", 0)
             self.wait_disarmed(timeout=3)
             self.set_parameter("SHOW_START_TIME", -1)
@@ -13899,11 +13926,10 @@ class AutoTestCopter(vehicle_test_suite.TestSuite):
             self.run_cmd_int(reload_show)
             self.run_cmd_do_set_mode(127)
             pad = self.mav.location()
-            self.set_parameters({
-                "SHOW_ORIGIN_LAT": round(pad.lat * 1e7),
-                "SHOW_ORIGIN_LNG": round(pad.lng * 1e7),
-                "SHOW_ORIENTATION": 90,
-            })
+            # Use the Skybrush COMMAND_INT path to preserve E7 coordinate precision.
+            self.run_cmd_int(mavutil.mavlink.MAV_CMD_USER_2,
+                             p4=90, x=round(pad.lat * 1e7), y=round(pad.lng * 1e7),
+                             z=self.get_parameter("SHOW_ORIGIN_AMSL"))
             self.wait_ready_to_arm()
             schedule_show()
             self.wait_armed(timeout=15)
