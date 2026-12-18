@@ -8057,7 +8057,7 @@ class AutoTestPlane(vehicle_test_suite.TestSuite):
             Test(self.VectorNavEAHRS, speedup=10),
             self.MicroStrainEAHRS5,
             self.MicroStrainEAHRS7,
-            self.InertialLabsEAHRS,
+            Test(self.InertialLabsEAHRS, speedup=10),
             self.KebniSensAItionExternalINS,
             self.KebniSensAItionExternalIMU,
             self.AeronEAHRS,
