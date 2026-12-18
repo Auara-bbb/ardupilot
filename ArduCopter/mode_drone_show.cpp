@@ -121,32 +121,41 @@ int32_t ModeDroneShow::get_elapsed_time_since_last_stage_change_msec() const
 // 400 Hz
 void ModeDroneShow::run()
 {
+    //这个是检查参数变化的函数，主要是检查授权和起飞时间的变化，并在变化时通知相关模块。
     check_changes_in_parameters();
 
     // call the correct auto controller
+    //这个是根据当前阶段执行相应的操作的函数。
+    //用switch语句，根据当前阶段(_stage)调用不同的函数来处理初始化、
+    //起飞时间、起飞、表演、降落、返回家位置、悬停、已降落、错误和灯光测试等阶段的逻辑。
     switch (_stage) {
 
     case DroneShow_Init:
+    //这个是初始化阶段，主要是进行一些初始化操作，比如设置下一阶段、清除时间戳、初始化导航和限制等。
         // mode has just been initialized
         initialization_run();
         break;
 
     case DroneShow_WaitForStartTime:
+    //这个是等待起飞时间阶段，主要是处理起飞前的准备工作，比如校准气压计、设置家位置、启动或停止电机等。
         // waiting for start time
         wait_for_start_time_run();
         break;
 
     case DroneShow_Takeoff:
+    //这个是起飞阶段，主要是处理起飞过程中的各种操作。
         // taking off
         takeoff_run();
         break;
 
     case DroneShow_Performing:
+    //这个是表演阶段，主要是处理无人机在表演过程中的各种操作。
         // performing show
         performing_run();
         break;
 
     case DroneShow_Landing:
+    //这个是降落阶段，主要是处理无人机在降落过程中的各种操作。
         // landing at the end of the show (normal termination)
         landing_run();
         break;
@@ -155,6 +164,7 @@ void ModeDroneShow::run()
         // returning to home position
         // - either due to abnormal termination
         // - or because the show is over and the post-show action is RTL or "RTL or land"
+    //这个是返回家位置阶段，主要是处理无人机在返回家位置过程中的各种操作。
         rtl_run();
         break;
 
@@ -162,21 +172,25 @@ void ModeDroneShow::run()
         // holding position
         // - either because joined the show while airborne
         // - or because the show is over and the post-show action is "loiter"
+    //这个是悬停阶段，主要是处理无人机在悬停过程中的各种操作。
         loiter_run();
         break;
 
     case DroneShow_Landed:
+    //这个是已降落阶段，主要是处理无人机在表演结束后成功降落的操作。
         // landed successfully after a show
         landed_run();
         break;
 
     case DroneShow_Error:
         // failed to start a show
+    //这个是错误阶段，主要是处理无人机在表演过程中出现错误的操作。
         error_run();
         break;
 
     case DroneShow_TestingLights:
         // testing light program without starting motors
+    //这个是灯光测试阶段，主要是处理无人机在表演前进行灯光测试的操作。
         light_testing_run();
         break;
 
@@ -305,10 +319,10 @@ bool ModeDroneShow::use_pilot_yaw(void) const
 void ModeDroneShow::initialization_start()
 {
     // Set the appropriate stage
-    _set_stage(DroneShow_Init);
+    _set_stage(DroneShow_Init);//切换模式为初始化阶段，并同步通知表演管理器
 
     // Assume normal operation: we will start performing after the takeoff
-    _next_stage_after_takeoff = DroneShow_Performing;
+    _next_stage_after_takeoff = DroneShow_Performing;//初始化默认起飞完成之后进入表演阶段
 
     // Clear the timestamp when we last attempted to arm the drone
     _prevent_arming_until_msec = 0;
@@ -343,22 +357,30 @@ void ModeDroneShow::initialization_start()
 void ModeDroneShow::initialization_run()
 {
     // First we need to decide whether we are in the air or not
+    //检查是否已经解锁或降落，如果是，则进入等待起飞时间的阶段；
+    //否则进入悬停模式，因为我们不知道表演时钟的位置。
     if (is_disarmed_or_landed()) {
         // Great, let's move to the state where we wait for the start time
+        //我们还没有起飞，所以进入等待起飞时间的阶段
         wait_for_start_time_start();
     } else {
         // We are already in the air. We enter position hold mode as we don't
         // know where the show clock is
+        //我们已经在空中了，所以我们进入位置保持模式，因为我们不知道表演时钟的位置
         loiter_start();
     }
 }
 
 // starts the phase where we are waiting for the start time of the show
+//开始等待起飞时间阶段
 void ModeDroneShow::wait_for_start_time_start()
 {
-    _set_stage(DroneShow_WaitForStartTime);
+    //设置当前阶段为等待起飞时间
+    _set_stage(DroneShow_WaitForStartTime);//切换模式为等待起飞时间阶段，并同步通知表演管理器
 
     // Remember that we have not attempted to start the motors yet
+    //_motors_started 记录本模式是否已经尝试启动过电机，注意它不代表电机当前真的在转。
+    //false:现在还没有为本模式的起飞尝试过启动电机，后面到时间时应该去启动。
     _motors_started = false;
 
     // Reset home position to current location
@@ -601,57 +623,73 @@ void ModeDroneShow::takeoff_start()
 }
 
 // performs the takeoff stage
+//表演阶段的起飞逻辑
 void ModeDroneShow::takeoff_run()
 {
-    AC_DroneShowManager_Copter& show_manager = copter.g2.drone_show_manager;
-    bool completed = false;
+    //这个是起飞阶段的主要逻辑函数，主要是处理起飞过程中的各种操作，
+    //包括检查是否触发了集体返航、是否禁止电机输出、执行自动起飞、检查电机是否解锁、检查起飞是否完成等。
+    AC_DroneShowManager_Copter& show_manager = copter.g2.drone_show_manager;//获取表演管理器的引用作为局部变量
+    bool completed = false;//表示起飞阶段是否完成的标志，初始值为false
 
+    //检查是否触发了集体返航，如果是，则立即进入降落阶段，
+    //并在本次迭代中运行降落控制器，否则继续执行起飞逻辑
     if (show_manager.is_collective_rth_triggered()) {
         // if collective RTH was triggered, we should not continue with the
         // takeoff but rather land immediately. The landing controller must
         // run in this iteration as well, otherwise the position controller
         // times out and raises a flow_of_control internal error
-        landing_start();
-        landing_run();
+        landing_start();//进入降落阶段
+        landing_run();//运行降落控制器，运行 ArduCopter 内置的 LAND（降落）飞行模式
         return;
     }
 
+    //检查是否禁止电机输出，如果是，则尽快进入表演阶段，否则继续执行起飞逻辑
+    //它对应 SHOW_OPTIONS 参数中的一个选项，注释明确写了是 for testing purposes only。
+    //这个模式下，代码会刻意让整个起飞、表演流程变成一次“不驱动电机的空跑测试”。
     if (show_manager.is_motor_output_disabled()) {
         // if the motor output is prevented, move on to the performing stage as soon as
         // possible
-        completed = true;
+        // 测试选项：禁止电机输出时，跳过真实起飞，
+        // 直接认为本次起飞阶段可以结束
+        completed = true;//标记起飞阶段完成
     } else {
-        auto_takeoff.run();
+        auto_takeoff.run();// 执行一个控制周期的自动起飞逻辑
 
         if (!motors->armed()) {
             // if the motors are not armed any more, something is wrong so move to the
             // error stage. This typically happens if we crash during takeoff.
+             // 起飞过程中电机意外上锁，通常是碰撞或异常
             gcs().send_text(MAV_SEVERITY_CRITICAL, "Motors disarmed during takeoff");
             error_start();
         } else if (takeoff_completed()) {
             // if the takeoff has finished, move to the next stage
+            // 起飞完成条件满足，可以进入下一阶段
             completed = true;
         }
     }
 
+    //起飞完成后决定进入哪个阶段
     if (completed) {
         // Choose what the next stage should be. The default stage is "performing",
         // except if we are specifically instructed to start loitering or
         // landing instead (for testing purposes)
-        switch (_next_stage_after_takeoff) {
+        //在初始化阶段的时候已经设置为 DroneShow_Performing
+        //GCS测试起飞时，do_user_takeoff_start_m() 会将其设置为 DroneShow_Loiter
+        switch (_next_stage_after_takeoff) {//根据_next_stage_after_takeoff的值决定进入哪个阶段
             case DroneShow_Loiter:
-                loiter_start();
+                loiter_start();//进入悬停阶段
                 break;
 
             case DroneShow_Landing:
             case DroneShow_Landed:
-                landing_start();
+                landing_start();//进入降落阶段
                 break;
 
             case DroneShow_TestingLights:
                 // light testing is done when landed so this is an erroneous
                 // configuration -- just land
-                landing_start();
+                //灯光测试本来是在地面做的，所以如果起飞后要求进入 TestingLights，这个配置就是错误的。
+                landing_start();//进入降落阶段
                 break;
 
             default:
@@ -659,6 +697,8 @@ void ModeDroneShow::takeoff_run()
         }
 
         // Reset the "next stage after takeoff" marker to its default
+        //switch 已经执行完了，下一阶段也已经确定。这里把变量恢复为默认值，防止影响下一次起飞。
+        //下一次run()循环中，如果再次进入起飞阶段，_next_stage_after_takeoff 仍然是 DroneShow_Performing
         _next_stage_after_takeoff = DroneShow_Performing;
     }
 }
@@ -760,7 +800,8 @@ bool ModeDroneShow::takeoff_timed_out() const
 void ModeDroneShow::performing_start()
 {
     _set_stage(DroneShow_Performing);
-
+    // 每次进入表演阶段时重新初始化指令更新时间
+    _last_guided_command_attempted_at_ms = 0;
 #if AP_LANDINGGEAR_ENABLED
     // optionally retract landing gear
     copter.landinggear.retract_after_takeoff();
@@ -776,53 +817,65 @@ void ModeDroneShow::performing_start()
 // executes the show performance
 void ModeDroneShow::performing_run()
 {
-    static uint32_t last_guided_command_attempted_at = 0;
+    //标记是否应该退出表演模式，初始值为false
     bool should_exit_mode = 0;
+    //获取当前时间戳，单位为毫秒
     uint32_t now = AP_HAL::millis();
+    //获取表演管理器的引用
     AC_DroneShowManager* show_manager = &copter.g2.drone_show_manager;
+    //获取控制器更新的时间间隔，单位为毫秒
     uint32_t target_dt = show_manager->get_controller_update_delta_msec();
 
-    if (now - last_guided_command_attempted_at >= target_dt) {
+    //检查是否已经超过了上一次尝试发送引导模式命令的时间间隔，如果是，则尝试发送引导模式命令
+    if (now - _last_guided_command_attempted_at_ms >= target_dt) {
+        //尝试发送引导模式命令，如果失败，则记录错误信息，并设置标记为应该退出表演模式
         if (!send_guided_mode_command_during_performance()) {
             // Failed to send guided mode command. The function has set up a neutral
             // position hold target, so we will log the failure, execute the target and
             // then switch to position hold mode. (We can't switch now to avoid an
             // ArduCopter flow_of_control internal error).
             gcs().send_text(MAV_SEVERITY_ERROR, "Failed to send guided mode command");
-            should_exit_mode = 1;
+            should_exit_mode = 1;//标记为应该退出表演模式
         }
 
-        last_guided_command_attempted_at = now;
+        //记录本次尝试发送引导模式命令的时间戳
+        _last_guided_command_attempted_at_ms = now;
     }
 
     // call regular guided flight mode run function
+    //执行引导模式的运行逻辑，
+    //主要是处理无人机在表演过程中的各种操作，包括位置控制、姿态控制、速度控制等。
     copter.mode_guided.run();
 
+    //检查电机是否上锁，如果没有上锁，则说明出现了问题，进入错误阶段
     if (!show_manager->is_motor_output_disabled() && !motors->armed()) {
         // if the motors are not armed any more, something is wrong so move to the
         // error stage. This typically happens if we crash during a show.
+        //发送警告信息，表示电机在表演过程中上锁，并进入错误阶段
         gcs().send_text(MAV_SEVERITY_CRITICAL, "Motors disarmed during show");
         error_start();
     } else if (should_exit_mode) {
         // switch to position hold mode because the last attempt to send a guided mode
         // command failed
-        loiter_start();
+        loiter_start();//进入悬停阶段
     } else if (performing_completed()) {
         // if we have finished the show, check the configured post-show action
         // and switch to RTL, position hold or land
+        //如果表演完成，检查配置的表演后动作，并切换到 RTL、位置保持或降落
         switch (copter.g2.drone_show_manager.get_action_at_end_of_show()) {
-            case PostAction_RTL:
+            case PostAction_RTL://如果配置为 RTL，则进入 RTL 阶段
                 rtl_start();
                 break;
-            case PostAction_Loiter:
+            case PostAction_Loiter://如果配置为 Loiter，则进入悬停阶段
                 loiter_start();
                 break;
-            case PostAction_Land:
+            case PostAction_Land://如果配置为 Land，则进入降落阶段
                 landing_start();
                 break;
             default:
                 // This should not happen but let's be defensive. Safest is to
                 // land in place, and it is consistent with legacy behaviour
+                //发送警告信息，表示配置了无效的表演后动作，并进入降落阶段
                 gcs().send_text(MAV_SEVERITY_WARNING, "Invalid post-show action, landing in place");
                 landing_start();
                 break;
@@ -1067,15 +1120,19 @@ bool ModeDroneShow::send_guided_mode_command_during_performance()
                     command.acc.y * 0.01f,
                     -command.acc.z * 0.01f
                 };
-                copter.mode_guided.set_pos_vel_accel_NED_m(
+                // 保存Guided控制器是否接受当前目标指令
+                const bool accepted = copter.mode_guided.set_pos_vel_accel_NED_m(
                     pos_ned_m, vel_ned_ms, acc_ned_mss,
                     /* use_yaw = */ true,
                     radians(command.yaw_cd * 0.01f),
                     /* use_yaw_rate = */ true,
                     radians(command.yaw_rate_cds * 0.01f)
                 );
+                if (!accepted) {
+                    // 被拒绝的目标不能记为已发送，也不能解除高度限制
+                    return false;
+                }
             }
-
             show_manager->notify_guided_mode_command_sent(command);
         }
 
@@ -1090,7 +1147,9 @@ bool ModeDroneShow::send_guided_mode_command_during_performance()
         // switch to loiter mode
         if (show_manager->get_current_relative_position_NED_origin(pos)) {
             zero.zero();
-            copter.mode_guided.set_pos_vel_accel_NED_m(pos.topostype(), zero, zero);
+            if (!copter.mode_guided.set_pos_vel_accel_NED_m(pos.topostype(), zero, zero)) {
+                GCS_SEND_TEXT(MAV_SEVERITY_WARNING, "SHOW: Hold target rejected");
+            }
         }
 
         return false;
@@ -1166,15 +1225,20 @@ bool ModeDroneShow::try_to_start_motors_if_prepared_to_take_off()
 }
 
 // Tries to update the home position of the drone to its current location
+// 在确认无人机仍在地面时，尝试把 home（返航点/家）更新为当前 EKF 位置。
 bool ModeDroneShow::try_to_update_home_position()
 {
+    //记录本次尝试的时间
     _last_home_position_reset_attempt_at = AP_HAL::millis();
 
+    //认为正在飞时不允许更新
     if (!is_disarmed_or_landed()) {
         // Don't update home position if we might be flying
+        // 可能正在飞行，不允许更新 home 位置
         return false;
     }
 
+    // 真正设置 home，不锁定
     return copter.set_home_to_current_location(/* lock = */ false);
 }
 

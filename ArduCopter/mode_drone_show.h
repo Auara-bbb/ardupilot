@@ -86,6 +86,9 @@ private:
     // last time
     uint32_t _last_stage_change_at;
 
+    // 上一次尝试发送 Guided 控制指令的时间戳，单位为毫秒
+    uint32_t _last_guided_command_attempted_at_ms = 0;
+
     // Stores whether we have set the home position to the takeoff position
     // before takeoff.
     bool _home_position_set;
