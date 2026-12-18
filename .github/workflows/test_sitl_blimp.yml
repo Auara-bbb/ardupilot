@@ -2,7 +2,7 @@ name: test blimp
 
 on:
   push:
-    branches: ['**', '!SeryFC-4.7-show']  # Run manually or on PRs for the Copter SHOW branch
+    branches: ['**']  # excludes tag pushes
     paths-ignore:
       # remove other vehicles
       - 'AntennaTracker/**'
