@@ -2,7 +2,7 @@ name: test sub
 
 on:
   push:
-    branches: ['**']  # excludes tag pushes
+    branches: ['**', '!SeryFC-4.7-show']  # Run manually or on PRs for the Copter SHOW branch
     paths-ignore:
       # remove other vehicles
       - 'AntennaTracker/**'
