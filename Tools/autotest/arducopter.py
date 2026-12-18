@@ -13877,8 +13877,29 @@ class AutoTestCopter(vehicle_test_suite.TestSuite):
             self.change_mode("STABILIZE")
             self.zero_throttle()
             self.wait_ready_to_arm()
-            shutil.copyfile(fixture_dir / "forward_left_back_v2_invalid_chksum.skyb", show)
             reload_show = mavutil.mavlink.MAV_CMD_USER_1
+            self.start_subtest("Reject empty show file")
+            self.run_cmd_int(reload_show, want_result=mavutil.mavlink.MAV_RESULT_FAILED)
+
+            # Linux sysfs reports a full page for this small, read-only text file.
+            # This exercises early EOF deterministically, without racing the SITL reader.
+            short_file = pathlib.Path("/sys/devices/system/cpu/online")
+            if short_file.is_file() and 0 < len(short_file.read_bytes()) < short_file.stat().st_size:
+                self.start_subtest("Reject a short read before parsing the show")
+                show.unlink()
+                show.symlink_to(short_file)
+                try:
+                    self.context_collect("STATUSTEXT")
+                    self.run_cmd_int(reload_show, want_result=mavutil.mavlink.MAV_RESULT_FAILED)
+                    self.wait_statustext("SHOW: Incomplete show file", timeout=5, check_context=True)
+                finally:
+                    show.unlink()
+                    show.touch(exist_ok=False)
+            else:
+                self.progress("Skipping early EOF check: no suitable sysfs file")
+
+            self.start_subtest("Reject invalid checksum and prevent automatic arming")
+            shutil.copyfile(fixture_dir / "forward_left_back_v2_invalid_chksum.skyb", show)
             self.run_cmd_int(reload_show, want_result=mavutil.mavlink.MAV_RESULT_FAILED)
             position = self.assert_receive_message("GLOBAL_POSITION_INT")
             self.set_parameters({
@@ -13994,6 +14015,53 @@ class AutoTestCopter(vehicle_test_suite.TestSuite):
             # Skybrush runs the landing controller inside SHOW mode.
             self.wait_altitude(-1, 0.5, relative=True, timeout=55)
             self.wait_disarmed(timeout=15)
+
+            self.start_subtest("Rejected Guided target switches SHOW to position hold")
+            self.set_parameter("SHOW_START_AUTH", 0)
+            self.change_mode("STABILIZE")
+            self.set_parameter("SHOW_START_TIME", -1)
+            # The same trajectory climbs to 10 m, above this ceiling.
+            # Isolate target rejection from the later breach response due to climb inertia.
+            self.set_parameters({"FENCE_TYPE": 1, "FENCE_ALT_MAX": 7, "FENCE_ACTION": 0, "FENCE_ENABLE": 1})
+            self.run_cmd_do_set_mode(127)
+            self.wait_ready_to_arm()
+            self.context_collect("STATUSTEXT")
+            self.context_clear_collection("STATUSTEXT")
+            schedule_show()
+            self.wait_armed(timeout=15)
+            self.wait_statustext("Failed to send guided mode command", timeout=35, check_context=True)
+            deadline = self.get_sim_time() + 5
+            while self.get_sim_time() < deadline:
+                status = self.assert_receive_message("DATA16", timeout=3)
+                if status.type == 0x5b and status.len == 14 and (status.data[7] & 0x0f) == 6:  # DroneShow_Loiter
+                    break
+            else:
+                raise NotAchievedException("SHOW did not enter position hold after fence rejection")
+            if not self.armed() or self.assert_receive_message("HEARTBEAT").custom_mode != 127:
+                raise NotAchievedException("Expected armed SHOW mode after fence rejection")
+            self.change_mode("LAND")
+            self.wait_disarmed(timeout=30)
+
+            self.start_subtest("Actual ceiling breach invokes the configured fence action")
+            self.set_parameter("SHOW_START_AUTH", 0)
+            self.change_mode("STABILIZE")
+            self.set_parameters({"SHOW_START_TIME": -1, "FENCE_ACTION": 1})
+            self.run_cmd_do_set_mode(127)
+            self.wait_ready_to_arm()
+            self.context_collect("STATUSTEXT")
+            self.context_clear_collection("STATUSTEXT")
+            schedule_show()
+            self.wait_armed(timeout=15)
+            self.wait_statustext("Failed to send guided mode command", timeout=35, check_context=True)
+            self.wait_statustext("Max Alt fence breached", timeout=10, check_context=True)
+            recovery_modes = [self.get_mode_from_mode_mapping(name) for name in ("RTL", "LAND")]
+            deadline = self.get_sim_time() + 10
+            while self.get_sim_time() < deadline:
+                if self.assert_receive_message("HEARTBEAT").custom_mode in recovery_modes:
+                    break
+            else:
+                raise NotAchievedException("Expected RTL or LAND after ceiling breach")
+            self.wait_disarmed(timeout=80)
         finally:
             show.unlink()
             if created_dir:
