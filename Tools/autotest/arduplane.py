@@ -8053,7 +8053,8 @@ class AutoTestPlane(vehicle_test_suite.TestSuite):
     def tests1b(self):
         return [
             self.TerrainLoiter,
-            self.VectorNavEAHRS,
+            # Give the simulated VectorNav serial stream time to deliver barometer updates.
+            Test(self.VectorNavEAHRS, speedup=10),
             self.MicroStrainEAHRS5,
             self.MicroStrainEAHRS7,
             self.InertialLabsEAHRS,
