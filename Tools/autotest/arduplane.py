@@ -8053,14 +8053,14 @@ class AutoTestPlane(vehicle_test_suite.TestSuite):
     def tests1b(self):
         return [
             self.TerrainLoiter,
-            # Give the simulated VectorNav serial stream time to deliver barometer updates.
+            # Allow time for serial sensor updates in fly_external_AHRS at pre-arm.
             Test(self.VectorNavEAHRS, speedup=10),
-            self.MicroStrainEAHRS5,
-            self.MicroStrainEAHRS7,
+            Test(self.MicroStrainEAHRS5, speedup=10),
+            Test(self.MicroStrainEAHRS7, speedup=10),
             Test(self.InertialLabsEAHRS, speedup=10),
-            self.KebniSensAItionExternalINS,
+            Test(self.KebniSensAItionExternalINS, speedup=10),
             self.KebniSensAItionExternalIMU,
-            self.AeronEAHRS,
+            Test(self.AeronEAHRS, speedup=10),
             self.GpsSensorPreArmEAHRS,
             self.Deadreckoning,
             self.EKFlaneswitch,
