@@ -2,6 +2,7 @@
 
 #include <AP_Filesystem/AP_Filesystem.h>
 #include <AP_HAL/AP_HAL.h>
+#include <GCS_MAVLink/GCS.h>
 
 #include <skybrush/skybrush.h>
 
@@ -96,11 +97,17 @@ bool AC_DroneShowManager::_load_show_file_from_storage()
 
     // Check whether the show file exists
     retval = AP::FS().stat(SHOW_FILE, &stat_data);
-    if (retval)
-    {
-        // Show file does not exist. This basically means that the operation
-        // was successful.
-        return true;
+    if (retval != 0) {
+        // 首次启动或清除表演后允许文件不存在
+        if (errno == ENOENT) {
+            return true;
+        }
+        GCS_SEND_TEXT(MAV_SEVERITY_ERROR, "SHOW: File access failed");
+        return false;
+    }
+    if (stat_data.st_size == 0) {
+        GCS_SEND_TEXT(MAV_SEVERITY_ERROR, "SHOW: Empty show file");
+        return false;
     }
 
     // Ensure that we have a sensible block size that we will use when reading
@@ -158,10 +165,10 @@ bool AC_DroneShowManager::_load_show_file_from_storage()
             );
             goto exit;
         }
-        else if (actually_read == 0)
-        {
-            /* EOF */
-            break;
+        else if (actually_read == 0) {
+            // 未读满声明长度就遇到 EOF，跳过解析并释放资源
+            GCS_SEND_TEXT(MAV_SEVERITY_ERROR, "SHOW: Incomplete show file");
+            goto exit;
         }
         else
         {
