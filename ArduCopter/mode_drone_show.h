@@ -47,6 +47,7 @@ public:
 
     bool is_landing() const override;
     bool is_taking_off() const override;
+    bool get_rtk_landing_target(Vector2p &target_ne_m);
 
     static const struct AP_Param::GroupInfo var_info[];
 
@@ -92,6 +93,22 @@ private:
     // Stores whether we have set the home position to the takeoff position
     // before takeoff.
     bool _home_position_set;
+
+    // Sample once per GPS fix, even though the show loop runs much faster.
+    struct RTKWindow {
+        static constexpr uint8_t SIZE = 5;
+        static constexpr uint32_t MAX_AGE_MS = 500;
+        Location samples[SIZE];
+        uint32_t last_fix_ms;
+        uint8_t receiver;
+        uint8_t count;
+        uint8_t next;
+    } _rtk_window{};
+    bool sample_rtk_takeoff(Location *target);
+    bool rtk_position_ok() const;
+    Location _rtk_takeoff;
+    bool _rtk_takeoff_valid = false;
+    bool _rtk_tracking = false;
 
     // Stores which stage to step to after the takeoff has completed. This
     // distinguishes "test takeoff" instructed from the GCS with a takeoff command
@@ -146,7 +163,7 @@ private:
     void performing_run();
     bool performing_completed() const;
 
-    void landing_start();
+    void landing_start(bool track_takeoff = false);
     void landing_run();
     bool landing_completed() const;
 

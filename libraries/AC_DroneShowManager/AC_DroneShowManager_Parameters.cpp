@@ -301,8 +301,8 @@ const AP_Param::GroupInfo AC_DroneShowManager::var_info[] = {
 
     // @Param: OPTIONS
     // @DisplayName: Show flight mode options
-    // @Description: General options related to the show flight mode
-    // @Bitmask: 0:Disable failsafe lights, 1:Attempt to adjust the landing segment of circular trajectories to land at the exact takeoff position, 2:Prevent motor output in show mode (for testing purposes only)
+    // @Description: Bit 4 adjusts circular trajectories using RTK-fixed takeoff samples and tracks that target during show LAND within 0.25 m while RTK is reliable. It takes precedence over bit 1. Reload the show before repeating a corrected flight.
+    // @Bitmask: 0:Disable failsafe lights,1:Correct circular landing position,2:Prevent motor output for testing,3:Pixel grid test on ground,4:Correct circular landing using RTK
     // @User: Advanced
     AP_GROUPINFO("OPTIONS", 37, AC_DroneShowManager, _params.show_options, 0),
 

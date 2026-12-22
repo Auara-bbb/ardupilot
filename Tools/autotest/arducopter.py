@@ -13864,6 +13864,52 @@ class AutoTestCopter(vehicle_test_suite.TestSuite):
         self.set_parameter("SIM_GPS1_ENABLE", 1)
         self.reboot_sitl()
 
+    def SkybrushRTKLanding(self):
+        """Return to the physical launch point with an intentionally offset show origin."""
+        fixture = pathlib.Path(self.rootdir()) / "modules/libskybrush/test/fixtures/hover_3m.skyb"
+        show = pathlib.Path("collmot/show.skyb")
+        created_dir = not show.parent.exists()
+        show.parent.mkdir(exist_ok=True)
+        with show.open("xb"):
+            pass
+        try:
+            self.change_mode("STABILIZE")
+            self.zero_throttle()
+            self.set_parameters({
+                "SIM_GPS1_ACC": 0.02,
+                "SHOW_OPTIONS": 16,
+                "SHOW_POST_ACTION": 1,
+                "SHOW_SYNC_MODE": 1,
+                "SHOW_START_AUTH": 0,
+                "SHOW_START_TIME": -1,
+            })
+            self.wait_ready_to_arm()
+            shutil.copyfile(fixture, show)
+            self.run_cmd_int(mavutil.mavlink.MAV_CMD_USER_1)
+            pad = self.sim_location()
+            origin = self.offset_location_ne(pad, 0.4, 0)
+            self.run_cmd_int(mavutil.mavlink.MAV_CMD_USER_2,
+                             p4=0, x=round(origin.lat * 1e7), y=round(origin.lng * 1e7),
+                             z=self.get_parameter("SHOW_ORIGIN_AMSL"))
+            self.run_cmd_do_set_mode(127)
+            self.wait_ready_to_arm()
+            self.context_collect("STATUSTEXT")
+            now = self.assert_receive_message("SYSTEM_TIME").time_unix_usec // 1000000
+            self.set_parameter("SHOW_START_TIME", (now - 315964800 + 18 + 12) % 604800)
+            self.set_parameter("SHOW_START_AUTH", 1)
+            self.wait_armed(timeout=15)
+            self.wait_altitude(2.2, 3.5, relative=True, timeout=25)
+            self.wait_statustext("Show: RTK landing target accepted", timeout=60, check_context=True)
+            self.wait_disarmed(timeout=30)
+            error_m = self.get_distance(pad, self.sim_location())
+            self.progress("RTK landing horizontal error %.3f m" % error_m)
+            if error_m > 0.15:
+                raise NotAchievedException("Missed the physical launch point by %.3f m" % error_m)
+        finally:
+            show.unlink()
+            if created_dir:
+                show.parent.rmdir()
+
     def SkybrushShow(self):
         """Check SHOW preflight, telemetry, lights-only authorization and flight."""
         fixture_dir = pathlib.Path(self.rootdir()) / "modules/libskybrush/test/fixtures"
@@ -14076,6 +14122,7 @@ class AutoTestCopter(vehicle_test_suite.TestSuite):
              self.NavDelay,
              self.GuidedSubModeChange,
              self.SkybrushShow,
+             self.SkybrushRTKLanding,
              self.SkybrushOptions,
              self.SkybrushEKF,
              self.MAV_CMD_CONDITION_YAW,

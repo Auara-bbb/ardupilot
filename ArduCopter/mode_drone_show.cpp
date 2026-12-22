@@ -43,6 +43,8 @@ bool ModeDroneShow::init(bool ignore_checks)
 
 void ModeDroneShow::exit()
 {
+    _rtk_tracking = false;
+    _rtk_takeoff_valid = false;
     // Clear the timestamp when we last attempted to arm the drone
     _prevent_arming_until_msec = 0;
 
@@ -375,6 +377,9 @@ void ModeDroneShow::initialization_run()
 //开始等待起飞时间阶段
 void ModeDroneShow::wait_for_start_time_start()
 {
+    _rtk_window = {};
+    _rtk_takeoff_valid = false;
+    _rtk_tracking = false;
     //设置当前阶段为等待起飞时间
     _set_stage(DroneShow_WaitForStartTime);//切换模式为等待起飞时间阶段，并同步通知表演管理器
 
@@ -390,6 +395,7 @@ void ModeDroneShow::wait_for_start_time_start()
 // waits for the start time of the show
 void ModeDroneShow::wait_for_start_time_run()
 {
+    sample_rtk_takeoff(nullptr);
     AC_DroneShowManager_Copter& show_manager = copter.g2.drone_show_manager;//得到 show_manager对象
     float time_until_takeoff_sec = show_manager.get_time_until_takeoff_sec();//得到距离起飞的时间
     float time_since_takeoff_sec = -time_until_takeoff_sec;//得到距离起飞的时间
@@ -530,6 +536,72 @@ void ModeDroneShow::wait_for_start_time_run()
     }
 }
 
+bool ModeDroneShow::rtk_position_ok() const
+{
+    constexpr float MAX_HACC_M = 0.05f;
+    const auto &gps = AP::gps();
+    float hacc;
+    return gps.status() == AP_GPS::GPS_OK_FIX_3D_RTK_FIXED &&
+           AP_HAL::millis() - gps.last_fix_time_ms() <= RTKWindow::MAX_AGE_MS &&
+           gps.horizontal_accuracy(hacc) && is_positive(hacc) && hacc <= MAX_HACC_M &&
+           copter.position_ok();
+}
+
+bool ModeDroneShow::sample_rtk_takeoff(Location *target)
+{
+    auto &window = _rtk_window;
+    if (!copter.g2.drone_show_manager.use_rtk_landing() || !copter.ap.land_complete) {
+        window.count = 0;
+        return false;
+    }
+
+    constexpr float MAX_SPEED_MS = 0.10f;
+    constexpr float MAX_SPREAD_M = 0.05f;
+    const auto &gps = AP::gps();
+    const uint32_t fix_ms = gps.last_fix_time_ms();
+    if (!rtk_position_ok() || !(copter.ahrs.groundspeed_vector().length() <= MAX_SPEED_MS)) {
+        window.count = 0;
+        return false;
+    }
+
+    if (window.receiver != gps.primary_sensor() || fix_ms - window.last_fix_ms > RTKWindow::MAX_AGE_MS) {
+        window = {};
+        window.receiver = gps.primary_sensor();
+    }
+    if (window.count == 0 || window.last_fix_ms != fix_ms) {
+        Location loc;
+        if (!copter.ahrs.get_location(loc)) {
+            window = {};
+            return false;
+        }
+        window.samples[window.next] = loc;
+        window.next = (window.next + 1) % window.SIZE;
+        window.count = MIN(window.count + 1, window.SIZE);
+        window.last_fix_ms = fix_ms;
+    }
+    if (target == nullptr || window.count < window.SIZE || !copter.ahrs.get_location(*target)) {
+        return false;
+    }
+
+    // Round once in native coordinate units. Keep the current altitude.
+    int64_t lat_sum = 0;
+    int64_t lng_delta_sum = 0;
+    for (const auto &sample : window.samples) {
+        if (target->get_distance(sample) > MAX_SPREAD_M) {
+            return false;
+        }
+        lat_sum += sample.lat;
+        lng_delta_sum += Location::diff_longitude(sample.lng, target->lng);
+    }
+    const auto rounded_mean = [](int64_t sum) {
+        constexpr int32_t size = RTKWindow::SIZE;
+        return (sum + (sum < 0 ? -size / 2 : size / 2)) / size;
+    };
+    target->lat = rounded_mean(lat_sum);
+    target->lng = Location::wrap_longitude(target->lng + rounded_mean(lng_delta_sum));
+    return true;
+}
+
 // starts the phase where we are taking off at the start of the show
 void ModeDroneShow::takeoff_start()
 {
@@ -571,7 +643,8 @@ void ModeDroneShow::takeoff_start()
 
     // now that we are past the basic checks, we can commit ourselves to entering
     // takeoff mode
-    show_manager.notify_takeoff_started();
+    _rtk_takeoff_valid = sample_rtk_takeoff(&_rtk_takeoff);
+    show_manager.notify_takeoff_started(_rtk_takeoff_valid ? &_rtk_takeoff : nullptr);
     _set_stage(DroneShow_Takeoff);
 
     // early exit if the motor output is prevented
@@ -870,7 +943,7 @@ void ModeDroneShow::performing_run()
                 loiter_start();
                 break;
             case PostAction_Land://如果配置为 Land，则进入降落阶段
-                landing_start();
+                landing_start(_rtk_takeoff_valid && show_manager->landing_returns_to_takeoff());
                 break;
             default:
                 // This should not happen but let's be defensive. Safest is to
@@ -890,15 +963,40 @@ bool ModeDroneShow::performing_completed() const
 
 // starts the phase where we are landing at the place where we are, used at
 // the end of a show
-void ModeDroneShow::landing_start()
+void ModeDroneShow::landing_start(bool track_takeoff)
 {
+    _rtk_tracking = track_takeoff;
     _set_stage(DroneShow_Landing);
-
-    // TODO(ntamas): set stopping point of loiter nav properly so we land as
-    // close to our destination as possible
 
     // call regular land flight mode initialisation and ask it to ignore checks
     copter.mode_land.init(/* ignore_checks = */ true);
+    Vector2p target_ne_m;
+    if (get_rtk_landing_target(target_ne_m)) {
+        GCS_SEND_TEXT(MAV_SEVERITY_INFO, "Show: RTK landing target accepted");
+    }
+}
+
+bool ModeDroneShow::get_rtk_landing_target(Vector2p &target_ne_m)
+{
+    if (!_rtk_tracking || _stage != DroneShow_Landing) {
+        return false;
+    }
+
+    // Only trim residual error. Do not restart after an override or loss of position.
+    constexpr float MAX_CORRECTION_M = 0.25f;
+    if (copter.ap.land_repo_active || copter.ap.land_complete_maybe || copter.ap.land_complete ||
+#if AC_PRECLAND_ENABLED
+        copter.precland.enabled() ||
+#endif
+        !pos_control->get_pos_offset_NED_m().xy().is_zero() ||
+        !copter.g2.drone_show_manager.landing_returns_to_takeoff() ||
+        !rtk_position_ok() || AP::gps().primary_sensor() != _rtk_window.receiver ||
+        !_rtk_takeoff.get_vector_xy_from_origin_NE_m(target_ne_m) ||
+        !((target_ne_m - pos_control->get_pos_estimate_NED_m().xy()).tofloat().length() <= MAX_CORRECTION_M)) {
+        _rtk_tracking = false;
+        return false;
+    }
+    return true;
 }
 
 // performs the landing stage

@@ -59,6 +59,7 @@ jobs:
           export BUILDLOGS="$GITHUB_WORKSPACE/buildlogs"
           python3 -u Tools/autotest/autotest.py --speedup=5 \
             test.Copter.SkybrushShow test.Copter.SkybrushOptions test.Copter.SkybrushEKF \
+            test.Copter.SkybrushRTKLanding \
             2>&1 | tee "$BUILDLOGS/show.log"
 
       - name: Upload test logs

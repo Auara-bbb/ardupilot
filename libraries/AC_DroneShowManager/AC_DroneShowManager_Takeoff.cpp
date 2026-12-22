@@ -67,6 +67,12 @@ bool AC_DroneShowManager::is_prepared_to_take_off() const
 
 bool AC_DroneShowManager::notify_takeoff_attempt()
 {
+    // A modified trajectory still contains the previous flight's landing target.
+    if (use_rtk_landing() && _trajectory_modified_for_landing) {
+        GCS_SEND_TEXT(MAV_SEVERITY_WARNING, "Show: reload before RTK takeoff");
+        return false;
+    }
+
     if (!is_prepared_to_take_off())
     {
         return false;
@@ -80,7 +86,7 @@ bool AC_DroneShowManager::notify_takeoff_attempt()
     return true;
 }
 
-void AC_DroneShowManager::notify_takeoff_started()
+void AC_DroneShowManager::notify_takeoff_started(const Location *rtk_target)
 {
     Location takeoff_location;
     sb_trajectory_t* trajectory;
@@ -101,14 +107,21 @@ void AC_DroneShowManager::notify_takeoff_started()
     //
     // This correction is nice to have but is not crucial. If an error happens
     // in the process below, we just bail out and proceed without the correction.
-    if (!_has_option(DroneShowOption_CorrectLandingPositionForCircularTrajectories) ||
-        !_trajectory_is_circular || _trajectory_modified_for_landing
-    ) {
+    if (!_trajectory_is_circular || _trajectory_modified_for_landing) {
         return;
     }
 
-    if (!get_current_location(takeoff_location))
-    {
+    if (use_rtk_landing()) {
+        Location planned;
+        if (rtk_target == nullptr || !get_global_takeoff_position(planned) ||
+            !is_positive(_params.max_xy_placement_error_m.get()) ||
+            planned.get_distance(*rtk_target) > _params.max_xy_placement_error_m) {
+            GCS_SEND_TEXT(MAV_SEVERITY_WARNING, "Show: RTK correction skipped, using plan");
+            return;
+        }
+        takeoff_location = *rtk_target;
+    } else if (!_has_option(DroneShowOption_CorrectLandingPositionForCircularTrajectories) ||
+               !get_current_location(takeoff_location)) {
         return;
     }
 

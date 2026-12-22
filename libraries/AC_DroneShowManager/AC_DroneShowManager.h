@@ -561,7 +561,16 @@ public:
     // Notifies the drone show manager that a takeoff has started.
     // The drone show manager may act on it but is not allowed to cancel the takeoff at
     // this point.
-    void notify_takeoff_started();
+    void notify_takeoff_started(const Location *rtk_target = nullptr);
+
+    bool use_rtk_landing() const {
+        return _trajectory_is_circular && _has_option(DroneShowOption_RTKLanding);
+    }
+
+    bool landing_returns_to_takeoff() const {
+        return use_rtk_landing() && _trajectory_modified_for_landing &&
+               _landing_uses_main_target;
+    }
 
     // Handler for the MAVLink CMD_USER1 message that allows the user to reload _or_ clear the show
     bool reload_or_clear_show(bool do_clear) WARN_IF_UNUSED;
@@ -948,6 +957,7 @@ private:
     // drone is slightly misplaced). This is used to avoid modifying the trajectory
     // multiple times when the show is restarted.
     bool _trajectory_modified_for_landing;
+    bool _landing_uses_main_target = true;
 
     // The preferred duration between consecutive guided mode commands
     // during the execution of the show. Updated soon after the corresponding

@@ -852,7 +852,17 @@ void Mode::land_run_horizontal_control()
 
     if (!copter.ap.prec_land_active) {
         Vector2f accel_ne_zero;
-        pos_control->input_vel_accel_NE_m(vel_correction_ms, accel_ne_zero);
+#if MODE_DRONE_SHOW_ENABLED
+        Vector2p target_ne_m;
+        if (copter.flightmode == &copter.mode_drone_show &&
+            copter.mode_drone_show.get_rtk_landing_target(target_ne_m)) {
+            Vector2f vel_zero;
+            pos_control->input_pos_vel_accel_NE_m(target_ne_m, vel_zero, accel_ne_zero);
+        } else
+#endif
+        {
+            pos_control->input_vel_accel_NE_m(vel_correction_ms, accel_ne_zero);
+        }
     }
 
     // run pos controller

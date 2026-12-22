@@ -389,6 +389,7 @@ bool AC_DroneShowManager::_recalculate_trajectory_properties()
         // if the trajectory is circular (i.e. we are meant to land at the
         // same position).
         _trajectory_modified_for_landing = false;
+        _landing_uses_main_target = true;
 
         // We need to takeoff earlier due to expected motor spool up time
         _trajectory_stats.takeoff_time_sec -= get_motor_spool_up_time_sec();

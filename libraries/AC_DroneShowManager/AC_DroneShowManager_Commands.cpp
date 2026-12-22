@@ -531,6 +531,7 @@ bool AC_DroneShowManager::_handle_time_axis_configuration_packet(void* data, uin
     success = false;
 
     // Make sure that the new screenplay refers to the same RTH plan as the existing one
+    bool landing_uses_main_target = false;
     sb_screenplay_set_rth_plan(&new_screenplay, sb_screenplay_get_rth_plan(&_screenplay));
 
     // Header processed; now process each of the scenes
@@ -555,6 +556,8 @@ bool AC_DroneShowManager::_handle_time_axis_configuration_packet(void* data, uin
 
         // Check the scene ID and figure out whether this scene is for the main show
         // or for a coordinated RTH plan
+        // Only the final scene determines whether LAND can track the show target.
+        landing_uses_main_target = scene_header->scene_id == 0;
         if (scene_header->scene_id == 0) {
             // Main show
             sb_screenplay_scene_set_tag(scene, SceneTag_MainShow);
@@ -651,6 +654,7 @@ bool AC_DroneShowManager::_handle_time_axis_configuration_packet(void* data, uin
                         // at takeoff time
                         rth_plan_entry.landing_target.x = _trajectory_stats.pos_at_landing_time.x;
                         rth_plan_entry.landing_target.y = _trajectory_stats.pos_at_landing_time.y;
+                        landing_uses_main_target = true;
                     }
                 }
 
@@ -748,6 +752,7 @@ exit:
         // Clean up the old screenplay and replace it with the new one
         sb_screenplay_destroy(&_screenplay);
         _screenplay = new_screenplay;
+        _landing_uses_main_target = landing_uses_main_target;
 
         // Notify the show controller that the screenplay has been updated
         sb_show_controller_notify_screenplay_changed(&_show_controller);
