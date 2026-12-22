@@ -576,7 +576,9 @@ bool ModeDroneShow::sample_rtk_takeoff(Location *target)
         }
         window.samples[window.next] = loc;
         window.next = (window.next + 1) % window.SIZE;
-        window.count = MIN(window.count + 1, window.SIZE);
+        if (window.count < window.SIZE) {
+            window.count++;
+        }
         window.last_fix_ms = fix_ms;
     }
     if (target == nullptr || window.count < window.SIZE || !copter.ahrs.get_location(*target)) {
