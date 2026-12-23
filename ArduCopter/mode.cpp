@@ -854,7 +854,7 @@ void Mode::land_run_horizontal_control()
         Vector2f accel_ne_zero;
 #if MODE_DRONE_SHOW_ENABLED
         Vector2p target_ne_m;
-        if (copter.flightmode == &copter.mode_drone_show &&
+        if ((copter.flightmode == &copter.mode_drone_show || copter.flightmode == &copter.mode_rtl) &&
             copter.mode_drone_show.get_rtk_landing_target(target_ne_m)) {
             Vector2f vel_zero;
             pos_control->input_pos_vel_accel_NE_m(target_ne_m, vel_zero, accel_ne_zero);

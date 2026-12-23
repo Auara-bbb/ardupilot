@@ -1,0 +1,34 @@
+Waf: Entering directory `/home/ljl/show-validate-VLaoSa/build/SeryFC_1008A'
+Padded 20 bytes for bootloader.bin to 18496
+Embedding file bootloader.bin:/home/ljl/show-validate-VLaoSa/Tools/bootloaders/SeryFC_1008A_bl.bin
+Embedding file defaults.parm:/home/ljl/show-validate-VLaoSa/build/SeryFC_1008A/processed_defaults.parm
+Embedding file hwdef.dat:/home/ljl/show-validate-VLaoSa/build/SeryFC_1008A/hw.dat
+[6/8] Creating build/SeryFC_1008A/ap_version.h
+Generating compile_commands.json
+Build commands will be stored in build/SeryFC_1008A/compile_commands.json
+Generating compile_commands.json
+Build commands will be stored in build/SeryFC_1008A/compile_commands.json
+Generating compile_commands.json
+Build commands will be stored in build/SeryFC_1008A/compile_commands.json
+[1003/1335] Compiling libraries/AP_Logger/LoggerMessageWriter.cpp
+[1286/1335] Compiling ArduCopter/Copter.cpp
+[1328/1335] Linking build/SeryFC_1008A/bin/arducopter
+[1329/1335] Generating bin/arducopter.bin
+[1330/1335] checking symbols build/SeryFC_1008A/bin/arducopter
+[1331/1335] app_descriptor set_app_descriptor: build/SeryFC_1008A/bin/arducopter build/SeryFC_1008A/bin/arducopter.bin
+No APP_DESCRIPTOR found
+[1332/1335] apj_gen build/SeryFC_1008A/bin/arducopter.bin
+[1333/1335] bin cleanup build/SeryFC_1008A/bin/arducopter.bin
+[1334/1335] Generating bin/arducopter.abin
+[1335/1335] Generating bin/arducopter_with_bl.hex
+githash 0295db76f9606506aae09f23b518460a56f32f4d md5 6786bc4bb76b80d5edb9a24580e78753
+Created bin/arducopter.abin
+
+Waf: Leaving directory `/home/ljl/show-validate-VLaoSa/build/SeryFC_1008A'
+
+BUILD SUMMARY
+Build directory: /home/ljl/show-validate-VLaoSa/build/SeryFC_1008A
+Target          Text (B)  Data (B)  BSS (B)  Total Flash Used (B)  Free Flash (B)  External Flash Used (B)
+----------------------------------------------------------------------------------------------------------
+bin/arducopter   1740152      4676   114804               1744828          221252  Not Applicable         
+'copter' finished successfully (10.179s)

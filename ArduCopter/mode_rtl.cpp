@@ -382,6 +382,11 @@ void ModeRTL::descent_run()
 void ModeRTL::land_start()
 {
     _state = SubMode::LAND;
+#if MODE_DRONE_SHOW_ENABLED
+    if (copter.flightmode == &copter.mode_rtl || copter.flightmode == &copter.mode_drone_show) {
+        copter.mode_drone_show.start_rtl_landing(rtl_path.return_target);
+    }
+#endif
     _state_complete = false;
 
     // set horizontal speed and acceleration limits

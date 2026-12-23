@@ -85,40 +85,48 @@ void AC_DroneShowManager::early_init()
 
 void AC_DroneShowManager::init(const AC_WPNav* wp_nav)
 {
-    // Get the boot count from the parameters
-    enum ap_var_type ptype;
+    // 获取飞控累计启动次数
+    enum ap_var_type ptype;// 定义枚举变量，用于接收查找到的参数的数据类型
+    // 查找飞控启动次数参数，并将返回的指针转换为 AP_Int16 类型指针
+    // 如果参数存在，则读取启动次数，否则赋值为0
     AP_Int16* boot_count_param = static_cast<AP_Int16*>(AP_Param::find("STAT_BOOTCNT", &ptype));
     _boot_count = boot_count_param ? (*boot_count_param) : 0;
 
-    // Get references to any additional parameters that we need frequently
-    _find_fence_params();
+    // 获取需要频繁使用的其他参数
+    _find_fence_params();// 查找并保存电子围栏相关参数的引用，方便后续直接访问
 
-    // Get references to the RGB LED and pyro device factories
+    // 获取RGB灯和烟火设备工厂对象的地址
+    // 将烟火设备工厂指针指向其单例对象，用于后续创建设备实例
     _pyro_device_factory = &_pyro_device_factory_singleton;
+    // 将RGB灯设备工厂指针指向其单例对象，用于后续创建灯光设备实例
     _rgb_led_factory = &_rgb_led_factory_singleton;
 
-    // Store a reference to wp_nav so we can ask what the takeoff speed will be
-    _wp_nav = wp_nav;
+    // 保存航点导航对象，以便后续获取起飞速度
+    _wp_nav = wp_nav;// 保存航点导航对象，以便后续获取起飞速度
 
     // Clear start time and authorization now; at this point the parameter
     // subsystem has already loaded back the previous value from the EEPROM so
     // we are safe to overwrite it
-    _params.start_time_gps_sec.set(-1);
-    _params.start_time_gps_msec_offset.set(0);
-    _params.authorization.set(DroneShowAuthorization_Revoked);
+    //// 此时参数系统已经从EEPROM中读取了上一次保存的参数，可以安全地重置表演时间和授权状态
+    _params.start_time_gps_sec.set(-1);// 将表演开始的GPS时间（秒）设置为-1，表示尚未指定开始时间
+    _params.start_time_gps_msec_offset.set(0);// 将表演开始时间的毫秒偏移量清零
+    _params.authorization.set(DroneShowAuthorization_Revoked);// 将表演授权状态设置为未授权，防止飞控重启后沿用上一次授权
 
+    // 从存储设备中加载无人机表演文件（编舞文件）
     _load_show_file_from_storage();
+    // 更新表演文件的元数据参数，使参数系统反映当前加载的表演信息
     _update_show_metadata_params();
+    // 更新当前表演配置的哈希值，用于识别配置是否发生变化
     _update_show_config_hash();
-#if CONFIG_HAL_BOARD == HAL_BOARD_SITL
-    _open_rgb_led_socket();
+#if CONFIG_HAL_BOARD == HAL_BOARD_SITL// 条件编译，只有在SITL软件仿真环境下才编译以下代码
+    _open_rgb_led_socket();// 打开RGB灯光通信套接字，用于在仿真环境中传输灯光数据
 #endif
-    _update_pyro_device_instance();
-    _update_rgb_led_instance();
+    _update_pyro_device_instance();// 根据当前配置创建或更新烟火设备实例
+    _update_rgb_led_instance();// 根据当前配置创建或更新RGB灯光设备实例
 
-    // initialise safety features
-    hard_fence.init();
-    bubble_fence.init();
+   // 根据当前配置创建或更新RGB灯光设备实例
+    hard_fence.init();// 初始化硬性电子围栏，用于限制无人机的飞行区域
+    bubble_fence.init();// 初始化气泡围栏，用于限制无人机偏离预定轨迹的范围
 }
 
 
@@ -724,8 +732,8 @@ bool AC_DroneShowManager::_is_close_to_position(
             // Altitude frame is not usable; this should not happen
             return false;
         }
-
-        if (alt_dist > z_threshold) {
+        //原来的高度误差识别只有计算上限，没有下限
+        if (fabsF(alt_dist) > z_threshold) {
             return false;
         }
     }

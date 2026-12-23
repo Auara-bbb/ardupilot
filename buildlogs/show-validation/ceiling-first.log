@@ -1,0 +1,997 @@
+lckfile='/mnt/d/study/firmware/ardupilot/buildlogs/show-validation/autotest.lck'
+step=test.Copter.SkybrushShow
+Running: ("git rev-parse HEAD") in (/mnt/d/study/firmware/ardupilot)
+>>>> RUNNING STEP: test.Copter.SkybrushShow at Fri Dec 18 11:44:28 2026
+Running: ("rm -f logs/*.BIN logs/LASTLOG.TXT") in (.)
+step=test.Copter.SkybrushShow
+step=test.Copter.SkybrushShow
+AT-0000.1: Starting simulator
+AT-0000.1: Starting SITL
+Running: "/mnt/d/study/firmware/ardupilot/build/sitl/bin/arducopter" "-w" "--home" "-35.362938,149.165085,584,270" "--model" "+" "--serial1=tcp:2" "--defaults" "/tmp/tmp0d0mvp9s,/mnt/d/study/firmware/ardupilot/Tools/autotest/default_params/copter.parm"
+arducopter: Suggested EK3_DRAG_BCOEF_* = 17.209, EK3_DRAG_MCOEF = 0.209
+arducopter: Home: -35.362938 149.165085 alt=584.000000m hdg=270.000000
+arducopter: Starting sketch 'ArduCopter'
+arducopter: Starting SITL input
+arducopter: Using Irlock at port : 9005
+arducopter: bind port 5760 for SERIAL0
+arducopter: SERIAL0 on TCP port 5760
+arducopter: Waiting for connection ....
+AT-0000.2: Starting MAVLink connection
+AT-0000.3: Drained 0 messages from mav (0.000000/s)
+arducopter: Connection on serial port 5760
+arducopter: Loaded defaults from /tmp/tmp0d0mvp9s,/mnt/d/study/firmware/ardupilot/Tools/autotest/default_params/copter.parm
+arducopter: Smoothing reset at 0.001
+arducopter: bind port 5762 for SERIAL1
+arducopter: SERIAL1 on TCP port 5762
+arducopter: bind port 5763 for SERIAL2
+arducopter: SERIAL2 on TCP port 5763
+arducopter: Loaded defaults from /tmp/tmp0d0mvp9s,/mnt/d/study/firmware/ardupilot/Tools/autotest/default_params/copter.parm
+arducopter: validate_structures:538: Validating structures
+arducopter: Waiting for internal clock bits to be set (current=0x00)
+arducopter: Loaded defaults from /tmp/tmp0d0mvp9s,/mnt/d/study/firmware/ardupilot/Tools/autotest/default_params/copter.parm
+arducopter: Loaded defaults from /tmp/tmp0d0mvp9s,/mnt/d/study/firmware/ardupilot/Tools/autotest/default_params/copter.parm
+arducopter: Loaded defaults from /tmp/tmp0d0mvp9s,/mnt/d/study/firmware/ardupilot/Tools/autotest/default_params/copter.parm
+arducopter: Loaded defaults from /tmp/tmp0d0mvp9s,/mnt/d/study/firmware/ardupilot/Tools/autotest/default_params/copter.parm
+arducopter: Loaded defaults from /tmp/tmp0d0mvp9s,/mnt/d/study/firmware/ardupilot/Tools/autotest/default_params/copter.parm
+arducopter: Loaded defaults from /tmp/tmp0d0mvp9s,/mnt/d/study/firmware/ardupilot/Tools/autotest/default_params/copter.parm
+AT-0000.9: Doing timesync roundtrip
+AT-0000.9: Received: TIMESYNC {tc1 : 1017184000, ts1 : 137250}
+AT-0000.9: Received TIMESYNC response after 0.000085s
+AT-0001.1: AP: Barometer 1 calibration complete
+AT-0001.1: AP: Barometer 2 calibration complete
+AT-0001.2: AP: ArduPilot Ready
+AT-0001.2: AP: AHRS: DCM active
+AT-0001.2: Drained 4 messages from mav (7157.515358/s)
+AT-0001.3: AP: RC7: SaveWaypoint LOW
+AT-0001.3: Firmware Version (4, 7, 3, 'official')
+AT-0001.3: Firmware hash c25d8c4f
+Running: ("git rev-parse --short=8 HEAD") in (/mnt/d/study/firmware/ardupilot)
+AT-0001.4: Git hash c25d8c4f
+AT-0001.5: Sim time: 3.654000
+AT-0001.5: set_parameters: ({'LOG_DISARMED': 1, 'LOG_DARM_RATEMAX': 5, 'LOG_FILE_RATEMAX': 10})
+AT-0001.5: LOG_DISARMED want=1.000000 autopilot=None (attempt=1/30)
+AT-0001.5: Requesting (LOG_DISARMED)
+AT-0001.5: LOG_DARM_RATEMAX want=5.000000 autopilot=None (attempt=1/30)
+AT-0001.5: Requesting (LOG_DARM_RATEMAX)
+AT-0001.5: LOG_FILE_RATEMAX want=10.000000 autopilot=None (attempt=1/30)
+AT-0001.5: Requesting (LOG_FILE_RATEMAX)
+AT-0001.5: Received wanted PARAM_VALUE LOG_DISARMED=0.000000
+AT-0001.5: Received wanted PARAM_VALUE LOG_DARM_RATEMAX=0.000000
+AT-0001.5: Received wanted PARAM_VALUE LOG_FILE_RATEMAX=0.000000
+AT-0001.5: LOG_DISARMED want=1.000000 autopilot=0.0 (attempt=2/30)
+AT-0001.5: Sending set (LOG_DISARMED) to (1.000000) (old=0.000000)
+AT-0001.5: LOG_DARM_RATEMAX want=5.000000 autopilot=0.0 (attempt=2/30)
+AT-0001.5: Sending set (LOG_DARM_RATEMAX) to (5.000000) (old=0.000000)
+AT-0001.5: LOG_FILE_RATEMAX want=10.000000 autopilot=0.0 (attempt=2/30)
+AT-0001.5: Sending set (LOG_FILE_RATEMAX) to (10.000000) (old=0.000000)
+AT-0001.5: Received wanted PARAM_VALUE LOG_DISARMED=1.000000
+AT-0001.6: Received wanted PARAM_VALUE LOG_DARM_RATEMAX=5.000000
+AT-0001.6: Received wanted PARAM_VALUE LOG_FILE_RATEMAX=10.000000
+AT-0001.6: LOG_DISARMED want=1.000000 autopilot=1.0 (attempt=3/30)
+AT-0001.6: LOG_DISARMED is now 1.000000
+AT-0001.6: LOG_DARM_RATEMAX want=5.000000 autopilot=5.0 (attempt=3/30)
+AT-0001.6: LOG_DARM_RATEMAX is now 5.000000
+AT-0001.6: LOG_FILE_RATEMAX want=10.000000 autopilot=10.0 (attempt=3/30)
+AT-0001.6: LOG_FILE_RATEMAX is now 10.000000
+AT-0001.6: Drained 0 messages from mav (0.000000/s)
+AT-0001.6: AP: EKF3 IMU0 initialised
+AT-0001.6: AP: EKF3 IMU1 initialised
+AT-0001.6: AP: AHRS: EKF3 active
+AT-0001.7: Rebooting SITL
+AT-0001.7: Sending param_request_read for (STAT_RESET)
+AT-0001.8: get_parameter(STAT_RESET): PARAM_VALUE {param_id : STAT_RESET, param_value : 1.0, param_type : 6, param_count : 1417, param_index : 65535}
+AT-0001.8: Sending param_request_read for (STAT_BOOTCNT)
+AT-0001.8: get_parameter(STAT_BOOTCNT): PARAM_VALUE {param_id : STAT_BOOTCNT, param_value : 1.0, param_type : 4, param_count : 1417, param_index : 65535}
+AT-0001.8: Sending reboot command
+AT-0001.8: Sending COMMAND_LONG to (1,1) (MAV_CMD_PREFLIGHT_REBOOT_SHUTDOWN=246) (p1=1.000000 p2=1.000000 p3=0.000000 p4=0.000000 p5=0.000000 p6=0.000000  p7=0.000000)
+AT-0001.8: Sending param_request_read for (STAT_BOOTCNT)
+AT-0001.8: While awaiting reboot received (COMMAND_ACK {command : 246, result : 0, progress : 0, result_param2 : 0, target_system : 250, target_component : 250})
+EOF on TCP socket
+Attempting reconnect
+[Errno 111] Connection refused sleeping
+arducopter: Suggested EK3_DRAG_BCOEF_* = 17.209, EK3_DRAG_MCOEF = 0.209
+arducopter: Home: -35.362938 149.165085 alt=584.000000m hdg=270.000000
+arducopter: Starting sketch 'ArduCopter'
+arducopter: Starting SITL input
+arducopter: Using Irlock at port : 9005
+arducopter: bind port 5760 for SERIAL0
+arducopter: SERIAL0 on TCP port 5760
+arducopter: Waiting for connection ....
+arducopter: Connection on serial port 5760
+AT-0002.9: get_parameter(STAT_BOOTCNT): None
+AT-0002.9: Sending param_request_read for (STAT_BOOTCNT)
+arducopter: Loaded defaults from /tmp/tmp0d0mvp9s,/mnt/d/study/firmware/ardupilot/Tools/autotest/default_params/copter.parm
+arducopter: bind port 5762 for SERIAL1
+arducopter: SERIAL1 on TCP port 5762
+arducopter: bind port 5763 for SERIAL2
+arducopter: SERIAL2 on TCP port 5763
+arducopter: Loaded defaults from /tmp/tmp0d0mvp9s,/mnt/d/study/firmware/ardupilot/Tools/autotest/default_params/copter.parm
+arducopter: Smoothing reset at 0.001
+arducopter: validate_structures:538: Validating structures
+arducopter: Waiting for internal clock bits to be set (current=0x00)
+AT-0003.1: get_parameter(STAT_BOOTCNT): None
+arducopter: Loaded defaults from /tmp/tmp0d0mvp9s,/mnt/d/study/firmware/ardupilot/Tools/autotest/default_params/copter.parm
+AT-0003.2: get_parameter(STAT_BOOTCNT): None
+arducopter: Loaded defaults from /tmp/tmp0d0mvp9s,/mnt/d/study/firmware/ardupilot/Tools/autotest/default_params/copter.parm
+arducopter: Loaded defaults from /tmp/tmp0d0mvp9s,/mnt/d/study/firmware/ardupilot/Tools/autotest/default_params/copter.parm
+AT-0003.3: get_parameter(STAT_BOOTCNT): None
+arducopter: Loaded defaults from /tmp/tmp0d0mvp9s,/mnt/d/study/firmware/ardupilot/Tools/autotest/default_params/copter.parm
+AT-0003.4: get_parameter(STAT_BOOTCNT): None
+arducopter: Loaded defaults from /tmp/tmp0d0mvp9s,/mnt/d/study/firmware/ardupilot/Tools/autotest/default_params/copter.parm
+arducopter: Loaded defaults from /tmp/tmp0d0mvp9s,/mnt/d/study/firmware/ardupilot/Tools/autotest/default_params/copter.parm
+AT-0003.4: get_parameter(STAT_BOOTCNT): PARAM_VALUE {param_id : STAT_BOOTCNT, param_value : 2.0, param_type : 4, param_count : 1407, param_index : 65535}
+AT-0003.5: current=2.0 required=2
+AT-0003.5: Doing timesync roundtrip
+AT-0003.5: AP: RCInput: decoding UDP (Pulses)
+AT-0003.5: AP: Calibrating barometer
+AT-0003.5: Received: TIMESYNC {tc1 : 589022000, ts1 : 140250}
+AT-0003.5: Received TIMESYNC response after 0.000065s
+AT-0003.5: Calling initialise-after-reboot
+AT-0003.5: Drained 0 messages from mav (0.000000/s)
+AT-0003.5: Doing timesync roundtrip
+AT-0003.5: Received: TIMESYNC {tc1 : 1008854000, ts1 : 141250}
+AT-0003.5: Received TIMESYNC response after 0.000057s
+AT-0003.7: AP: Barometer 1 calibration complete
+AT-0003.7: AP: Barometer 2 calibration complete
+AT-0003.8: AP: ArduPilot Ready
+AT-0003.8: AP: AHRS: DCM active
+AT-0003.8: Reboot complete
+AT-0003.9: set_parameters: ({})
+AT-0003.9: Simstate Close to startup location: dist=0.000000 max=1.000000 (simstate: lat=-35.362938,lon=149.165085,alt=0.0 start-loc: lat=-35.362938,lon=149.165085,alt=584.1)
+AT-0003.9: SITL is running
+AT-0003.9: Ready to start testing!
+AT-0003.9: Waiting for a heartbeat with mavlink protocol 2.0
+AT-0003.9: AP: RC7: SaveWaypoint LOW
+AT-0003.9: Drained 5 messages from mav (2837.056277/s)
+AT-0003.9: Waiting for initial mode STABILIZE
+AT-0003.9: Waiting for mode STABILIZE
+AT-0004.1: Got mode STABILIZE
+AT-0004.1: Setting up RC parameters
+AT-0004.2: RC values good
+AT-0004.2: Waiting for mode-switch mode STABILIZE
+AT-0004.2: Waiting for mode STABILIZE
+AT-0004.2: AP: RC7: SaveWaypoint MIDDLE
+AT-0004.2: AP: EKF3 IMU0 initialised
+AT-0004.2: AP: EKF3 IMU1 initialised
+AT-0004.2: AP: AHRS: EKF3 active
+AT-0004.3: Got mode STABILIZE
+AT-0004.4: Received (MISSION_ACK {target_system : 250, target_component : 250, type : 0, mission_type : 1})
+AT-0004.4: MISSION_ACK.target_system has expected value 250
+AT-0004.4: MISSION_ACK.target_component has expected value 250
+AT-0004.4: MISSION_ACK.type has expected value 0 (MAV_MISSION_ACCEPTED)
+AT-0004.4: AP: Fence Indexed OK
+AT-0004.4: Received (MISSION_ACK {target_system : 250, target_component : 250, type : 0, mission_type : 0})
+AT-0004.4: MISSION_ACK.target_system has expected value 250
+AT-0004.4: MISSION_ACK.target_component has expected value 250
+AT-0004.4: MISSION_ACK.type has expected value 0 (MAV_MISSION_ACCEPTED)
+AT-0004.4: AP: Flight plan received
+AT-0004.4: Received (MISSION_ACK {target_system : 250, target_component : 250, type : 0, mission_type : 2})
+AT-0004.4: MISSION_ACK.target_system has expected value 250
+AT-0004.4: MISSION_ACK.target_component has expected value 250
+AT-0004.4: MISSION_ACK.type has expected value 0 (MAV_MISSION_ACCEPTED)
+AT-0004.4: ##################################################################################
+AT-0004.4: ########## SkybrushShow (Check SHOW preflight, telemetry, lights-only authorization and flight.)  ##########
+AT-0004.4: ##################################################################################
+AT-0004.4: Doing timesync roundtrip
+AT-0004.4: Received: TIMESYNC {tc1 : 5549537000, ts1 : 142250}
+AT-0004.5: Received TIMESYNC response after 0.000000s
+AT-0004.5: AP: EKF3 IMU1 tilt alignment complete
+AT-0004.5: AP: EKF3 IMU0 tilt alignment complete
+AT-0004.5: AP: EKF3 IMU1 MAG0 initial yaw alignment complete
+AT-0004.5: AP: EKF3 IMU0 MAG0 initial yaw alignment complete
+AT-0004.6: RC values good
+AT-0004.6: Drained 14 messages from mav (10314.466187/s)
+AT-0004.7: Changing mode to STABILIZE
+AT-0004.7: Sending COMMAND_LONG to (1,1) (MAV_CMD_DO_SET_MODE=176) (p1=1.000000 p2=0.000000 p3=0.000000 p4=0.000000 p5=0.000000 p6=0.000000  p7=0.000000)
+AT-0004.9: Got mode STABILIZE
+AT-0004.9: Drained 0 messages from mav (0.000000/s)
+AT-0005.1: Changing mode to STABILIZE
+AT-0005.1: Sending COMMAND_LONG to (1,1) (MAV_CMD_DO_SET_MODE=176) (p1=1.000000 p2=0.000000 p3=0.000000 p4=0.000000 p5=0.000000 p6=0.000000  p7=0.000000)
+AT-0005.3: AP: GPS 1: probing for u-blox at 230400 baud
+AT-0005.3: AP: GPS 1: detected u-blox
+AT-0005.3: Got mode STABILIZE
+AT-0005.4: RC values good
+AT-0005.4: Waiting for ready to arm
+AT-0005.4: Sending param_request_read for (AHRS_EKF_TYPE)
+AT-0005.5: get_parameter(AHRS_EKF_TYPE): PARAM_VALUE {param_id : AHRS_EKF_TYPE, param_value : 3.0, param_type : 2, param_count : 1417, param_index : 65535}
+AT-0005.5: Waiting for EKF value 831
+AT-0005.5: Want=831 got=167 errors=128
+AT-0005.8: Want=831 got=167 errors=128
+AT-0006.0: Want=831 got=167 errors=128
+AT-0006.2: Want=831 got=167 errors=128
+AT-0006.4: Want=831 got=167 errors=128
+AT-0006.6: Want=831 got=167 errors=128
+AT-0006.8: Want=831 got=167 errors=128
+AT-0007.1: Want=831 got=167 errors=128
+AT-0007.3: Want=831 got=167 errors=128
+AT-0007.3: AP: EKF3 IMU1 origin set
+AT-0007.3: AP: Field Elevation Set: 584m
+AT-0007.4: AP: EKF3 IMU0 origin set
+AT-0007.5: Want=831 got=167 errors=128
+AT-0007.7: Want=831 got=167 errors=128
+AT-0008.0: Want=831 got=167 errors=128
+AT-0008.2: Want=831 got=167 errors=128
+AT-0008.4: Want=831 got=167 errors=128
+AT-0008.6: Want=831 got=167 errors=128
+AT-0008.8: Want=831 got=167 errors=128
+AT-0009.1: Want=831 got=167 errors=128
+AT-0009.3: Want=831 got=167 errors=128
+AT-0009.5: Want=831 got=167 errors=128
+AT-0009.7: Want=831 got=167 errors=128
+AT-0009.9: Want=831 got=167 errors=128
+AT-0010.1: Want=831 got=167 errors=128
+AT-0010.4: Want=831 got=167 errors=128
+AT-0010.6: Want=831 got=167 errors=128
+AT-0010.8: Want=831 got=167 errors=128
+AT-0011.0: Want=831 got=167 errors=128
+AT-0011.3: Want=831 got=167 errors=128
+AT-0011.5: Want=831 got=167 errors=128
+AT-0011.6: AP: EKF3 IMU0 is using GPS
+AT-0011.6: AP: EKF3 IMU1 is using GPS
+AT-0011.7: EKF Flags OK
+AT-0011.7: Waiting for GPS health
+AT-0011.7: GPS healthy after 0.000000/30.000000 seconds
+AT-0011.8: Polled home position (HOME_POSITION {latitude : -353629380, longitude : 1491650850, altitude : 584090, x : 0.0, y : 0.0, z : -0.0, q : [nan, nan, nan, nan], approach_x : 0.0, approach_y : 0.0, approach_z : 0.0, time_usec : 42554638})
+AT-0011.8: Doing timesync roundtrip
+AT-0011.9: Received: TIMESYNC {tc1 : 42757148000, ts1 : 143250}
+AT-0011.9: Received TIMESYNC response after 0.000000s
+AT-0012.0: Took 32 seconds to become armable
+AT-0012.0: -
+AT-0012.0: ---------- Reject empty show file  ----------
+AT-0012.0: -
+AT-0012.0: Sending COMMAND_INT to (1,1) (MAV_CMD_USER_1=31010) (p1=0.000000 p2=0.000000 p3=0.000000 p4=0.000000 p5=0 p6=0  p7=0.000000 f=5)
+AT-0012.0: ACK received: COMMAND_ACK {command : 31010, result : 4, progress : 0, result_param2 : 0, target_system : 250, target_component : 250} (0.000000s)
+AT-0012.0: -
+AT-0012.0: ---------- Reject a short read before parsing the show  ----------
+AT-0012.0: -
+AT-0012.0: AP: SHOW: Empty show file
+AT-0012.1: Sending COMMAND_INT to (1,1) (MAV_CMD_USER_1=31010) (p1=0.000000 p2=0.000000 p3=0.000000 p4=0.000000 p5=0 p6=0  p7=0.000000 f=5)
+AT-0012.1: ACK received: COMMAND_ACK {command : 31010, result : 4, progress : 0, result_param2 : 0, target_system : 250, target_component : 250} (0.000000s)
+AT-0012.1: Waiting for text : show: incomplete show file
+AT-0012.1:   statustext got=(SHOW: Empty show file) want=(SHOW: Incomplete show file)
+AT-0012.1: AP: SHOW: Incomplete show file
+AT-0012.1: Received expected text: show: incomplete show file
+AT-0012.1: -
+AT-0012.1: ---------- Reject invalid checksum and prevent automatic arming  ----------
+AT-0012.1: -
+AT-0012.1: Sending COMMAND_INT to (1,1) (MAV_CMD_USER_1=31010) (p1=0.000000 p2=0.000000 p3=0.000000 p4=0.000000 p5=0 p6=0  p7=0.000000 f=5)
+AT-0012.1: ACK received: COMMAND_ACK {command : 31010, result : 4, progress : 0, result_param2 : 0, target_system : 250, target_component : 250} (0.000000s)
+AT-0012.2: set_parameters: ({'SHOW_ORIGIN_LAT': -353629380, 'SHOW_ORIGIN_LNG': 1491650850, 'SHOW_ORIENTATION': 0, 'SHOW_SYNC_MODE': 1, 'SHOW_START_AUTH': 0, 'SHOW_START_TIME': -1})
+AT-0012.2: SHOW_ORIGIN_LAT want=-353629380.000000 autopilot=None (attempt=1/60)
+AT-0012.2: Requesting (SHOW_ORIGIN_LAT)
+AT-0012.2: SHOW_ORIGIN_LNG want=1491650850.000000 autopilot=None (attempt=1/60)
+AT-0012.2: Requesting (SHOW_ORIGIN_LNG)
+AT-0012.2: SHOW_ORIENTATION want=0.000000 autopilot=None (attempt=1/60)
+AT-0012.2: Requesting (SHOW_ORIENTATION)
+AT-0012.2: SHOW_SYNC_MODE want=1.000000 autopilot=None (attempt=1/60)
+AT-0012.2: Requesting (SHOW_SYNC_MODE)
+AT-0012.2: SHOW_START_AUTH want=0.000000 autopilot=None (attempt=1/60)
+AT-0012.2: Requesting (SHOW_START_AUTH)
+AT-0012.2: SHOW_START_TIME want=-1.000000 autopilot=None (attempt=1/60)
+AT-0012.2: Requesting (SHOW_START_TIME)
+AT-0012.2: Received wanted PARAM_VALUE SHOW_ORIGIN_LAT=0.000000
+AT-0012.2: Received wanted PARAM_VALUE SHOW_ORIGIN_LNG=0.000000
+AT-0012.2: Received wanted PARAM_VALUE SHOW_ORIENTATION=-1.000000
+AT-0012.2: Received wanted PARAM_VALUE SHOW_SYNC_MODE=1.000000
+AT-0012.2: Received wanted PARAM_VALUE SHOW_START_AUTH=0.000000
+AT-0012.2: Received wanted PARAM_VALUE SHOW_START_TIME=-1.000000
+AT-0012.2: SHOW_ORIGIN_LAT want=-353629380.000000 autopilot=0.0 (attempt=2/60)
+AT-0012.2: Sending set (SHOW_ORIGIN_LAT) to (-353629380.000000) (old=0.000000)
+AT-0012.2: SHOW_ORIGIN_LNG want=1491650850.000000 autopilot=0.0 (attempt=2/60)
+AT-0012.2: Sending set (SHOW_ORIGIN_LNG) to (1491650850.000000) (old=0.000000)
+AT-0012.2: SHOW_ORIENTATION want=0.000000 autopilot=-1.0 (attempt=2/60)
+AT-0012.2: Sending set (SHOW_ORIENTATION) to (0.000000) (old=-1.000000)
+AT-0012.2: SHOW_SYNC_MODE want=1.000000 autopilot=1.0 (attempt=2/60)
+AT-0012.3: SHOW_SYNC_MODE is now 1.000000
+AT-0012.3: SHOW_START_AUTH want=0.000000 autopilot=0.0 (attempt=2/60)
+AT-0012.3: SHOW_START_AUTH is now 0.000000
+AT-0012.3: SHOW_START_TIME want=-1.000000 autopilot=-1.0 (attempt=2/60)
+AT-0012.3: SHOW_START_TIME is now -1.000000
+AT-0012.3: Received wanted PARAM_VALUE SHOW_ORIGIN_LAT=-353629376.000000
+AT-0012.3: Received wanted PARAM_VALUE SHOW_ORIGIN_LNG=1491650816.000000
+AT-0012.3: Received wanted PARAM_VALUE SHOW_ORIENTATION=0.000000
+AT-0012.3: SHOW_ORIGIN_LAT want=-353629380.000000 autopilot=-353629376.0 (attempt=3/60)
+AT-0012.3: SHOW_ORIGIN_LAT is now -353629376.000000
+AT-0012.3: SHOW_ORIGIN_LNG want=1491650850.000000 autopilot=1491650816.0 (attempt=3/60)
+AT-0012.3: SHOW_ORIGIN_LNG is now 1491650816.000000
+AT-0012.3: SHOW_ORIENTATION want=0.000000 autopilot=0.0 (attempt=3/60)
+AT-0012.3: SHOW_ORIENTATION is now 0.000000
+AT-0012.3: Sending COMMAND_LONG to (1,1) (MAV_CMD_DO_SET_MODE=176) (p1=1.000000 p2=127.000000 p3=0.000000 p4=0.000000 p5=0.000000 p6=0.000000  p7=0.000000)
+AT-0012.3: ACK received: COMMAND_ACK {command : 176, result : 0, progress : 0, result_param2 : 0, target_system : 250, target_component : 250} (0.000000s)
+AT-0012.3: set_parameters: ({'SHOW_START_TIME': 445544})
+AT-0012.3: SHOW_START_TIME want=445544.000000 autopilot=None (attempt=1/10)
+AT-0012.3: Requesting (SHOW_START_TIME)
+AT-0012.4: Received wanted PARAM_VALUE SHOW_START_TIME=-1.000000
+AT-0012.4: SHOW_START_TIME want=445544.000000 autopilot=-1.0 (attempt=2/10)
+AT-0012.4: Sending set (SHOW_START_TIME) to (445544.000000) (old=-1.000000)
+AT-0012.4: Received wanted PARAM_VALUE SHOW_START_TIME=445544.000000
+AT-0012.4: SHOW_START_TIME want=445544.000000 autopilot=445544.0 (attempt=3/10)
+AT-0012.4: SHOW_START_TIME is now 445544.000000
+AT-0012.4: set_parameters: ({'SHOW_START_AUTH': 1})
+AT-0012.4: SHOW_START_AUTH want=1.000000 autopilot=None (attempt=1/10)
+AT-0012.5: Requesting (SHOW_START_AUTH)
+AT-0012.5: Received wanted PARAM_VALUE SHOW_START_AUTH=0.000000
+AT-0012.5: SHOW_START_AUTH want=1.000000 autopilot=0.0 (attempt=2/10)
+AT-0012.5: Sending set (SHOW_START_AUTH) to (1.000000) (old=0.000000)
+AT-0012.5: Received wanted PARAM_VALUE SHOW_START_AUTH=1.000000
+AT-0012.5: SHOW_START_AUTH want=1.000000 autopilot=1.0 (attempt=3/10)
+AT-0012.5: SHOW_START_AUTH is now 1.000000
+AT-0012.5: Delaying 10.000000 seconds
+AT-0014.5: Drained 8 messages from mav (14678.229221/s)
+AT-0014.7: set_parameters: ({'SHOW_START_AUTH': 0})
+AT-0014.7: SHOW_START_AUTH want=0.000000 autopilot=None (attempt=1/10)
+AT-0014.7: Requesting (SHOW_START_AUTH)
+AT-0014.7: Received wanted PARAM_VALUE SHOW_START_AUTH=1.000000
+AT-0014.7: SHOW_START_AUTH want=0.000000 autopilot=1.0 (attempt=2/10)
+AT-0014.7: Sending set (SHOW_START_AUTH) to (0.000000) (old=1.000000)
+AT-0014.8: Received wanted PARAM_VALUE SHOW_START_AUTH=0.000000
+AT-0014.8: SHOW_START_AUTH want=0.000000 autopilot=0.0 (attempt=3/10)
+AT-0014.8: SHOW_START_AUTH is now 0.000000
+AT-0014.8: Drained 0 messages from mav (0.000000/s)
+AT-0014.9: Changing mode to STABILIZE
+AT-0014.9: Sending COMMAND_LONG to (1,1) (MAV_CMD_DO_SET_MODE=176) (p1=1.000000 p2=0.000000 p3=0.000000 p4=0.000000 p5=0.000000 p6=0.000000  p7=0.000000)
+AT-0015.1: Got mode STABILIZE
+AT-0015.1: set_parameters: ({'SHOW_START_TIME': -1})
+AT-0015.1: SHOW_START_TIME want=-1.000000 autopilot=None (attempt=1/10)
+AT-0015.2: Requesting (SHOW_START_TIME)
+AT-0015.2: Received wanted PARAM_VALUE SHOW_START_TIME=445544.000000
+AT-0015.2: SHOW_START_TIME want=-1.000000 autopilot=445544.0 (attempt=2/10)
+AT-0015.2: Sending set (SHOW_START_TIME) to (-1.000000) (old=445544.000000)
+AT-0015.2: Received wanted PARAM_VALUE SHOW_START_TIME=-1.000000
+AT-0015.2: SHOW_START_TIME want=-1.000000 autopilot=-1.0 (attempt=3/10)
+AT-0015.2: SHOW_START_TIME is now -1.000000
+AT-0015.3: Sending COMMAND_INT to (1,1) (MAV_CMD_USER_1=31010) (p1=0.000000 p2=0.000000 p3=0.000000 p4=0.000000 p5=0 p6=0  p7=0.000000 f=5)
+AT-0015.3: ACK received: COMMAND_ACK {command : 31010, result : 0, progress : 0, result_param2 : 0, target_system : 250, target_component : 250} (0.000000s)
+AT-0015.3: -
+AT-0015.3: ---------- Lights-only authorization switches to SHOW without arming  ----------
+AT-0015.3: -
+AT-0015.3: set_parameters: ({'SHOW_MODE_BOOT': 2})
+AT-0015.3: SHOW_MODE_BOOT want=2.000000 autopilot=None (attempt=1/10)
+AT-0015.3: Requesting (SHOW_MODE_BOOT)
+AT-0015.3: Received wanted PARAM_VALUE SHOW_MODE_BOOT=2.000000
+AT-0015.3: SHOW_MODE_BOOT want=2.000000 autopilot=2.0 (attempt=2/10)
+AT-0015.3: SHOW_MODE_BOOT is now 2.000000
+AT-0015.3: set_parameters: ({'SHOW_START_TIME': 445559})
+AT-0015.3: SHOW_START_TIME want=445559.000000 autopilot=None (attempt=1/10)
+AT-0015.3: Requesting (SHOW_START_TIME)
+AT-0015.4: Received wanted PARAM_VALUE SHOW_START_TIME=-1.000000
+AT-0015.4: SHOW_START_TIME want=445559.000000 autopilot=-1.0 (attempt=2/10)
+AT-0015.4: Sending set (SHOW_START_TIME) to (445559.000000) (old=-1.000000)
+AT-0015.4: Received wanted PARAM_VALUE SHOW_START_TIME=445559.000000
+AT-0015.4: SHOW_START_TIME want=445559.000000 autopilot=445559.0 (attempt=3/10)
+AT-0015.4: SHOW_START_TIME is now 445559.000000
+AT-0015.4: set_parameters: ({'SHOW_START_AUTH': 3})
+AT-0015.4: SHOW_START_AUTH want=3.000000 autopilot=None (attempt=1/10)
+AT-0015.4: Requesting (SHOW_START_AUTH)
+AT-0015.5: Received wanted PARAM_VALUE SHOW_START_AUTH=0.000000
+AT-0015.5: SHOW_START_AUTH want=3.000000 autopilot=0.0 (attempt=2/10)
+AT-0015.5: Sending set (SHOW_START_AUTH) to (3.000000) (old=0.000000)
+AT-0015.5: Received wanted PARAM_VALUE SHOW_START_AUTH=3.000000
+AT-0015.5: SHOW_START_AUTH want=3.000000 autopilot=3.0 (attempt=3/10)
+AT-0015.5: SHOW_START_AUTH is now 3.000000
+AT-0015.5: Waiting for mode 127
+AT-0015.7: Got mode 127
+AT-0015.8: Drained 27 messages from mav (15301.473855/s)
+AT-0016.0: Drained 27 messages from mav (14693.941612/s)
+AT-0016.2: Drained 27 messages from mav (16732.595745/s)
+AT-0016.4: Drained 0 messages from mav (0.000000/s)
+AT-0016.6: Drained 27 messages from mav (14914.553931/s)
+AT-0016.8: Drained 27 messages from mav (13614.595816/s)
+AT-0017.0: Drained 27 messages from mav (14161.086407/s)
+AT-0017.2: Drained 0 messages from mav (0.000000/s)
+AT-0017.4: Drained 27 messages from mav (17524.947075/s)
+AT-0017.6: Drained 27 messages from mav (15622.321424/s)
+AT-0018.3: Drained 0 messages from mav (0.000000/s)
+AT-0018.5: Sending param_request_read for (SHOW_CFG_HASH_HI)
+AT-0018.5: get_parameter(SHOW_CFG_HASH_HI): PARAM_VALUE {param_id : SHOW_CFG_HASH_HI, param_value : 1975.0, param_type : 6, param_count : 1417, param_index : 65535}
+AT-0018.5: Sending param_request_read for (SHOW_CFG_HASH_LO)
+AT-0018.6: get_parameter(SHOW_CFG_HASH_LO): PARAM_VALUE {param_id : SHOW_CFG_HASH_LO, param_value : 64336.0, param_type : 6, param_count : 1417, param_index : 65535}
+AT-0018.6: set_parameters: ({'SHOW_START_AUTH': 0})
+AT-0018.6: SHOW_START_AUTH want=0.000000 autopilot=None (attempt=1/10)
+AT-0018.6: Requesting (SHOW_START_AUTH)
+AT-0018.6: Received wanted PARAM_VALUE SHOW_START_AUTH=3.000000
+AT-0018.6: SHOW_START_AUTH want=0.000000 autopilot=3.0 (attempt=2/10)
+AT-0018.6: Sending set (SHOW_START_AUTH) to (0.000000) (old=3.000000)
+AT-0018.6: Received wanted PARAM_VALUE SHOW_START_AUTH=0.000000
+AT-0018.6: SHOW_START_AUTH want=0.000000 autopilot=0.0 (attempt=3/10)
+AT-0018.6: SHOW_START_AUTH is now 0.000000
+AT-0018.7: set_parameters: ({'SHOW_START_TIME': -1})
+AT-0018.7: SHOW_START_TIME want=-1.000000 autopilot=None (attempt=1/10)
+AT-0018.7: Requesting (SHOW_START_TIME)
+AT-0018.7: Received wanted PARAM_VALUE SHOW_START_TIME=445559.000000
+AT-0018.7: SHOW_START_TIME want=-1.000000 autopilot=445559.0 (attempt=2/10)
+AT-0018.7: Sending set (SHOW_START_TIME) to (-1.000000) (old=445559.000000)
+AT-0018.7: Received wanted PARAM_VALUE SHOW_START_TIME=-1.000000
+AT-0018.7: SHOW_START_TIME want=-1.000000 autopilot=-1.0 (attempt=3/10)
+AT-0018.7: SHOW_START_TIME is now -1.000000
+AT-0018.7: Drained 0 messages from mav (0.000000/s)
+AT-0018.9: Changing mode to STABILIZE
+AT-0018.9: Sending COMMAND_LONG to (1,1) (MAV_CMD_DO_SET_MODE=176) (p1=1.000000 p2=0.000000 p3=0.000000 p4=0.000000 p5=0.000000 p6=0.000000  p7=0.000000)
+AT-0019.1: Got mode STABILIZE
+AT-0019.1: -
+AT-0019.1: ---------- Reject an incorrect takeoff position through the retry deadline  ----------
+AT-0019.1: -
+AT-0019.1: set_parameters: ({'SHOW_TAKEOFF_ERR': 3})
+AT-0019.1: SHOW_TAKEOFF_ERR want=3.000000 autopilot=None (attempt=1/10)
+AT-0019.1: Requesting (SHOW_TAKEOFF_ERR)
+AT-0019.1: Received wanted PARAM_VALUE SHOW_TAKEOFF_ERR=3.000000
+AT-0019.1: SHOW_TAKEOFF_ERR want=3.000000 autopilot=3.0 (attempt=2/10)
+AT-0019.1: SHOW_TAKEOFF_ERR is now 3.000000
+AT-0019.1: set_parameters: ({'SHOW_ORIGIN_LAT': -353628380})
+AT-0019.1: SHOW_ORIGIN_LAT want=-353628380.000000 autopilot=None (attempt=1/10)
+AT-0019.1: Requesting (SHOW_ORIGIN_LAT)
+AT-0019.2: Received wanted PARAM_VALUE SHOW_ORIGIN_LAT=-353629376.000000
+AT-0019.2: SHOW_ORIGIN_LAT want=-353628380.000000 autopilot=-353629376.0 (attempt=2/10)
+AT-0019.2: Sending set (SHOW_ORIGIN_LAT) to (-353628380.000000) (old=-353629376.000000)
+AT-0019.2: Received wanted PARAM_VALUE SHOW_ORIGIN_LAT=-353628384.000000
+AT-0019.2: SHOW_ORIGIN_LAT want=-353628380.000000 autopilot=-353628384.0 (attempt=3/10)
+AT-0019.2: SHOW_ORIGIN_LAT is now -353628384.000000
+AT-0019.2: Sending COMMAND_LONG to (1,1) (MAV_CMD_DO_SET_MODE=176) (p1=1.000000 p2=127.000000 p3=0.000000 p4=0.000000 p5=0.000000 p6=0.000000  p7=0.000000)
+AT-0019.2: ACK received: COMMAND_ACK {command : 176, result : 0, progress : 0, result_param2 : 0, target_system : 250, target_component : 250} (0.000000s)
+AT-0019.3: set_parameters: ({'SHOW_START_TIME': 445579})
+AT-0019.3: SHOW_START_TIME want=445579.000000 autopilot=None (attempt=1/10)
+AT-0019.3: Requesting (SHOW_START_TIME)
+AT-0019.3: Received wanted PARAM_VALUE SHOW_START_TIME=-1.000000
+AT-0019.3: SHOW_START_TIME want=445579.000000 autopilot=-1.0 (attempt=2/10)
+AT-0019.3: Sending set (SHOW_START_TIME) to (445579.000000) (old=-1.000000)
+AT-0019.4: Received wanted PARAM_VALUE SHOW_START_TIME=445579.000000
+AT-0019.4: SHOW_START_TIME want=445579.000000 autopilot=445579.0 (attempt=3/10)
+AT-0019.4: SHOW_START_TIME is now 445579.000000
+AT-0019.4: set_parameters: ({'SHOW_START_AUTH': 1})
+AT-0019.4: SHOW_START_AUTH want=1.000000 autopilot=None (attempt=1/10)
+AT-0019.4: Requesting (SHOW_START_AUTH)
+AT-0019.4: Received wanted PARAM_VALUE SHOW_START_AUTH=0.000000
+AT-0019.4: SHOW_START_AUTH want=1.000000 autopilot=0.0 (attempt=2/10)
+AT-0019.4: Sending set (SHOW_START_AUTH) to (1.000000) (old=0.000000)
+AT-0019.4: Received wanted PARAM_VALUE SHOW_START_AUTH=1.000000
+AT-0019.4: SHOW_START_AUTH want=1.000000 autopilot=1.0 (attempt=3/10)
+AT-0019.5: SHOW_START_AUTH is now 1.000000
+AT-0019.5: Delaying 9.000000 seconds
+AT-0021.3: Drained 9 messages from mav (13093.560874/s)
+AT-0021.3: Waiting for text : failed to start motors, giving up
+AT-0022.8: AP: Failed to start motors, giving up
+AT-0022.8: Received expected text: failed to start motors, giving up
+AT-0022.8: Drained 0 messages from mav (0.000000/s)
+AT-0022.9: set_parameters: ({'SHOW_START_AUTH': 0})
+AT-0022.9: SHOW_START_AUTH want=0.000000 autopilot=None (attempt=1/10)
+AT-0022.9: Requesting (SHOW_START_AUTH)
+AT-0022.9: Received wanted PARAM_VALUE SHOW_START_AUTH=1.000000
+AT-0022.9: SHOW_START_AUTH want=0.000000 autopilot=1.0 (attempt=2/10)
+AT-0022.9: Sending set (SHOW_START_AUTH) to (0.000000) (old=1.000000)
+AT-0023.0: Received wanted PARAM_VALUE SHOW_START_AUTH=0.000000
+AT-0023.0: SHOW_START_AUTH want=0.000000 autopilot=0.0 (attempt=3/10)
+AT-0023.0: SHOW_START_AUTH is now 0.000000
+AT-0023.0: Drained 0 messages from mav (0.000000/s)
+AT-0023.1: Changing mode to STABILIZE
+AT-0023.1: Sending COMMAND_LONG to (1,1) (MAV_CMD_DO_SET_MODE=176) (p1=1.000000 p2=0.000000 p3=0.000000 p4=0.000000 p5=0.000000 p6=0.000000  p7=0.000000)
+AT-0023.3: Got mode STABILIZE
+AT-0023.3: set_parameters: ({'SHOW_START_TIME': -1})
+AT-0023.3: SHOW_START_TIME want=-1.000000 autopilot=None (attempt=1/10)
+AT-0023.3: Requesting (SHOW_START_TIME)
+AT-0023.3: Received wanted PARAM_VALUE SHOW_START_TIME=445579.000000
+AT-0023.3: SHOW_START_TIME want=-1.000000 autopilot=445579.0 (attempt=2/10)
+AT-0023.3: Sending set (SHOW_START_TIME) to (-1.000000) (old=445579.000000)
+AT-0023.4: Received wanted PARAM_VALUE SHOW_START_TIME=-1.000000
+AT-0023.4: SHOW_START_TIME want=-1.000000 autopilot=-1.0 (attempt=3/10)
+AT-0023.4: SHOW_START_TIME is now -1.000000
+AT-0023.4: -
+AT-0023.4: ---------- Revoke authorization while automatically armed on the ground  ----------
+AT-0023.4: -
+AT-0023.4: set_parameters: ({'SHOW_ORIGIN_LAT': -353629380})
+AT-0023.4: SHOW_ORIGIN_LAT want=-353629380.000000 autopilot=None (attempt=1/10)
+AT-0023.4: Requesting (SHOW_ORIGIN_LAT)
+AT-0023.4: Received wanted PARAM_VALUE SHOW_ORIGIN_LAT=-353628384.000000
+AT-0023.4: SHOW_ORIGIN_LAT want=-353629380.000000 autopilot=-353628384.0 (attempt=2/10)
+AT-0023.4: Sending set (SHOW_ORIGIN_LAT) to (-353629380.000000) (old=-353628384.000000)
+AT-0023.4: Received wanted PARAM_VALUE SHOW_ORIGIN_LAT=-353629376.000000
+AT-0023.4: SHOW_ORIGIN_LAT want=-353629380.000000 autopilot=-353629376.0 (attempt=3/10)
+AT-0023.4: SHOW_ORIGIN_LAT is now -353629376.000000
+AT-0023.5: Sending COMMAND_LONG to (1,1) (MAV_CMD_DO_SET_MODE=176) (p1=1.000000 p2=127.000000 p3=0.000000 p4=0.000000 p5=0.000000 p6=0.000000  p7=0.000000)
+AT-0023.5: ACK received: COMMAND_ACK {command : 176, result : 0, progress : 0, result_param2 : 0, target_system : 250, target_component : 250} (0.000000s)
+AT-0023.5: set_parameters: ({'SHOW_START_TIME': 445600})
+AT-0023.5: SHOW_START_TIME want=445600.000000 autopilot=None (attempt=1/10)
+AT-0023.5: Requesting (SHOW_START_TIME)
+AT-0023.6: Received wanted PARAM_VALUE SHOW_START_TIME=-1.000000
+AT-0023.6: SHOW_START_TIME want=445600.000000 autopilot=-1.0 (attempt=2/10)
+AT-0023.6: Sending set (SHOW_START_TIME) to (445600.000000) (old=-1.000000)
+AT-0023.6: Received wanted PARAM_VALUE SHOW_START_TIME=445600.000000
+AT-0023.6: SHOW_START_TIME want=445600.000000 autopilot=445600.0 (attempt=3/10)
+AT-0023.6: SHOW_START_TIME is now 445600.000000
+AT-0023.6: set_parameters: ({'SHOW_START_AUTH': 1})
+AT-0023.6: SHOW_START_AUTH want=1.000000 autopilot=None (attempt=1/10)
+AT-0023.6: Requesting (SHOW_START_AUTH)
+AT-0023.6: Received wanted PARAM_VALUE SHOW_START_AUTH=0.000000
+AT-0023.6: SHOW_START_AUTH want=1.000000 autopilot=0.0 (attempt=2/10)
+AT-0023.6: Sending set (SHOW_START_AUTH) to (1.000000) (old=0.000000)
+AT-0023.7: Received wanted PARAM_VALUE SHOW_START_AUTH=1.000000
+AT-0023.7: SHOW_START_AUTH want=1.000000 autopilot=1.0 (attempt=3/10)
+AT-0023.7: SHOW_START_AUTH is now 1.000000
+AT-0024.4: AP: Arming motors
+AT-0024.5: Motors ARMED
+AT-0024.5: Sending COMMAND_INT to (1,1) (MAV_CMD_USER_1=31010) (p1=0.000000 p2=0.000000 p3=0.000000 p4=0.000000 p5=0 p6=0  p7=0.000000 f=5)
+AT-0024.5: ACK received: COMMAND_ACK {command : 31010, result : 4, progress : 0, result_param2 : 0, target_system : 250, target_component : 250} (0.000000s)
+AT-0024.5: set_parameters: ({'SHOW_START_AUTH': 0})
+AT-0024.5: SHOW_START_AUTH want=0.000000 autopilot=None (attempt=1/10)
+AT-0024.5: Requesting (SHOW_START_AUTH)
+AT-0024.5: Received wanted PARAM_VALUE SHOW_START_AUTH=1.000000
+AT-0024.6: SHOW_START_AUTH want=0.000000 autopilot=1.0 (attempt=2/10)
+AT-0024.6: Sending set (SHOW_START_AUTH) to (0.000000) (old=1.000000)
+AT-0024.6: AP: Disarming motors
+AT-0024.6: Received wanted PARAM_VALUE SHOW_START_AUTH=0.000000
+AT-0024.6: SHOW_START_AUTH want=0.000000 autopilot=0.0 (attempt=3/10)
+AT-0024.6: SHOW_START_AUTH is now 0.000000
+AT-0024.6: Waiting for DISARM
+AT-0024.6: Waiting for disarm (0.00s so far of allowed 3.00)
+AT-0024.7: DISARMED after 0.00 seconds (allowed=3.00)
+AT-0024.7: set_parameters: ({'SHOW_START_TIME': -1})
+AT-0024.7: SHOW_START_TIME want=-1.000000 autopilot=None (attempt=1/10)
+AT-0024.7: Requesting (SHOW_START_TIME)
+AT-0024.7: Received wanted PARAM_VALUE SHOW_START_TIME=445600.000000
+AT-0024.7: SHOW_START_TIME want=-1.000000 autopilot=445600.0 (attempt=2/10)
+AT-0024.7: Sending set (SHOW_START_TIME) to (-1.000000) (old=445600.000000)
+AT-0024.8: Received wanted PARAM_VALUE SHOW_START_TIME=-1.000000
+AT-0024.8: SHOW_START_TIME want=-1.000000 autopilot=-1.0 (attempt=3/10)
+AT-0024.8: SHOW_START_TIME is now -1.000000
+AT-0024.8: Drained 0 messages from mav (0.000000/s)
+AT-0024.9: Changing mode to STABILIZE
+AT-0024.9: Sending COMMAND_LONG to (1,1) (MAV_CMD_DO_SET_MODE=176) (p1=1.000000 p2=0.000000 p3=0.000000 p4=0.000000 p5=0.000000 p6=0.000000  p7=0.000000)
+AT-0025.1: Got mode STABILIZE
+AT-0025.1: -
+AT-0025.1: ---------- Manual takeoff and hover  ----------
+AT-0025.1: -
+AT-0025.1: Sending COMMAND_LONG to (1,1) (MAV_CMD_DO_SET_MODE=176) (p1=1.000000 p2=127.000000 p3=0.000000 p4=0.000000 p5=0.000000 p6=0.000000  p7=0.000000)
+AT-0025.1: ACK received: COMMAND_ACK {command : 176, result : 0, progress : 0, result_param2 : 0, target_system : 250, target_component : 250} (0.000000s)
+AT-0025.1: Delaying 2.000000 seconds
+AT-0025.5: Arm motors with MAVLink cmd
+AT-0025.6: Sending COMMAND_LONG to (1,1) (MAV_CMD_COMPONENT_ARM_DISARM=400) (p1=1.000000 p2=0.000000 p3=0.000000 p4=0.000000 p5=0.000000 p6=0.000000  p7=0.000000)
+AT-0025.6: ACK received: COMMAND_ACK {command : 400, result : 0, progress : 0, result_param2 : 0, target_system : 250, target_component : 250} (0.000000s)
+AT-0025.6: AP: Arming motors
+AT-0025.7: Motors ARMED
+AT-0025.7: Sending COMMAND_LONG to (1,1) (MAV_CMD_NAV_TAKEOFF=22) (p1=0.000000 p2=0.000000 p3=0.000000 p4=0.000000 p5=0.000000 p6=0.000000  p7=2.500000)
+AT-0025.7: ACK received: COMMAND_ACK {command : 22, result : 0, progress : 0, result_param2 : 0, target_system : 250, target_component : 250} (0.000000s)
+AT-0025.8: RC values good
+AT-0025.8: Waiting for Altitude=2.50 with accuracy 0.30
+AT-0025.9: Altitude=0.00 (want 2.500000 +- 0.300000)
+AT-0026.1: Altitude=0.00 (want 2.500000 +- 0.300000)
+AT-0026.3: Altitude=0.04 (want 2.500000 +- 0.300000)
+AT-0026.5: Altitude=1.14 (want 2.500000 +- 0.300000)
+AT-0026.7: Altitude=2.37 (got 2.500000 +- 0.300000) (maintain=0.2/3.0)
+AT-0026.8: AP: EKF3 IMU0 MAG0 in-flight yaw alignment complete
+AT-0026.8: AP: EKF3 IMU1 MAG0 in-flight yaw alignment complete
+AT-0027.0: Altitude=2.53 (got 2.500000 +- 0.300000) (maintain=1.4/3.0)
+AT-0027.2: Altitude=2.49 (got 2.500000 +- 0.300000) (maintain=2.4/3.0)
+AT-0027.3: Attained Altitude=2.4918235294117643
+AT-0027.3: Drained 0 messages from mav (0.000000/s)
+AT-0027.5: Changing mode to LAND
+AT-0027.5: Sending COMMAND_LONG to (1,1) (MAV_CMD_DO_SET_MODE=176) (p1=1.000000 p2=9.000000 p3=0.000000 p4=0.000000 p5=0.000000 p6=0.000000  p7=0.000000)
+AT-0027.7: Got mode LAND
+AT-0027.7: RC values good
+AT-0027.7: Waiting for DISARM
+AT-0027.8: Waiting for disarm (0.00s so far of allowed 120.00)
+AT-0028.1: Waiting for disarm (1.40s so far of allowed 120.00)
+AT-0028.5: Waiting for disarm (3.40s so far of allowed 120.00)
+AT-0028.6: AP: SIM Hit ground at 0.493479 m/s
+AT-0028.9: Waiting for disarm (5.40s so far of allowed 120.00)
+AT-0029.0: AP: Disarming motors
+AT-0029.1: DISARMED after 5.40 seconds (allowed=120.00)
+AT-0029.1: -
+AT-0029.1: ---------- Scheduled flight in a rotated show frame  ----------
+AT-0029.1: -
+AT-0029.1: Sending COMMAND_INT to (1,1) (MAV_CMD_USER_1=31010) (p1=0.000000 p2=0.000000 p3=0.000000 p4=0.000000 p5=0 p6=0  p7=0.000000 f=5)
+AT-0029.1: ACK received: COMMAND_ACK {command : 31010, result : 0, progress : 0, result_param2 : 0, target_system : 250, target_component : 250} (0.000000s)
+AT-0029.2: Sending COMMAND_LONG to (1,1) (MAV_CMD_DO_SET_MODE=176) (p1=1.000000 p2=127.000000 p3=0.000000 p4=0.000000 p5=0.000000 p6=0.000000  p7=0.000000)
+AT-0029.2: ACK received: COMMAND_ACK {command : 176, result : 0, progress : 0, result_param2 : 0, target_system : 250, target_component : 250} (0.000000s)
+AT-0029.3: Sending param_request_read for (SHOW_ORIGIN_AMSL)
+AT-0029.4: get_parameter(SHOW_ORIGIN_AMSL): PARAM_VALUE {param_id : SHOW_ORIGIN_AMSL, param_value : -10000000.0, param_type : 6, param_count : 1417, param_index : 65535}
+AT-0029.4: Sending COMMAND_INT to (1,1) (MAV_CMD_USER_2=31011) (p1=0.000000 p2=0.000000 p3=0.000000 p4=90.000000 p5=-353629384 p6=1491650846  p7=-10000000.000000 f=5)
+AT-0029.4: ACK received: COMMAND_ACK {command : 31011, result : 0, progress : 0, result_param2 : 0, target_system : 250, target_component : 250} (0.000000s)
+AT-0029.4: Waiting for ready to arm
+AT-0029.5: Sending param_request_read for (AHRS_EKF_TYPE)
+AT-0029.5: get_parameter(AHRS_EKF_TYPE): PARAM_VALUE {param_id : AHRS_EKF_TYPE, param_value : 3.0, param_type : 2, param_count : 1417, param_index : 65535}
+AT-0029.5: Waiting for EKF value 831
+AT-0029.5: Want=831 got=831 errors=0
+AT-0029.5: EKF Flags OK
+AT-0029.5: Waiting for GPS health
+AT-0029.6: GPS healthy after 0.000000/30.000000 seconds
+AT-0029.7: Polled home position (HOME_POSITION {latitude : -353629382, longitude : 1491650848, altitude : 584070, x : -0.022263769060373306, y : -0.018156155943870544, z : 0.019999999552965164, q : [nan, nan, nan, nan], approach_x : 0.0, approach_y : 0.0, approach_z : 0.0, time_usec : 132152118})
+AT-0029.7: Doing timesync roundtrip
+AT-0029.7: Received: TIMESYNC {tc1 : 132346298000, ts1 : 184250}
+AT-0029.7: Received TIMESYNC response after 0.000000s
+AT-0029.9: Took 2 seconds to become armable
+AT-0029.9: set_parameters: ({'SHOW_START_TIME': 445632})
+AT-0029.9: SHOW_START_TIME want=445632.000000 autopilot=None (attempt=1/10)
+AT-0029.9: Requesting (SHOW_START_TIME)
+AT-0029.9: Received wanted PARAM_VALUE SHOW_START_TIME=-1.000000
+AT-0029.9: SHOW_START_TIME want=445632.000000 autopilot=-1.0 (attempt=2/10)
+AT-0029.9: Sending set (SHOW_START_TIME) to (445632.000000) (old=-1.000000)
+AT-0030.0: Received wanted PARAM_VALUE SHOW_START_TIME=445632.000000
+AT-0030.0: SHOW_START_TIME want=445632.000000 autopilot=445632.0 (attempt=3/10)
+AT-0030.0: SHOW_START_TIME is now 445632.000000
+AT-0030.0: set_parameters: ({'SHOW_START_AUTH': 1})
+AT-0030.0: SHOW_START_AUTH want=1.000000 autopilot=None (attempt=1/10)
+AT-0030.0: Requesting (SHOW_START_AUTH)
+AT-0030.0: SHOW_START_AUTH want=1.000000 autopilot=None (attempt=2/10)
+AT-0030.0: Requesting (SHOW_START_AUTH)
+AT-0030.1: Received wanted PARAM_VALUE SHOW_START_AUTH=0.000000
+AT-0030.1: Received wanted PARAM_VALUE SHOW_START_AUTH=0.000000
+AT-0030.1: SHOW_START_AUTH want=1.000000 autopilot=0.0 (attempt=3/10)
+AT-0030.1: Sending set (SHOW_START_AUTH) to (1.000000) (old=0.000000)
+AT-0030.1: Received wanted PARAM_VALUE SHOW_START_AUTH=1.000000
+AT-0030.1: SHOW_START_AUTH want=1.000000 autopilot=1.0 (attempt=4/10)
+AT-0030.1: SHOW_START_AUTH is now 1.000000
+AT-0030.5: AP: Arming motors
+AT-0030.7: Motors ARMED
+AT-0030.7: Waiting for Altitude=9.50 with accuracy 1.50
+AT-0030.7: Altitude=0.00 (want 9.500000 +- 1.500000)
+AT-0030.9: Altitude=0.00 (want 9.500000 +- 1.500000)
+AT-0031.2: Altitude=0.00 (want 9.500000 +- 1.500000)
+AT-0031.4: Altitude=0.00 (want 9.500000 +- 1.500000)
+AT-0031.6: Altitude=0.00 (want 9.500000 +- 1.500000)
+AT-0031.8: Altitude=0.00 (want 9.500000 +- 1.500000)
+AT-0032.1: Altitude=0.00 (want 9.500000 +- 1.500000)
+AT-0032.3: Altitude=0.00 (want 9.500000 +- 1.500000)
+AT-0032.5: Altitude=1.03 (want 9.500000 +- 1.500000)
+AT-0032.7: AP: EKF3 IMU0 MAG0 in-flight yaw alignment complete
+AT-0032.7: AP: EKF3 IMU1 MAG0 in-flight yaw alignment complete
+AT-0032.7: Altitude=2.65 (want 9.500000 +- 1.500000)
+AT-0032.9: Altitude=4.01 (want 9.500000 +- 1.500000)
+AT-0033.2: Altitude=5.42 (want 9.500000 +- 1.500000)
+AT-0033.4: Altitude=6.55 (want 9.500000 +- 1.500000)
+AT-0033.6: Altitude=7.92 (want 9.500000 +- 1.500000)
+AT-0033.6: Attained Altitude=8.144
+AT-0033.7: Waiting for Distance=0.00 with accuracy 2.00
+AT-0033.8: Distance=11.18 (want 0.000000 +- 2.000000)
+AT-0034.0: Distance=11.18 (want 0.000000 +- 2.000000)
+AT-0034.3: Distance=11.19 (want 0.000000 +- 2.000000)
+AT-0034.5: Distance=10.32 (want 0.000000 +- 2.000000)
+AT-0034.8: Distance=8.98 (want 0.000000 +- 2.000000)
+AT-0035.0: Distance=7.88 (want 0.000000 +- 2.000000)
+AT-0035.2: Distance=6.88 (want 0.000000 +- 2.000000)
+AT-0035.5: Distance=6.05 (want 0.000000 +- 2.000000)
+AT-0035.7: Distance=5.43 (want 0.000000 +- 2.000000)
+AT-0036.0: Distance=5.07 (want 0.000000 +- 2.000000)
+AT-0036.2: Distance=5.05 (want 0.000000 +- 2.000000)
+AT-0036.4: Distance=4.60 (want 0.000000 +- 2.000000)
+AT-0036.7: Distance=2.91 (want 0.000000 +- 2.000000)
+AT-0036.8: Attained Distance=1.9499202540307816
+AT-0036.9: Waiting for Altitude=-0.25 with accuracy 0.75
+AT-0036.9: Altitude=10.00 (want -0.250000 +- 0.750000)
+AT-0037.1: Altitude=9.99 (want -0.250000 +- 0.750000)
+AT-0037.4: Altitude=9.99 (want -0.250000 +- 0.750000)
+AT-0037.6: Altitude=10.00 (want -0.250000 +- 0.750000)
+AT-0037.8: Altitude=10.00 (want -0.250000 +- 0.750000)
+AT-0038.0: Altitude=10.00 (want -0.250000 +- 0.750000)
+AT-0038.2: Altitude=9.99 (want -0.250000 +- 0.750000)
+AT-0038.5: Altitude=9.99 (want -0.250000 +- 0.750000)
+AT-0038.7: Altitude=10.00 (want -0.250000 +- 0.750000)
+AT-0038.9: Altitude=10.00 (want -0.250000 +- 0.750000)
+AT-0039.1: Altitude=10.00 (want -0.250000 +- 0.750000)
+AT-0039.3: Altitude=10.00 (want -0.250000 +- 0.750000)
+AT-0039.6: Altitude=10.00 (want -0.250000 +- 0.750000)
+AT-0039.8: Altitude=10.00 (want -0.250000 +- 0.750000)
+AT-0040.0: Altitude=10.01 (want -0.250000 +- 0.750000)
+AT-0040.2: Altitude=10.01 (want -0.250000 +- 0.750000)
+AT-0040.4: Altitude=10.01 (want -0.250000 +- 0.750000)
+AT-0040.7: Altitude=10.01 (want -0.250000 +- 0.750000)
+AT-0040.9: Altitude=9.74 (want -0.250000 +- 0.750000)
+AT-0041.1: Altitude=8.15 (want -0.250000 +- 0.750000)
+AT-0041.3: Altitude=7.00 (want -0.250000 +- 0.750000)
+AT-0041.6: Altitude=5.67 (want -0.250000 +- 0.750000)
+AT-0041.8: Altitude=4.58 (want -0.250000 +- 0.750000)
+AT-0042.0: Altitude=3.21 (want -0.250000 +- 0.750000)
+AT-0042.2: Altitude=2.11 (want -0.250000 +- 0.750000)
+AT-0042.4: Altitude=1.41 (want -0.250000 +- 0.750000)
+AT-0042.6: Altitude=0.89 (want -0.250000 +- 0.750000)
+AT-0042.8: Attained Altitude=0.417
+AT-0042.8: Waiting for DISARM
+AT-0042.9: Waiting for disarm (0.00s so far of allowed 15.00)
+AT-0043.0: AP: SIM Hit ground at 0.505919 m/s
+AT-0043.2: Waiting for disarm (1.80s so far of allowed 15.00)
+AT-0043.4: AP: Disarming motors
+AT-0043.4: DISARMED after 1.80 seconds (allowed=15.00)
+AT-0043.4: -
+AT-0043.4: ---------- Rejected Guided target switches SHOW to position hold  ----------
+AT-0043.5: -
+AT-0043.5: set_parameters: ({'SHOW_START_AUTH': 0})
+AT-0043.5: SHOW_START_AUTH want=0.000000 autopilot=None (attempt=1/10)
+AT-0043.5: Requesting (SHOW_START_AUTH)
+AT-0043.5: Received wanted PARAM_VALUE SHOW_START_AUTH=1.000000
+AT-0043.5: SHOW_START_AUTH want=0.000000 autopilot=1.0 (attempt=2/10)
+AT-0043.5: Sending set (SHOW_START_AUTH) to (0.000000) (old=1.000000)
+AT-0043.5: Received wanted PARAM_VALUE SHOW_START_AUTH=0.000000
+AT-0043.5: SHOW_START_AUTH want=0.000000 autopilot=0.0 (attempt=3/10)
+AT-0043.5: SHOW_START_AUTH is now 0.000000
+AT-0043.5: Drained 0 messages from mav (0.000000/s)
+AT-0043.6: Changing mode to STABILIZE
+AT-0043.6: Sending COMMAND_LONG to (1,1) (MAV_CMD_DO_SET_MODE=176) (p1=1.000000 p2=0.000000 p3=0.000000 p4=0.000000 p5=0.000000 p6=0.000000  p7=0.000000)
+AT-0043.8: Got mode STABILIZE
+AT-0043.8: set_parameters: ({'SHOW_START_TIME': -1})
+AT-0043.8: SHOW_START_TIME want=-1.000000 autopilot=None (attempt=1/10)
+AT-0043.9: Requesting (SHOW_START_TIME)
+AT-0043.9: Received wanted PARAM_VALUE SHOW_START_TIME=445632.000000
+AT-0043.9: SHOW_START_TIME want=-1.000000 autopilot=445632.0 (attempt=2/10)
+AT-0043.9: Sending set (SHOW_START_TIME) to (-1.000000) (old=445632.000000)
+AT-0043.9: Received wanted PARAM_VALUE SHOW_START_TIME=-1.000000
+AT-0044.0: SHOW_START_TIME want=-1.000000 autopilot=-1.0 (attempt=3/10)
+AT-0044.0: SHOW_START_TIME is now -1.000000
+AT-0044.0: set_parameters: ({'FENCE_TYPE': 1, 'FENCE_ALT_MAX': 7, 'FENCE_ENABLE': 1})
+AT-0044.0: FENCE_TYPE want=1.000000 autopilot=None (attempt=1/30)
+AT-0044.0: Requesting (FENCE_TYPE)
+AT-0044.0: FENCE_ALT_MAX want=7.000000 autopilot=None (attempt=1/30)
+AT-0044.0: Requesting (FENCE_ALT_MAX)
+AT-0044.0: FENCE_ENABLE want=1.000000 autopilot=None (attempt=1/30)
+AT-0044.0: Requesting (FENCE_ENABLE)
+AT-0044.0: Received wanted PARAM_VALUE FENCE_TYPE=7.000000
+AT-0044.0: Received wanted PARAM_VALUE FENCE_ALT_MAX=100.000000
+AT-0044.0: Received wanted PARAM_VALUE FENCE_ENABLE=0.000000
+AT-0044.0: FENCE_TYPE want=1.000000 autopilot=7.0 (attempt=2/30)
+AT-0044.0: Sending set (FENCE_TYPE) to (1.000000) (old=7.000000)
+AT-0044.0: FENCE_ALT_MAX want=7.000000 autopilot=100.0 (attempt=2/30)
+AT-0044.0: Sending set (FENCE_ALT_MAX) to (7.000000) (old=100.000000)
+AT-0044.0: FENCE_ENABLE want=1.000000 autopilot=0.0 (attempt=2/30)
+AT-0044.0: Sending set (FENCE_ENABLE) to (1.000000) (old=0.000000)
+AT-0044.0: Received wanted PARAM_VALUE FENCE_TYPE=1.000000
+AT-0044.0: Received wanted PARAM_VALUE FENCE_ALT_MAX=7.000000
+AT-0044.0: Received wanted PARAM_VALUE FENCE_ENABLE=1.000000
+AT-0044.0: FENCE_TYPE want=1.000000 autopilot=1.0 (attempt=3/30)
+AT-0044.0: FENCE_TYPE is now 1.000000
+AT-0044.0: FENCE_ALT_MAX want=7.000000 autopilot=7.0 (attempt=3/30)
+AT-0044.0: FENCE_ALT_MAX is now 7.000000
+AT-0044.0: FENCE_ENABLE want=1.000000 autopilot=1.0 (attempt=3/30)
+AT-0044.1: FENCE_ENABLE is now 1.000000
+AT-0044.1: Sending COMMAND_LONG to (1,1) (MAV_CMD_DO_SET_MODE=176) (p1=1.000000 p2=127.000000 p3=0.000000 p4=0.000000 p5=0.000000 p6=0.000000  p7=0.000000)
+AT-0044.1: ACK received: COMMAND_ACK {command : 176, result : 0, progress : 0, result_param2 : 0, target_system : 250, target_component : 250} (0.000000s)
+AT-0044.1: Waiting for ready to arm
+AT-0044.1: Sending param_request_read for (AHRS_EKF_TYPE)
+AT-0044.2: get_parameter(AHRS_EKF_TYPE): PARAM_VALUE {param_id : AHRS_EKF_TYPE, param_value : 3.0, param_type : 2, param_count : 1417, param_index : 65535}
+AT-0044.2: Waiting for EKF value 831
+AT-0044.2: Want=831 got=831 errors=0
+AT-0044.2: EKF Flags OK
+AT-0044.2: Waiting for GPS health
+AT-0044.3: GPS healthy after 0.000000/30.000000 seconds
+AT-0044.4: Polled home position (HOME_POSITION {latitude : -353629387, longitude : 1491650846, altitude : 584070, x : -0.07792319357395172, y : -0.03631231188774109, z : 0.019999999552965164, q : [nan, nan, nan, nan], approach_x : 0.0, approach_y : 0.0, approach_z : 0.0, time_usec : 205566907})
+AT-0044.4: Doing timesync roundtrip
+AT-0044.4: Received: TIMESYNC {tc1 : 205762753000, ts1 : 196250}
+AT-0044.4: Received TIMESYNC response after 0.000000s
+AT-0044.5: Took 2 seconds to become armable
+AT-0044.5: set_parameters: ({'SHOW_START_TIME': 445706})
+AT-0044.5: SHOW_START_TIME want=445706.000000 autopilot=None (attempt=1/10)
+AT-0044.6: Requesting (SHOW_START_TIME)
+AT-0044.6: Received wanted PARAM_VALUE SHOW_START_TIME=-1.000000
+AT-0044.6: SHOW_START_TIME want=445706.000000 autopilot=-1.0 (attempt=2/10)
+AT-0044.6: Sending set (SHOW_START_TIME) to (445706.000000) (old=-1.000000)
+AT-0044.6: Received wanted PARAM_VALUE SHOW_START_TIME=445706.000000
+AT-0044.6: SHOW_START_TIME want=445706.000000 autopilot=445706.0 (attempt=3/10)
+AT-0044.6: SHOW_START_TIME is now 445706.000000
+AT-0044.6: set_parameters: ({'SHOW_START_AUTH': 1})
+AT-0044.6: SHOW_START_AUTH want=1.000000 autopilot=None (attempt=1/10)
+AT-0044.7: Requesting (SHOW_START_AUTH)
+AT-0044.7: Received wanted PARAM_VALUE SHOW_START_AUTH=0.000000
+AT-0044.7: SHOW_START_AUTH want=1.000000 autopilot=0.0 (attempt=2/10)
+AT-0044.7: Sending set (SHOW_START_AUTH) to (1.000000) (old=0.000000)
+AT-0044.7: Received wanted PARAM_VALUE SHOW_START_AUTH=1.000000
+AT-0044.7: SHOW_START_AUTH want=1.000000 autopilot=1.0 (attempt=3/10)
+AT-0044.7: SHOW_START_AUTH is now 1.000000
+AT-0045.3: AP: Arming motors
+AT-0045.4: Motors ARMED
+AT-0045.4: Waiting for text : failed to send guided mode command
+AT-0045.4:   statustext got=(SHOW: Empty show file) want=(Failed to send guided mode command)
+AT-0045.4:   statustext got=(SHOW: Incomplete show file) want=(Failed to send guided mode command)
+AT-0045.4:   statustext got=(Failed to start motors, giving up) want=(Failed to send guided mode command)
+AT-0045.4:   statustext got=(Arming motors) want=(Failed to send guided mode command)
+AT-0045.4:   statustext got=(Disarming motors) want=(Failed to send guided mode command)
+AT-0045.5:   statustext got=(Arming motors) want=(Failed to send guided mode command)
+AT-0045.5:   statustext got=(EKF3 IMU0 MAG0 in-flight yaw alignment complete) want=(Failed to send guided mode command)
+AT-0045.5:   statustext got=(EKF3 IMU1 MAG0 in-flight yaw alignment complete) want=(Failed to send guided mode command)
+AT-0045.5:   statustext got=(SIM Hit ground at 0.493479 m/s) want=(Failed to send guided mode command)
+AT-0045.5:   statustext got=(Disarming motors) want=(Failed to send guided mode command)
+AT-0045.5:   statustext got=(Arming motors) want=(Failed to send guided mode command)
+AT-0045.5:   statustext got=(EKF3 IMU0 MAG0 in-flight yaw alignment complete) want=(Failed to send guided mode command)
+AT-0045.5:   statustext got=(EKF3 IMU1 MAG0 in-flight yaw alignment complete) want=(Failed to send guided mode command)
+AT-0045.5:   statustext got=(SIM Hit ground at 0.505919 m/s) want=(Failed to send guided mode command)
+AT-0045.5:   statustext got=(Disarming motors) want=(Failed to send guided mode command)
+AT-0045.5:   statustext got=(Arming motors) want=(Failed to send guided mode command)
+AT-0047.5: AP: EKF3 IMU1 MAG0 in-flight yaw alignment complete
+AT-0047.5: AP: EKF3 IMU0 MAG0 in-flight yaw alignment complete
+AT-0048.2: AP: Failed to send guided mode command
+AT-0048.2: Received expected text: failed to send guided mode command
+AT-0048.3: AP: Max Alt fence breached
+AT-0048.3: AP: Manual recovery started
+AT-0048.9: AP: Fence breach cleared
+AT-0049.7: Exception caught: SHOW did not enter position hold after fence rejection
+Traceback (most recent call last):
+  File "/mnt/d/study/firmware/ardupilot/Tools/autotest/vehicle_test_suite.py", line 9408, in run_one_test_attempt
+    test_function(**test_kwargs)
+  File "/mnt/d/study/firmware/ardupilot/Tools/autotest/arducopter.py", line 14037, in SkybrushShow
+    raise NotAchievedException("SHOW did not enter position hold after fence rejection")
+vehicle_test_suite.NotAchievedException: SHOW did not enter position hold after fence rejection
+
+AT-0049.7: log list: ['logs/00000001.BIN', 'logs/00000002.BIN']
+AT-0049.7: Most recent logfile: logs/00000002.BIN
+AT-0049.7: Drained 248 messages from mav (9268.684547/s)
+AT-0049.8: set_parameters: ({'SHOW_SYNC_MODE': 1.0, 'SHOW_START_AUTH': 0.0, 'SHOW_START_TIME': -1.0, 'SHOW_ORIGIN_LAT': 0.0, 'SHOW_ORIGIN_LNG': 0.0, 'SHOW_ORIENTATION': -1.0, 'SHOW_MODE_BOOT': 2.0, 'SHOW_TAKEOFF_ERR': 3.0, 'FENCE_TYPE': 7.0, 'FENCE_ALT_MAX': 100.0, 'FENCE_ENABLE': 0.0})
+AT-0049.8: SHOW_SYNC_MODE want=1.000000 autopilot=None (attempt=1/110)
+AT-0049.8: Requesting (SHOW_SYNC_MODE)
+AT-0049.8: SHOW_START_AUTH want=0.000000 autopilot=None (attempt=1/110)
+AT-0049.8: Requesting (SHOW_START_AUTH)
+AT-0049.9: SHOW_START_TIME want=-1.000000 autopilot=None (attempt=1/110)
+AT-0049.9: Requesting (SHOW_START_TIME)
+AT-0049.9: SHOW_ORIGIN_LAT want=0.000000 autopilot=None (attempt=1/110)
+AT-0049.9: Requesting (SHOW_ORIGIN_LAT)
+AT-0049.9: SHOW_ORIGIN_LNG want=0.000000 autopilot=None (attempt=1/110)
+AT-0049.9: Requesting (SHOW_ORIGIN_LNG)
+AT-0049.9: SHOW_ORIENTATION want=-1.000000 autopilot=None (attempt=1/110)
+AT-0049.9: Requesting (SHOW_ORIENTATION)
+AT-0049.9: SHOW_MODE_BOOT want=2.000000 autopilot=None (attempt=1/110)
+AT-0049.9: Requesting (SHOW_MODE_BOOT)
+AT-0049.9: SHOW_TAKEOFF_ERR want=3.000000 autopilot=None (attempt=1/110)
+AT-0049.9: Requesting (SHOW_TAKEOFF_ERR)
+AT-0049.9: FENCE_TYPE want=7.000000 autopilot=None (attempt=1/110)
+AT-0049.9: Requesting (FENCE_TYPE)
+AT-0049.9: FENCE_ALT_MAX want=100.000000 autopilot=None (attempt=1/110)
+AT-0049.9: Requesting (FENCE_ALT_MAX)
+AT-0049.9: FENCE_ENABLE want=0.000000 autopilot=None (attempt=1/110)
+AT-0049.9: Requesting (FENCE_ENABLE)
+AT-0050.0: Received wanted PARAM_VALUE SHOW_SYNC_MODE=1.000000
+AT-0050.0: Received wanted PARAM_VALUE SHOW_START_AUTH=1.000000
+AT-0050.0: Received wanted PARAM_VALUE SHOW_START_TIME=445706.000000
+AT-0050.0: Received wanted PARAM_VALUE SHOW_ORIGIN_LAT=-353629376.000000
+AT-0050.0: Received wanted PARAM_VALUE SHOW_ORIGIN_LNG=1491650816.000000
+AT-0050.0: Received wanted PARAM_VALUE SHOW_ORIENTATION=90.000000
+AT-0050.0: Received wanted PARAM_VALUE SHOW_MODE_BOOT=2.000000
+AT-0050.0: Received wanted PARAM_VALUE SHOW_TAKEOFF_ERR=3.000000
+AT-0050.0: Received wanted PARAM_VALUE FENCE_TYPE=1.000000
+AT-0050.0: Received wanted PARAM_VALUE FENCE_ALT_MAX=7.000000
+AT-0050.0: Received wanted PARAM_VALUE FENCE_ENABLE=1.000000
+AT-0050.0: SHOW_SYNC_MODE want=1.000000 autopilot=1.0 (attempt=2/110)
+AT-0050.0: SHOW_SYNC_MODE is now 1.000000
+AT-0050.0: SHOW_START_AUTH want=0.000000 autopilot=1.0 (attempt=2/110)
+AT-0050.0: Sending set (SHOW_START_AUTH) to (0.000000) (old=1.000000)
+AT-0050.0: SHOW_START_TIME want=-1.000000 autopilot=445706.0 (attempt=2/110)
+AT-0050.0: Sending set (SHOW_START_TIME) to (-1.000000) (old=445706.000000)
+AT-0050.0: SHOW_ORIGIN_LAT want=0.000000 autopilot=-353629376.0 (attempt=2/110)
+AT-0050.0: Sending set (SHOW_ORIGIN_LAT) to (0.000000) (old=-353629376.000000)
+AT-0050.0: SHOW_ORIGIN_LNG want=0.000000 autopilot=1491650816.0 (attempt=2/110)
+AT-0050.0: Sending set (SHOW_ORIGIN_LNG) to (0.000000) (old=1491650816.000000)
+AT-0050.0: SHOW_ORIENTATION want=-1.000000 autopilot=90.0 (attempt=2/110)
+AT-0050.0: Sending set (SHOW_ORIENTATION) to (-1.000000) (old=90.000000)
+AT-0050.0: SHOW_MODE_BOOT want=2.000000 autopilot=2.0 (attempt=2/110)
+AT-0050.0: SHOW_MODE_BOOT is now 2.000000
+AT-0050.0: SHOW_TAKEOFF_ERR want=3.000000 autopilot=3.0 (attempt=2/110)
+AT-0050.0: SHOW_TAKEOFF_ERR is now 3.000000
+AT-0050.1: FENCE_TYPE want=7.000000 autopilot=1.0 (attempt=2/110)
+AT-0050.1: Sending set (FENCE_TYPE) to (7.000000) (old=1.000000)
+AT-0050.1: FENCE_ALT_MAX want=100.000000 autopilot=7.0 (attempt=2/110)
+AT-0050.1: Sending set (FENCE_ALT_MAX) to (100.000000) (old=7.000000)
+AT-0050.1: FENCE_ENABLE want=0.000000 autopilot=1.0 (attempt=2/110)
+AT-0050.1: Sending set (FENCE_ENABLE) to (0.000000) (old=1.000000)
+AT-0050.1: AP: Fence breach cleared
+AT-0050.1: Received wanted PARAM_VALUE SHOW_START_AUTH=0.000000
+AT-0050.2: Received wanted PARAM_VALUE SHOW_START_TIME=-1.000000
+AT-0050.2: Received wanted PARAM_VALUE SHOW_ORIGIN_LAT=0.000000
+AT-0050.2: Received wanted PARAM_VALUE SHOW_ORIGIN_LNG=0.000000
+AT-0050.2: Received wanted PARAM_VALUE SHOW_ORIENTATION=-1.000000
+AT-0050.2: Received wanted PARAM_VALUE FENCE_TYPE=7.000000
+AT-0050.2: Received wanted PARAM_VALUE FENCE_ALT_MAX=100.000000
+AT-0050.2: Received wanted PARAM_VALUE FENCE_ENABLE=0.000000
+AT-0050.2: SHOW_START_AUTH want=0.000000 autopilot=0.0 (attempt=3/110)
+AT-0050.2: SHOW_START_AUTH is now 0.000000
+AT-0050.2: SHOW_START_TIME want=-1.000000 autopilot=-1.0 (attempt=3/110)
+AT-0050.2: SHOW_START_TIME is now -1.000000
+AT-0050.2: SHOW_ORIGIN_LAT want=0.000000 autopilot=0.0 (attempt=3/110)
+AT-0050.2: SHOW_ORIGIN_LAT is now 0.000000
+AT-0050.2: SHOW_ORIGIN_LNG want=0.000000 autopilot=0.0 (attempt=3/110)
+AT-0050.2: SHOW_ORIGIN_LNG is now 0.000000
+AT-0050.2: SHOW_ORIENTATION want=-1.000000 autopilot=-1.0 (attempt=3/110)
+AT-0050.2: SHOW_ORIENTATION is now -1.000000
+AT-0050.2: FENCE_TYPE want=7.000000 autopilot=7.0 (attempt=3/110)
+AT-0050.2: FENCE_TYPE is now 7.000000
+AT-0050.2: FENCE_ALT_MAX want=100.000000 autopilot=100.0 (attempt=3/110)
+AT-0050.2: FENCE_ALT_MAX is now 100.000000
+AT-0050.3: FENCE_ENABLE want=0.000000 autopilot=0.0 (attempt=3/110)
+AT-0050.3: FENCE_ENABLE is now 0.000000
+AT-0050.3: Drained 0 messages from mav (0.000000/s)
+AT-0050.4: Armed at end of test; force-rebooting SITL
+AT-0050.5: RC values good
+AT-0050.5: Disarm motors with MAVLink cmd
+AT-0050.5: Sending COMMAND_LONG to (1,1) (MAV_CMD_COMPONENT_ARM_DISARM=400) (p1=0.000000 p2=21196.000000 p3=0.000000 p4=0.000000 p5=0.000000 p6=0.000000  p7=0.000000)
+AT-0050.5: ACK received: COMMAND_ACK {command : 400, result : 0, progress : 0, result_param2 : 0, target_system : 250, target_component : 250} (0.000000s)
+AT-0050.5: Waiting for DISARM
+AT-0050.5: AP: Disarming motors
+AT-0050.6: Waiting for disarm (0.00s so far of allowed 120.00)
+AT-0050.6: DISARMED after 0.00 seconds (allowed=120.00)
+AT-0050.6: Force-rebooting SITL
+AT-0050.7: RC values good
+AT-0050.7: Drained 15 messages from mav (11653.002408/s)
+AT-0050.8: AP: SIM Hit ground at 10.20374 m/s
+AT-0050.8: Rebooting SITL
+AT-0050.8: Sending param_request_read for (STAT_RESET)
+AT-0050.8: get_parameter(STAT_RESET): PARAM_VALUE {param_id : STAT_RESET, param_value : 1.0, param_type : 6, param_count : 1417, param_index : 65535}
+AT-0050.8: Sending param_request_read for (STAT_BOOTCNT)
+AT-0050.9: get_parameter(STAT_BOOTCNT): PARAM_VALUE {param_id : STAT_BOOTCNT, param_value : 2.0, param_type : 4, param_count : 1417, param_index : 65535}
+AT-0050.9: Sending reboot command
+AT-0050.9: Sending COMMAND_LONG to (1,1) (MAV_CMD_PREFLIGHT_REBOOT_SHUTDOWN=246) (p1=1.000000 p2=1.000000 p3=0.000000 p4=0.000000 p5=0.000000 p6=0.000000  p7=0.000000)
+AT-0050.9: Sending param_request_read for (STAT_BOOTCNT)
+AT-0050.9: While awaiting reboot received (COMMAND_ACK {command : 246, result : 0, progress : 0, result_param2 : 0, target_system : 250, target_component : 250})
+EOF on TCP socket
+Attempting reconnect
+[Errno 111] Connection refused sleeping
+arducopter: Suggested EK3_DRAG_BCOEF_* = 17.209, EK3_DRAG_MCOEF = 0.209
+arducopter: Home: -35.362938 149.165085 alt=584.000000m hdg=270.000000
+arducopter: Starting sketch 'ArduCopter'
+arducopter: Starting SITL input
+arducopter: Using Irlock at port : 9005
+arducopter: bind port 5760 for SERIAL0
+arducopter: SERIAL0 on TCP port 5760
+arducopter: Waiting for connection ....
+arducopter: Connection on serial port 5760
+AT-0052.1: get_parameter(STAT_BOOTCNT): None
+AT-0052.1: Sending param_request_read for (STAT_BOOTCNT)
+AT-0052.2: get_parameter(STAT_BOOTCNT): None
+arducopter: Loaded defaults from /tmp/tmp0d0mvp9s,/mnt/d/study/firmware/ardupilot/Tools/autotest/default_params/copter.parm
+arducopter: bind port 5762 for SERIAL1
+arducopter: SERIAL1 on TCP port 5762
+arducopter: bind port 5763 for SERIAL2
+arducopter: SERIAL2 on TCP port 5763
+arducopter: Loaded defaults from /tmp/tmp0d0mvp9s,/mnt/d/study/firmware/ardupilot/Tools/autotest/default_params/copter.parm
+arducopter: Smoothing reset at 0.001
+arducopter: validate_structures:538: Validating structures
+arducopter: Waiting for internal clock bits to be set (current=0x00)
+AT-0052.3: get_parameter(STAT_BOOTCNT): None
+AT-0052.4: get_parameter(STAT_BOOTCNT): None
+arducopter: Loaded defaults from /tmp/tmp0d0mvp9s,/mnt/d/study/firmware/ardupilot/Tools/autotest/default_params/copter.parm
+AT-0052.5: get_parameter(STAT_BOOTCNT): None
+arducopter: Loaded defaults from /tmp/tmp0d0mvp9s,/mnt/d/study/firmware/ardupilot/Tools/autotest/default_params/copter.parm
+AT-0052.6: get_parameter(STAT_BOOTCNT): None
+arducopter: Loaded defaults from /tmp/tmp0d0mvp9s,/mnt/d/study/firmware/ardupilot/Tools/autotest/default_params/copter.parm
+AT-0052.7: get_parameter(STAT_BOOTCNT): None
+AT-0052.8: get_parameter(STAT_BOOTCNT): None
+arducopter: Loaded defaults from /tmp/tmp0d0mvp9s,/mnt/d/study/firmware/ardupilot/Tools/autotest/default_params/copter.parm
+AT-0052.9: get_parameter(STAT_BOOTCNT): None
+arducopter: Loaded defaults from /tmp/tmp0d0mvp9s,/mnt/d/study/firmware/ardupilot/Tools/autotest/default_params/copter.parm
+arducopter: Loaded defaults from /tmp/tmp0d0mvp9s,/mnt/d/study/firmware/ardupilot/Tools/autotest/default_params/copter.parm
+AT-0053.0: get_parameter(STAT_BOOTCNT): PARAM_VALUE {param_id : STAT_BOOTCNT, param_value : 3.0, param_type : 4, param_count : 1407, param_index : 65535}
+AT-0053.0: current=3.0 required=3
+AT-0053.0: Doing timesync roundtrip
+AT-0053.0: AP: RCInput: decoding UDP (Pulses)
+AT-0053.0: AP: Calibrating barometer
+AT-0053.0: Received: TIMESYNC {tc1 : 601517000, ts1 : 203250}
+AT-0053.0: Received TIMESYNC response after 0.000060s
+AT-0053.1: Calling initialise-after-reboot
+AT-0053.1: Drained 0 messages from mav (0.000000/s)
+AT-0053.1: Doing timesync roundtrip
+AT-0053.1: Received: TIMESYNC {tc1 : 1047172000, ts1 : 204250}
+AT-0053.1: Received TIMESYNC response after 0.000062s
+AT-0053.3: AP: Barometer 1 calibration complete
+AT-0053.3: AP: Barometer 2 calibration complete
+AT-0053.4: AP: ArduPilot Ready
+AT-0053.4: AP: AHRS: DCM active
+AT-0053.4: Reboot complete
+AT-0053.4: set_parameters: ({})
+AT-0053.5: Simstate Close to startup location: dist=0.000000 max=1000000.000000 (simstate: lat=-35.362938,lon=149.165085,alt=0.0 start-loc: lat=-35.362938,lon=149.165085,alt=584.1)
+AT-0053.5: FAILED: "SkybrushShow (Check SHOW preflight, telemetry, lights-only authorization and flight.)": NotAchievedException('SHOW did not enter position hold after fence rejection') (see /mnt/d/study/firmware/ardupilot/buildlogs/show-validation/ArduCopter-SkybrushShow.txt)
+AT-0053.5: AP: RC7: SaveWaypoint MIDDLE
+AT-0053.5: Received (MISSION_ACK {target_system : 250, target_component : 250, type : 0, mission_type : 1})
+AT-0053.5: MISSION_ACK.target_system has expected value 250
+AT-0053.5: MISSION_ACK.target_component has expected value 250
+AT-0053.5: MISSION_ACK.type has expected value 0 (MAV_MISSION_ACCEPTED)
+AT-0053.5: AP: Fence Indexed OK
+AT-0053.5: Received (MISSION_ACK {target_system : 250, target_component : 250, type : 0, mission_type : 0})
+AT-0053.5: MISSION_ACK.target_system has expected value 250
+AT-0053.5: MISSION_ACK.target_component has expected value 250
+AT-0053.5: MISSION_ACK.type has expected value 0 (MAV_MISSION_ACCEPTED)
+AT-0053.5: AP: Flight plan received
+AT-0053.5: Received (MISSION_ACK {target_system : 250, target_component : 250, type : 0, mission_type : 2})
+AT-0053.5: MISSION_ACK.target_system has expected value 250
+AT-0053.5: MISSION_ACK.target_component has expected value 250
+AT-0053.5: MISSION_ACK.type has expected value 0 (MAV_MISSION_ACCEPTED)
+AT-0053.5: Joining RC thread
+AT-0053.6: Stopping SITL
+AT-0053.7: Failing tests:
+  SkybrushShow (Check SHOW preflight, telemetry, lights-only authorization and flight.) (SHOW did not enter position hold after fence rejection) (see /mnt/d/study/firmware/ardupilot/buildlogs/show-validation/ArduCopter-SkybrushShow.txt) (duration 45.281646966934204 s)
+Had to force-reset SITL 1 times
+>>>> FAILED STEP: test.Copter.SkybrushShow at Fri Dec 18 11:45:21 2026
+Failure Summary:
+  test.Copter.SkybrushShow:
+    SkybrushShow (Check SHOW preflight, telemetry, lights-only authorization and flight.) (SHOW did not enter position hold after fence rejection) (see /mnt/d/study/firmware/ardupilot/buildlogs/show-validation/ArduCopter-SkybrushShow.txt) (duration 45.281646966934204 s)
+FAILED 1 tests: ['test.Copter.SkybrushShow']

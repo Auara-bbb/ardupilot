@@ -1,0 +1,74 @@
+/home/ljl/tmp0d5hmrza
+[Errno 111] Connection refused sleeping
+1 3.661 0 0.0
+2 4.72 0 0.0
+schedule 451916 {1: {'stage': 0, 'peak': 0, 'armed': False, 'mode': 0, 'utc': 1797571880.694018, '0': 3.6607721269999978}, 2: {'stage': 0, 'peak': 0, 'armed': False, 'mode': 0, 'utc': 1797571879.568635, '0': 4.719642386999997}}
+1 23.172 2 1797571880.793978
+2 23.223 2 1797571879.868515
+1 PreArm: Need Position Estimate
+1 Arm: Need Position Estimate
+2 PreArm: Need Position Estimate
+1 Arm: Need Position Estimate
+2 Arm: Need Position Estimate
+1 Arm: Need Position Estimate
+2 Arm: Need Position Estimate
+1 Arm: Need Position Estimate
+2 Arm: Need Position Estimate
+1 Arm: Need Position Estimate
+2 Arm: Need Position Estimate
+1 Arm: Need Position Estimate
+2 Arm: Need Position Estimate
+1 Arm: Need Position Estimate
+2 Arm: Need Position Estimate
+1 Arm: Need Position Estimate
+2 Arm: Need Position Estimate
+1 Arm: Need Position Estimate
+2 Arm: Need Position Estimate
+1 Arm: Need Position Estimate
+2 Arm: Need Position Estimate
+1 Arm: Need Position Estimate
+2 Arm: Need Position Estimate
+2 Arm: Need Position Estimate
+1 43.673 3 1797571901.294112
+2 44.727 3 1797571901.369082
+1 48.678 4 1797571906.293778
+2 49.733 4 1797571906.368748
+1 90.682 7 1797571948.293638
+2 91.746 7 1797571948.368608
+1 97.188 8 1797571954.793537
+2 98.245 8 1797571954.868507
+{
+  "1": {
+    "stage": 8,
+    "peak": 11301,
+    "armed": false,
+    "mode": 127,
+    "utc": 1797571955.89393,
+    "0": 3.6607721269999978,
+    "2": 23.171794402999996,
+    "3": 43.672842169999996,
+    "lift": 47.59814463699999,
+    "4": 48.678096751,
+    "7": 90.68215720299999,
+    "8": 97.18762070199999
+  },
+  "2": {
+    "stage": 8,
+    "peak": 11301,
+    "armed": false,
+    "mode": 127,
+    "utc": 1797571954.868507,
+    "0": 4.719642386999997,
+    "2": 23.222893089,
+    "3": 44.727085796,
+    "lift": 48.727775134,
+    "4": 49.73337553099999,
+    "7": 91.74628974299999,
+    "8": 98.24485884799999
+  }
+}
+delta 3 1.0542436260000017
+delta lift 1.129630497000008
+delta 4 1.0552787799999948
+delta 7 1.0641325400000028
+delta 8 1.057238146000003

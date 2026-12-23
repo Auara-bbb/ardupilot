@@ -1,0 +1,105 @@
+Waf: Entering directory `/mnt/d/study/firmware/ardupilot/build/sitl'
+Embedding file locations.txt:Tools/autotest/locations.txt
+Embedding file models/Callisto.json:Tools/autotest/models/Callisto.json
+Embedding file models/freestyle.json:Tools/autotest/models/freestyle.json
+Embedding file models/plane-3d.parm:Tools/autotest/models/plane-3d.parm
+Embedding file models/plane.parm:Tools/autotest/models/plane.parm
+Embedding file models/skywalker_2013.json:Tools/autotest/models/skywalker_2013.json
+Embedding file models/xplane_heli.json:Tools/autotest/models/xplane_heli.json
+Embedding file models/xplane_plane.json:Tools/autotest/models/xplane_plane.json
+Generating compile_commands.json
+Build commands will be stored in build/sitl/compile_commands.json
+Generating compile_commands.json
+Build commands will be stored in build/sitl/compile_commands.json
+Generating compile_commands.json
+Build commands will be stored in build/sitl/compile_commands.json
+[  31/1490] Compiling libraries/AC_DroneShowManager/AC_DroneShowManager_Loader.cpp
+[1409/1490] Linking build/sitl/lib/libArduCopter_libs.a
+[1410/1490] Compiling ArduCopter/mode_turtle.cpp
+[1411/1490] Compiling ArduCopter/tuning.cpp
+[1412/1490] Compiling ArduCopter/Copter.cpp
+[1413/1490] Compiling ArduCopter/mode_guided_nogps.cpp
+[1414/1490] Compiling ArduCopter/mode_follow.cpp
+[1415/1490] Compiling ArduCopter/inertia.cpp
+[1416/1490] Compiling ArduCopter/standby.cpp
+[1417/1490] Compiling ArduCopter/ekf_check.cpp
+[1418/1490] Compiling ArduCopter/compassmot.cpp
+[1419/1490] Compiling ArduCopter/mode_flowhold.cpp
+[1420/1490] Compiling ArduCopter/baro_ground_effect.cpp
+[1421/1490] Compiling ArduCopter/mode_acro_heli.cpp
+[1422/1490] Compiling ArduCopter/mode.cpp
+[1423/1490] Compiling ArduCopter/mode_smart_rtl.cpp
+[1424/1490] Compiling ArduCopter/fence.cpp
+[1425/1490] Compiling ArduCopter/GCS_Copter.cpp
+[1426/1490] Compiling ArduCopter/commands.cpp
+[1427/1490] Compiling ArduCopter/mode_autotune.cpp
+[1428/1490] Compiling ArduCopter/UserCode.cpp
+[1429/1490] Compiling ArduCopter/mode_throw.cpp
+[1430/1490] Compiling ArduCopter/takeoff.cpp
+[1431/1490] Compiling ArduCopter/AP_Arming_Copter.cpp
+[1432/1490] Compiling ArduCopter/Attitude.cpp
+[1433/1490] Compiling ArduCopter/navigation.cpp
+[1434/1490] Compiling ArduCopter/force_disarm.cpp
+[1435/1490] Compiling ArduCopter/avoidance_adsb.cpp
+[1436/1490] Compiling ArduCopter/mode_drone_show.cpp
+[1437/1490] Compiling ArduCopter/esc_calibration.cpp
+[1438/1490] Compiling ArduCopter/avoidance.cpp
+[1439/1490] Compiling ArduCopter/heli.cpp
+[1440/1490] Compiling ArduCopter/bubble_fence.cpp
+[1441/1490] Compiling ArduCopter/mode_land.cpp
+[1442/1490] Compiling ArduCopter/mode_brake.cpp
+[1443/1490] Compiling ArduCopter/motors.cpp
+[1444/1490] Compiling ArduCopter/takeoff_check.cpp
+[1445/1490] Compiling ArduCopter/mode_rtl.cpp
+[1446/1490] Compiling ArduCopter/mode_auto.cpp
+[1447/1490] Compiling ArduCopter/toy_mode.cpp
+[1449/1490] Compiling ArduCopter/mode_systemid.cpp
+[1450/1490] Compiling ArduCopter/AP_Rally.cpp
+[1451/1490] Compiling ArduCopter/afs_copter.cpp
+[1452/1490] Compiling ArduCopter/mode_stabilize.cpp
+[1453/1490] Compiling ArduCopter/motor_test.cpp
+[1454/1490] Compiling ArduCopter/mode_poshold.cpp
+[1455/1490] Compiling ArduCopter/terrain.cpp
+[1456/1490] Compiling ArduCopter/mode_guided.cpp
+[1457/1490] Compiling ArduCopter/mode_acro.cpp
+[1458/1490] Compiling ArduCopter/RC_Channel_Copter.cpp
+[1459/1490] Compiling ArduCopter/mode_flip.cpp
+[1460/1490] Compiling ArduCopter/sensors.cpp
+[1461/1490] Compiling ArduCopter/land_detector.cpp
+[1462/1490] Compiling ArduCopter/autoyaw.cpp
+[1463/1490] Compiling ArduCopter/radio.cpp
+[1464/1490] Compiling ArduCopter/mode_drift.cpp
+[1465/1490] Compiling ArduCopter/Log.cpp
+[1466/1490] Compiling ArduCopter/mode_avoid_adsb.cpp
+[1467/1490] Compiling ArduCopter/Parameters.cpp
+[1468/1490] Compiling ArduCopter/mode_stabilize_heli.cpp
+[1469/1490] Compiling ArduCopter/collmot_flockctrl.cpp
+[1470/1490] Compiling ArduCopter/surface_tracking.cpp
+[1471/1490] Compiling ArduCopter/AP_ExternalControl_Copter.cpp
+[1472/1490] Compiling ArduCopter/mode_circle.cpp
+[1473/1490] Compiling ArduCopter/mode_autorotate.cpp
+[1474/1490] Compiling ArduCopter/precision_landing.cpp
+[1475/1490] Compiling ArduCopter/mode_sport.cpp
+[1476/1490] Compiling ArduCopter/system.cpp
+[1477/1490] Compiling ArduCopter/GCS_MAVLink_Copter.cpp
+[1478/1490] Compiling ArduCopter/crash_check.cpp
+[1479/1490] Compiling ArduCopter/rate_thread.cpp
+[1480/1490] Compiling ArduCopter/AP_State.cpp
+[1481/1490] Compiling ArduCopter/events.cpp
+[1482/1490] Compiling ArduCopter/hard_fence.cpp
+[1483/1490] Compiling ArduCopter/mode_althold.cpp
+[1484/1490] Compiling ArduCopter/mode_loiter.cpp
+[1485/1490] Compiling ArduCopter/landing_gear.cpp
+[1486/1490] Compiling ArduCopter/failsafe.cpp
+[1487/1490] Compiling ArduCopter/mode_guided_custom.cpp
+[1488/1490] Compiling ArduCopter/mode_zigzag.cpp
+[1489/1490] Linking build/sitl/bin/arducopter
+[1490/1490] checking symbols build/sitl/bin/arducopter
+Waf: Leaving directory `/mnt/d/study/firmware/ardupilot/build/sitl'
+
+BUILD SUMMARY
+Build directory: /mnt/d/study/firmware/ardupilot/build/sitl
+Target          Text (B)  Data (B)  BSS (B)  Total Flash Used (B)  Free Flash (B)  External Flash Used (B)
+----------------------------------------------------------------------------------------------------------
+bin/arducopter   4535888    213029   225216               4748917  Not Applicable  Not Applicable         
+'copter' finished successfully (7m49.432s)

@@ -55,47 +55,74 @@ bool GCS_FTP::init(void)
     return initialised;
 }
 
-/*
-  handle a FILE_TRANSFER_PROTOCOL message
- */
 void GCS_FTP::handle_file_transfer_protocol(const mavlink_message_t &msg, mavlink_channel_t chan)
+// MAVLink FTP文件传输消息处理函数
+// msg：接收到的MAVLink消息
+// chan：接收消息的MAVLink通信通道
 {
-#if !defined(HAL_BUILD_AP_PERIPH)
-    // check if ftp is disabled for memory savings
-    if (AP_BoardConfig::ftp_disabled()) {
-        GCS_SEND_TEXT(MAV_SEVERITY_INFO, "FTP disabled");
-        return;
+#if !defined(HAL_BUILD_AP_PERIPH) // 如果当前编译目标不是AP_Periph外设固件
+
+    // 检查是否为了节省内存而禁用了FTP功能
+    if (AP_BoardConfig::ftp_disabled()) { // 判断飞控是否禁用了FTP功能
+        GCS_SEND_TEXT(MAV_SEVERITY_INFO, "FTP disabled"); // 向地面站发送FTP已禁用的提示信息
+        return; // 直接退出函数，不处理文件传输请求
     }
-#endif
-    if (ftp == nullptr) {
-        ftp = NEW_NOTHROW GCS_FTP;
-        if (ftp == nullptr) {
-            return;
+
+#endif // 结束条件编译
+
+    if (ftp == nullptr) { // 判断FTP对象是否尚未创建
+
+        ftp = NEW_NOTHROW GCS_FTP; // 动态分配内存并创建GCS_FTP对象，分配失败时返回空指针
+
+        if (ftp == nullptr) { // 判断FTP对象是否创建失败
+            return; // 创建失败，直接退出函数
         }
     }
-    if (ftp->init()) {
-        mavlink_file_transfer_protocol_t packet;
+
+    if (ftp->init()) { // 初始化FTP服务，初始化成功后继续处理
+
+        mavlink_file_transfer_protocol_t packet; // 定义MAVLink文件传输协议数据包结构体
+
         mavlink_msg_file_transfer_protocol_decode(&msg, &packet);
+        // 将接收到的MAVLink消息解码，提取文件传输协议数据并保存到packet中
 
-        Transaction request;
+        Transaction request; // 创建FTP事务请求对象，用于保存解析后的文件操作信息
 
-        request.chan = chan;
+        request.chan = chan; // 保存接收该请求的MAVLink通信通道
+
         request.seq_number = le16toh_ptr(packet.payload);
+        // 读取payload第0~1字节，将小端格式转换为主机字节序，获取FTP请求序列号
 
-        request.session = packet.payload[2];
+        request.session = packet.payload[2]; // 获取FTP会话ID，用于识别当前文件传输会话
+
         request.opcode = static_cast<FTP_OP>(packet.payload[3]);
-        request.size = packet.payload[4];
-        request.req_opcode = static_cast<FTP_OP>(packet.payload[5]);
-        request.burst_complete = packet.payload[6];
-        request.offset = le32toh_ptr(&packet.payload[8]);
-        request.sysid = msg.sysid;
-        request.compid = msg.compid;
-        memcpy(request.data, &packet.payload[12], sizeof(packet.payload) - 12);
+        // 获取操作码并转换为FTP_OP枚举类型，例如创建文件、读取文件、写入文件
 
-        // if the push fails we drop the message
-        // we could NACK it, but that can lead to GCS
-        // confusion, so we're treating it like lost data
-        ftp->requests.push(request);
+        request.size = packet.payload[4]; // 获取当前数据包中有效数据的长度，单位为字节
+
+        request.req_opcode = static_cast<FTP_OP>(packet.payload[5]);
+        // 获取原始请求的操作码，主要用于ACK或NAK响应
+
+        request.burst_complete = packet.payload[6]; // 获取突发读取传输完成标志
+
+        // packet.payload[7] 为保留的填充字节，不需要解析
+
+        request.offset = le32toh_ptr(&packet.payload[8]);
+        // 读取第8~11字节，获取文件操作的偏移地址，单位为字节
+
+        request.sysid = msg.sysid; // 获取发送方的MAVLink系统ID
+
+        request.compid = msg.compid; // 获取发送方的MAVLink组件ID
+
+        memcpy(request.data, &packet.payload[12], sizeof(packet.payload) - 12);
+        // 从payload第12字节开始，将整个数据区域复制到request.data中
+        // 数据内容可能是文件路径、文件名或实际文件数据
+
+        // 如果请求加入队列失败，则直接丢弃该消息
+        // 虽然可以发送NAK否定应答，但可能导致地面站处理混乱
+        // 因此将其视为普通的数据包丢失
+
+        ftp->requests.push(request); // 将解析完成的FTP请求加入请求队列，等待后续处理
     }
 }
 

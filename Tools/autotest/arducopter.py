@@ -13864,6 +13864,59 @@ class AutoTestCopter(vehicle_test_suite.TestSuite):
         self.set_parameter("SIM_GPS1_ENABLE", 1)
         self.reboot_sitl()
 
+    def depart_rtk_pad(self):
+        self.set_parameters({"SIM_GPS1_ACC": 0.02, "SHOW_OPTIONS": 32})
+        self.change_mode("GUIDED")
+        self.wait_ready_to_arm()
+        self.delay_sim_time(3)
+        self.context_collect("STATUSTEXT")
+        pad = self.sim_location()
+        self.takeoff(5, mode="GUIDED")
+        self.wait_statustext("RTL: RTK pad locked", check_context=True)
+        self.fly_guided_move_local(20, 0, 5)
+        if self.get_distance(pad, self.sim_location()) < 15:
+            raise NotAchievedException("Did not depart the launch pad")
+        return pad
+
+    def SkybrushRTKLoss(self):
+        """Loss of accuracy during descent must cancel trim for this landing."""
+        self.depart_rtk_pad()
+        self.change_mode("RTL")
+        self.zero_throttle()
+        self.wait_statustext("RTL: RTK landing target accepted", timeout=90, check_context=True)
+        self.set_parameter("SIM_GPS1_ACC", 0.30)
+        self.wait_statustext("RTK trim off: standard landing", timeout=10, check_context=True)
+        self.context_clear_collection("STATUSTEXT")
+        self.set_parameter("SIM_GPS1_ACC", 0.02)
+        self.wait_rtl_complete()
+        if self.statustext_in_collections("RTL: RTK landing target accepted"):
+            raise NotAchievedException("RTK trim resumed after accuracy loss")
+        if self.statustext_in_collections("RTK landing estimated offset"):
+            raise NotAchievedException("Reported precision landing after fallback")
+
+    def SkybrushRTKHomeRTL(self):
+        """Measure ordinary RTL against the physical pad after flying away."""
+        pad = self.depart_rtk_pad()
+        self.do_RTL()
+        self.wait_statustext("RTL: RTK landing target accepted", check_context=True)
+        self.wait_statustext("RTK landing estimated offset", check_context=True)
+        error_m = self.get_distance(pad, self.sim_location())
+        self.progress("RTL physical pad error %.3f m" % error_m)
+        if error_m > 0.15:
+            raise NotAchievedException("RTL missed the pad by %.3f m" % error_m)
+
+    def SkybrushRTKHomeOverride(self):
+        """A new, locked Home must take priority over the RTK pad."""
+        pad = self.depart_rtk_pad()
+        alternate = self.offset_location_ne(pad, 8, 0)
+        alternate.alt = self.poll_home_position().altitude * 0.001
+        self.set_home(alternate)
+        self.do_RTL()
+        if self.statustext_in_collections("RTL: RTK landing target accepted"):
+            raise NotAchievedException("RTK trim engaged on alternate Home")
+        if self.get_distance(alternate, self.sim_location()) > 1:
+            raise NotAchievedException("Did not land at alternate Home")
+
     def SkybrushRTKLanding(self):
         """Return to the physical launch point with an intentionally offset show origin."""
         fixture = pathlib.Path(self.rootdir()) / "modules/libskybrush/test/fixtures/hover_3m.skyb"
@@ -14123,6 +14176,9 @@ class AutoTestCopter(vehicle_test_suite.TestSuite):
              self.GuidedSubModeChange,
              self.SkybrushShow,
              self.SkybrushRTKLanding,
+             self.SkybrushRTKHomeRTL,
+             self.SkybrushRTKLoss,
+             self.SkybrushRTKHomeOverride,
              self.SkybrushOptions,
              self.SkybrushEKF,
              self.MAV_CMD_CONDITION_YAW,

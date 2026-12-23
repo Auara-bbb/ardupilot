@@ -1,0 +1,65 @@
+Waf: Entering directory `/mnt/d/study/firmware/ardupilot/build/sitl'
+Embedding file locations.txt:Tools/autotest/locations.txt
+Embedding file models/Callisto.json:Tools/autotest/models/Callisto.json
+Embedding file models/freestyle.json:Tools/autotest/models/freestyle.json
+Embedding file models/plane-3d.parm:Tools/autotest/models/plane-3d.parm
+Embedding file models/plane.parm:Tools/autotest/models/plane.parm
+Embedding file models/skywalker_2013.json:Tools/autotest/models/skywalker_2013.json
+Embedding file models/xplane_heli.json:Tools/autotest/models/xplane_heli.json
+Embedding file models/xplane_plane.json:Tools/autotest/models/xplane_plane.json
+[1/4] Compiling modules/littlefs/bd/lfs_filebd.c
+[2/4] Compiling modules/littlefs/lfs_util.c
+[3/4] Compiling modules/littlefs/lfs.c
+[8/9] Creating build/sitl/ap_version.h
+No target_list file found, creating
+Generating compile_commands.json
+Build commands will be stored in build/sitl/compile_commands.json
+Generating compile_commands.json
+Build commands will be stored in build/sitl/compile_commands.json
+Generating compile_commands.json
+Build commands will be stored in build/sitl/compile_commands.json
+[  10/1490] Compiling libraries/AC_AttitudeControl/AC_CommandModel.cpp
+[  11/1490] Compiling libraries/AC_AttitudeControl/AC_AttitudeControl_Multi.cpp
+[  12/1490] Compiling libraries/AC_AttitudeControl/AC_AttitudeControl_Heli.cpp
+[  13/1490] Compiling libraries/AC_AttitudeControl/AC_AttitudeControl_TS.cpp
+[  14/1490] Compiling libraries/AC_AttitudeControl/AC_AttitudeControl_Sub.cpp
+[  15/1490] Compiling libraries/AC_AttitudeControl/AC_AttitudeControl_Logging.cpp
+[  16/1490] Compiling libraries/AC_AttitudeControl/AC_PosControl_Logging.cpp
+[  17/1490] Compiling libraries/AC_AttitudeControl/AC_AttitudeControl_Multi_6DoF.cpp
+[  18/1490] Compiling libraries/AC_AutoTune/AC_AutoTune_Heli.cpp
+[  19/1490] Compiling libraries/AC_AutoTune/AC_AutoTune_FreqResp.cpp
+[  20/1490] Compiling libraries/AC_Autorotation/RSC_Autorotation.cpp
+[  21/1490] Compiling libraries/AC_Autorotation/AC_Autorotation.cpp
+[  22/1490] Compiling libraries/AC_Avoidance/AP_OAPathPlanner.cpp
+[  23/1490] Compiling libraries/AC_Avoidance/AC_Avoidance_Logging.cpp
+[  24/1490] Compiling libraries/AC_Avoidance/AP_OADijkstra.cpp
+[  25/1490] Compiling libraries/AC_Avoidance/AP_OAVisGraph.cpp
+[  26/1490] Compiling libraries/AC_BubbleFence/AC_BubbleFence.cpp
+[  27/1490] Compiling libraries/AC_CustomControl/AC_CustomControl_Empty.cpp
+[  28/1490] Compiling libraries/AC_CustomControl/AC_CustomControl_PID.cpp
+[  29/1490] Compiling libraries/AC_CustomControl/AC_CustomControl.cpp
+[  30/1490] Compiling libraries/AC_DroneShowManager/DroneShowPyroDevice_Relay.cpp
+[  31/1490] Compiling libraries/AC_DroneShowManager/AC_DroneShowManager.cpp
+[  32/1490] Compiling libraries/AC_DroneShowManager/AC_DroneShowManager_PixelGrid.cpp
+[  33/1490] Compiling libraries/AC_DroneShowManager/AC_DroneShowManager_Pyro.cpp
+[  34/1490] Compiling libraries/AC_DroneShowManager/DroneShowLED_MAVLink.cpp
+[  35/1490] Compiling libraries/AC_DroneShowManager/AC_DroneShowManager_Fence.cpp
+[  36/1490] Compiling libraries/AC_DroneShowManager/DroneShowLED_NeoPixel_RGBW.cpp
+[  37/1490] Compiling libraries/AC_DroneShowManager/AC_DroneShowManager_Authorization.cpp
+[  38/1490] Compiling libraries/AC_DroneShowManager/DroneShowPyroDevice_SingleServo.cpp
+[  39/1490] Compiling libraries/AC_DroneShowManager/DroneShowLED_Notify.cpp
+[  40/1490] Compiling libraries/AC_DroneShowManager/DroneShowLED_SerialLED.cpp
+[  41/1490] Compiling libraries/AC_DroneShowManager/AC_DroneShowManager_Landing.cpp
+[  42/1490] Compiling libraries/AC_DroneShowManager/AC_DroneShowManager_Commands.cpp
+[  43/1490] Compiling libraries/AC_DroneShowManager/DroneShowLED_Servo.cpp
+[  44/1490] Compiling libraries/AC_DroneShowManager/AC_DroneShowManager_Lights.cpp
+[  45/1490] Compiling libraries/AC_DroneShowManager/DroneShowLED_UART.cpp
+[  46/1490] Compiling libraries/AC_DroneShowManager/AC_DroneShowManager_Metadata.cpp
+[  47/1490] Compiling libraries/AC_DroneShowManager/AC_DroneShowManager_Telemetry.cpp
+[  48/1490] Compiling libraries/AC_DroneShowManager/AC_DroneShowManager_ConfigHash.cpp
+[  49/1490] Compiling libraries/AC_DroneShowManager/AC_DroneShowManager_Loader.cpp
+[  50/1490] Compiling libraries/AC_DroneShowManager/DroneShowPyroDeviceFactory.cpp
+[  51/1490] Compiling libraries/AC_DroneShowManager/DroneShowPyroDevice_Cobra.cpp
+[  52/1490] Compiling libraries/AC_DroneShowManager/AC_DroneShowManager_Logging.cpp
+Waf: Leaving directory `/mnt/d/study/firmware/ardupilot/build/sitl'
+Interrupted 

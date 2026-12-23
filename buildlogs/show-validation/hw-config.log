@@ -1,0 +1,96 @@
+Setting top to                           : /home/ljl/show-validate-VLaoSa 
+Setting out to                           : /home/ljl/show-validate-VLaoSa/build 
+Autoconfiguration                        : enabled 
+Checking for program 'python'            : /home/ljl/venv-ardupilot/bin/python3 
+Checking for python version >= 3.8.0     : 3.12.3 
+Setting board to                         : SeryFC_1008A 
+Using toolchain                          : arm-none-eabi 
+Checking for 'g++' (C++ compiler)        : /opt/gcc-arm-none-eabi-10-2020-q4-major/bin/arm-none-eabi-g++ 
+Checking for 'gcc' (C compiler)          : /opt/gcc-arm-none-eabi-10-2020-q4-major/bin/arm-none-eabi-gcc 
+Checking for c flags '-MMD'              : yes 
+Checking for cxx flags '-MMD'            : yes 
+Checking for program 'arm-none-eabi-nm'  : /opt/gcc-arm-none-eabi-10-2020-q4-major/bin/arm-none-eabi-nm 
+CXX Compiler                             : g++ 10.2.1 
+Checking for program 'make'              : /usr/bin/make 
+Checking for program 'arm-none-eabi-objcopy' : /opt/gcc-arm-none-eabi-10-2020-q4-major/bin/arm-none-eabi-objcopy 
+Processing /home/ljl/show-validate-VLaoSa/libraries/AP_HAL_ChibiOS/hwdef/SeryFC_1008A/hwdef.dat
+Adding environment USE_ALT_RAM_MAP 1
+Adding environment OPTIMIZE -O2
+Adding environment BUILD_ABIN True
+Adding environment HAVE_INTEL_HEX True
+Setup for MCU STM32H743xx
+Default parameters path from hwdef: /home/ljl/show-validate-VLaoSa/libraries/AP_HAL_ChibiOS/hwdef/SeryFC_1008A/defaults.parm
+Writing hwdef setup in /home/ljl/show-validate-VLaoSa/build/SeryFC_1008A/hwdef.h
+Using ALT_RAM_MAP
+MCU Flags: cortex-m7 ['-mcpu=cortex-m7', '-mfpu=fpv5-d16', '-mfloat-abi=hard']
+args=['AP_Baro_MS5611::probe', '"ms5611"']
+args=['AP_Baro_SPL06::probe', '2', '119']
+Writing DMA map
+Setting up as normal
+Using ALT_RAM_MAP
+Generating ldscript.ld
+env set USE_ALT_RAM_MAP=1
+env set OPTIMIZE=-O2
+env set BUILD_ABIN=True
+env set HAVE_INTEL_HEX=True
+env set ENABLE_DFU_BOOT=0
+env set WITH_FATFS=1
+env set PROCESS_STACK=0x1C00
+env set MAIN_STACK=0x600
+env set IOMCU_FW=0
+env set IOMCU_FW_WITH_HEATER=0
+env set PERIPH_FW=0
+env set HAL_NUM_CAN_IFACES=1
+env set HAL_CANFD_SUPPORTED=4
+env set BOARD_FLASH_SIZE=2048
+env set EXT_FLASH_SIZE_MB=0
+env set INT_FLASH_PRIMARY=False
+env set ENABLE_CRASHDUMP=True
+env set CPU_FLAGS=['-mcpu=cortex-m7', '-mfpu=fpv5-d16', '-mfloat-abi=hard', '-DARM_MATH_CM7', '-u_printf_float']
+env set CORTEX=cortex-m7
+env set APJ_BOARD_ID=1153
+env set APJ_BOARD_TYPE=STM32H743xx
+env set USBID=0x1209/0x5741
+env set FLASH_RESERVE_START_KB=128
+env set EXT_FLASH_RESERVE_START_KB=0
+env set FLASH_TOTAL=1966080
+env set HAS_EXTERNAL_FLASH_SECTIONS=0
+env set ROMFS_FILES=[('defaults.parm', '/home/ljl/show-validate-VLaoSa/build/SeryFC_1008A/processed_defaults.parm'), ('hwdef.dat', '/home/ljl/show-validate-VLaoSa/build/SeryFC_1008A/hw.dat'), ('bootloader.bin', '/home/ljl/show-validate-VLaoSa/Tools/bootloaders/SeryFC_1008A_bl.bin')]
+env set CHIBIOS_BUILD_FLAGS=USE_FATFS=yes CHIBIOS_STARTUP_MK=os/common/startup/ARMCMx/compilers/GCC/mk/startup_stm32h7xx.mk CHIBIOS_PLATFORM_MK=os/hal/ports/STM32/STM32H7xx/platform.mk MCU=cortex-m7 ENV_UDEFS=-DCHPRINTF_USE_FLOAT=1
+Enabling ChibiOS asserts                     : no 
+Disabling Watchdog                           : no 
+Enabling malloc guard                        : no 
+Enabling ChibiOS thread statistics           : no 
+Enabling -Werror                             : yes 
+Checking for intelhex module:                : OK 
+Enabled OpenDroneID                          : no 
+Enabled firmware ID checking                 : no 
+GPS Debug Logging                            : no 
+Enabled custom controller                    : no 
+Checking for HAVE_CMATH_ISFINITE             : yes 
+Checking for HAVE_CMATH_ISINF                : yes 
+Checking for HAVE_CMATH_ISNAN                : yes 
+Checking for NEED_CMATH_ISFINITE_STD_NAMESPACE : yes 
+Checking for NEED_CMATH_ISINF_STD_NAMESPACE    : yes 
+Checking for NEED_CMATH_ISNAN_STD_NAMESPACE    : yes 
+Checking for header endian.h                   : not found 
+Checking for header byteswap.h                 : not found 
+Checking for HAVE_MEMRCHR                      : no 
+Configured VSCode Intellisense:                : no 
+DC_DSDL compiler in                            : /home/ljl/show-validate-VLaoSa/modules/DroneCAN/dronecan_dsdlc 
+Source is git repository                       : no 
+Update submodules                              : no 
+Checking for program 'git'                     : /usr/bin/git 
+Gtest                                          : STM32 boards currently don't support compiling gtest 
+Checking for program 'arm-none-eabi-size'      : /opt/gcc-arm-none-eabi-10-2020-q4-major/bin/arm-none-eabi-size 
+Benchmarks                                     : disabled 
+Unit tests                                     : disabled 
+Scripting                                      : maybe 
+Scripting runtime checks                       : enabled 
+Debug build                                    : disabled 
+Coverage build                                 : disabled 
+Consistent build                               : disabled 
+Force 32-bit build                             : disabled 
+Checking for program 'rsync'                   : /usr/bin/rsync 
+Removing target_list file /home/ljl/show-validate-VLaoSa/build/SeryFC_1008A/target_list
+'configure' finished successfully (3.373s)

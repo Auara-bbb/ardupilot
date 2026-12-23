@@ -563,6 +563,10 @@ public:
     // this point.
     void notify_takeoff_started(const Location *rtk_target = nullptr);
 
+    bool use_rtk_home_rtl() const {
+        return _has_option(DroneShowOption_RTKHomeRTL);
+    }
+
     bool use_rtk_landing() const {
         return _trajectory_is_circular && _has_option(DroneShowOption_RTKLanding);
     }

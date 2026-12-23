@@ -127,6 +127,7 @@ enum DroneShowOptionFlag {
     DroneShowOption_PreventMotorOutput = (1 << 2),
     DroneShowOption_PixelGridTestOnGround = (1 << 3),
     DroneShowOption_RTKLanding = (1 << 4),
+    DroneShowOption_RTKHomeRTL = (1 << 5),
 };
 
 // Enum representing the telemetry profiles supported by the parameter set

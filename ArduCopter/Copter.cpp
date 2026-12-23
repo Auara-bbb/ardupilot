@@ -243,7 +243,7 @@ const AP_Scheduler::Task Copter::scheduler_tasks[] = {
 #ifdef USERHOOK_FASTLOOP
     SCHED_TASK(userhook_FastLoop,    100,     75, 153),
 #endif
-#if MODE_DRONE_SHOW_ENABLED
+#if MODE_DRONE_SHOW_ENABLED //调度器里面定义了表演管理器以50HZ调度，每20ms运行一次，负责参数、启动时间、准备状态等管理工作
     SCHED_TASK_CLASS(AC_DroneShowManager, (AC_DroneShowManager*)&copter.g2.drone_show_manager, update, 50, 100, 155),
 #endif
 #ifdef USERHOOK_50HZLOOP
@@ -600,6 +600,12 @@ void Copter::rc_loop()
 // ---------------------------
 void Copter::throttle_loop()
 {
+#if MODE_DRONE_SHOW_ENABLED
+    if (!motors->armed()) {
+        mode_drone_show.sample_rtl_pad();
+    }
+#endif
+
     // update throttle_low_comp value (controls priority of throttle vs attitude control)
     update_throttle_mix();
 

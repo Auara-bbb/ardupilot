@@ -220,6 +220,11 @@ void Copter::set_land_complete(bool b)
     }
 #endif
     ap.land_complete = b;
+#if MODE_DRONE_SHOW_ENABLED
+    if (b) {
+        mode_drone_show.finish_rtk_landing();
+    }
+#endif
 
 #if AP_STATS_ENABLED
     AP::stats()->set_flying(!b);

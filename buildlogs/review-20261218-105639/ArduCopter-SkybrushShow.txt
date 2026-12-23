@@ -1,0 +1,589 @@
+AT-0004.2: ##################################################################################
+AT-0004.2: ########## SkybrushShow (Check SHOW preflight, telemetry, lights-only authorization and flight.)  ##########
+AT-0004.2: ##################################################################################
+AT-0004.2: Doing timesync roundtrip
+AT-0004.3: Received: TIMESYNC {tc1 : 5360446000, ts1 : 142250}
+AT-0004.3: Received TIMESYNC response after 0.000000s
+AT-0004.3: AP: EKF3 IMU1 tilt alignment complete
+AT-0004.3: AP: EKF3 IMU0 tilt alignment complete
+AT-0004.4: AP: EKF3 IMU1 MAG0 initial yaw alignment complete
+AT-0004.4: AP: EKF3 IMU0 MAG0 initial yaw alignment complete
+AT-0004.4: RC values good
+AT-0004.4: Drained 13 messages from mav (12242.018859/s)
+AT-0004.4: Changing mode to STABILIZE
+AT-0004.4: Sending COMMAND_LONG to (1,1) (MAV_CMD_DO_SET_MODE=176) (p1=1.000000 p2=0.000000 p3=0.000000 p4=0.000000 p5=0.000000 p6=0.000000  p7=0.000000)
+AT-0004.6: Got mode STABILIZE
+AT-0004.6: Drained 0 messages from mav (0.000000/s)
+AT-0004.8: Changing mode to STABILIZE
+AT-0004.8: Sending COMMAND_LONG to (1,1) (MAV_CMD_DO_SET_MODE=176) (p1=1.000000 p2=0.000000 p3=0.000000 p4=0.000000 p5=0.000000 p6=0.000000  p7=0.000000)
+AT-0005.0: Got mode STABILIZE
+AT-0005.0: RC values good
+AT-0005.0: Waiting for ready to arm
+AT-0005.1: Sending param_request_read for (AHRS_EKF_TYPE)
+AT-0005.1: AP: GPS 1: probing for u-blox at 230400 baud
+AT-0005.1: AP: GPS 1: detected u-blox
+AT-0005.1: get_parameter(AHRS_EKF_TYPE): PARAM_VALUE {param_id : AHRS_EKF_TYPE, param_value : 3.0, param_type : 2, param_count : 1417, param_index : 65535}
+AT-0005.1: Waiting for EKF value 831
+AT-0005.2: Want=831 got=167 errors=128
+AT-0005.4: Want=831 got=167 errors=128
+AT-0005.6: Want=831 got=167 errors=128
+AT-0005.8: Want=831 got=167 errors=128
+AT-0006.1: Want=831 got=167 errors=128
+AT-0006.3: Want=831 got=167 errors=128
+AT-0006.5: Want=831 got=167 errors=128
+AT-0006.7: Want=831 got=167 errors=128
+AT-0007.0: Want=831 got=167 errors=128
+AT-0007.2: Want=831 got=167 errors=128
+AT-0007.2: AP: EKF3 IMU1 origin set
+AT-0007.2: AP: Field Elevation Set: 584m
+AT-0007.2: AP: EKF3 IMU0 origin set
+AT-0007.4: Want=831 got=167 errors=128
+AT-0007.6: Want=831 got=167 errors=128
+AT-0007.8: Want=831 got=167 errors=128
+AT-0008.0: Want=831 got=167 errors=128
+AT-0008.3: Want=831 got=167 errors=128
+AT-0008.5: Want=831 got=167 errors=128
+AT-0008.7: Want=831 got=167 errors=128
+AT-0009.0: Want=831 got=167 errors=128
+AT-0009.2: Want=831 got=167 errors=128
+AT-0009.4: Want=831 got=167 errors=128
+AT-0009.6: Want=831 got=167 errors=128
+AT-0009.8: Want=831 got=167 errors=128
+AT-0010.0: Want=831 got=167 errors=128
+AT-0010.3: Want=831 got=167 errors=128
+AT-0010.5: Want=831 got=167 errors=128
+AT-0010.7: Want=831 got=167 errors=128
+AT-0010.9: Want=831 got=167 errors=128
+AT-0011.1: Want=831 got=167 errors=128
+AT-0011.3: Want=831 got=167 errors=128
+AT-0011.5: AP: EKF3 IMU0 is using GPS
+AT-0011.5: AP: EKF3 IMU1 is using GPS
+AT-0011.5: EKF Flags OK
+AT-0011.5: Waiting for GPS health
+AT-0011.6: GPS healthy after 0.000000/30.000000 seconds
+AT-0011.7: Polled home position (HOME_POSITION {latitude : -353629380, longitude : 1491650850, altitude : 584090, x : 0.0, y : 0.0, z : -0.0, q : [nan, nan, nan, nan], approach_x : 0.0, approach_y : 0.0, approach_z : 0.0, time_usec : 42559636})
+AT-0011.7: Doing timesync roundtrip
+AT-0011.7: Received: TIMESYNC {tc1 : 42752150000, ts1 : 143250}
+AT-0011.7: Received TIMESYNC response after 0.000000s
+AT-0011.8: Took 33 seconds to become armable
+AT-0011.9: Sending COMMAND_INT to (1,1) (MAV_CMD_USER_1=31010) (p1=0.000000 p2=0.000000 p3=0.000000 p4=0.000000 p5=0 p6=0  p7=0.000000 f=5)
+AT-0011.9: ACK received: COMMAND_ACK {command : 31010, result : 4, progress : 0, result_param2 : 0, target_system : 250, target_component : 250} (0.000000s)
+AT-0011.9: -
+AT-0011.9: ---------- Reject empty show file  ----------
+AT-0011.9: -
+AT-0011.9: Sending COMMAND_INT to (1,1) (MAV_CMD_USER_1=31010) (p1=0.000000 p2=0.000000 p3=0.000000 p4=0.000000 p5=0 p6=0  p7=0.000000 f=5)
+AT-0011.9: ACK received: COMMAND_ACK {command : 31010, result : 4, progress : 0, result_param2 : 0, target_system : 250, target_component : 250} (0.000000s)
+AT-0011.9: AP: SHOW: Empty show file
+AT-0011.9: set_parameters: ({'SHOW_ORIGIN_LAT': -353629380, 'SHOW_ORIGIN_LNG': 1491650850, 'SHOW_ORIENTATION': 0, 'SHOW_SYNC_MODE': 1, 'SHOW_START_AUTH': 0, 'SHOW_START_TIME': -1})
+AT-0012.0: SHOW_ORIGIN_LAT want=-353629380.000000 autopilot=None (attempt=1/60)
+AT-0012.0: Requesting (SHOW_ORIGIN_LAT)
+AT-0012.0: SHOW_ORIGIN_LNG want=1491650850.000000 autopilot=None (attempt=1/60)
+AT-0012.0: Requesting (SHOW_ORIGIN_LNG)
+AT-0012.0: SHOW_ORIENTATION want=0.000000 autopilot=None (attempt=1/60)
+AT-0012.0: Requesting (SHOW_ORIENTATION)
+AT-0012.0: SHOW_SYNC_MODE want=1.000000 autopilot=None (attempt=1/60)
+AT-0012.0: Requesting (SHOW_SYNC_MODE)
+AT-0012.0: SHOW_START_AUTH want=0.000000 autopilot=None (attempt=1/60)
+AT-0012.0: Requesting (SHOW_START_AUTH)
+AT-0012.0: SHOW_START_TIME want=-1.000000 autopilot=None (attempt=1/60)
+AT-0012.0: Requesting (SHOW_START_TIME)
+AT-0012.0: Received wanted PARAM_VALUE SHOW_ORIGIN_LAT=0.000000
+AT-0012.0: Received wanted PARAM_VALUE SHOW_ORIGIN_LNG=0.000000
+AT-0012.0: Received wanted PARAM_VALUE SHOW_ORIENTATION=-1.000000
+AT-0012.0: Received wanted PARAM_VALUE SHOW_SYNC_MODE=1.000000
+AT-0012.0: Received wanted PARAM_VALUE SHOW_START_AUTH=0.000000
+AT-0012.0: Received wanted PARAM_VALUE SHOW_START_TIME=-1.000000
+AT-0012.0: SHOW_ORIGIN_LAT want=-353629380.000000 autopilot=0.0 (attempt=2/60)
+AT-0012.0: Sending set (SHOW_ORIGIN_LAT) to (-353629380.000000) (old=0.000000)
+AT-0012.0: SHOW_ORIGIN_LNG want=1491650850.000000 autopilot=0.0 (attempt=2/60)
+AT-0012.0: Sending set (SHOW_ORIGIN_LNG) to (1491650850.000000) (old=0.000000)
+AT-0012.0: SHOW_ORIENTATION want=0.000000 autopilot=-1.0 (attempt=2/60)
+AT-0012.0: Sending set (SHOW_ORIENTATION) to (0.000000) (old=-1.000000)
+AT-0012.0: SHOW_SYNC_MODE want=1.000000 autopilot=1.0 (attempt=2/60)
+AT-0012.0: SHOW_SYNC_MODE is now 1.000000
+AT-0012.0: SHOW_START_AUTH want=0.000000 autopilot=0.0 (attempt=2/60)
+AT-0012.1: SHOW_START_AUTH is now 0.000000
+AT-0012.1: SHOW_START_TIME want=-1.000000 autopilot=-1.0 (attempt=2/60)
+AT-0012.1: SHOW_START_TIME is now -1.000000
+AT-0012.1: Received wanted PARAM_VALUE SHOW_ORIGIN_LAT=-353629376.000000
+AT-0012.1: Received wanted PARAM_VALUE SHOW_ORIGIN_LNG=1491650816.000000
+AT-0012.1: Received wanted PARAM_VALUE SHOW_ORIENTATION=0.000000
+AT-0012.1: SHOW_ORIGIN_LAT want=-353629380.000000 autopilot=-353629376.0 (attempt=3/60)
+AT-0012.1: SHOW_ORIGIN_LAT is now -353629376.000000
+AT-0012.1: SHOW_ORIGIN_LNG want=1491650850.000000 autopilot=1491650816.0 (attempt=3/60)
+AT-0012.1: SHOW_ORIGIN_LNG is now 1491650816.000000
+AT-0012.1: SHOW_ORIENTATION want=0.000000 autopilot=0.0 (attempt=3/60)
+AT-0012.1: SHOW_ORIENTATION is now 0.000000
+AT-0012.1: Sending COMMAND_LONG to (1,1) (MAV_CMD_DO_SET_MODE=176) (p1=1.000000 p2=127.000000 p3=0.000000 p4=0.000000 p5=0.000000 p6=0.000000  p7=0.000000)
+AT-0012.1: ACK received: COMMAND_ACK {command : 176, result : 0, progress : 0, result_param2 : 0, target_system : 250, target_component : 250} (0.000000s)
+AT-0012.1: set_parameters: ({'SHOW_START_TIME': 444517})
+AT-0012.1: SHOW_START_TIME want=444517.000000 autopilot=None (attempt=1/10)
+AT-0012.1: Requesting (SHOW_START_TIME)
+AT-0012.2: Received wanted PARAM_VALUE SHOW_START_TIME=-1.000000
+AT-0012.2: SHOW_START_TIME want=444517.000000 autopilot=-1.0 (attempt=2/10)
+AT-0012.2: Sending set (SHOW_START_TIME) to (444517.000000) (old=-1.000000)
+AT-0012.2: Received wanted PARAM_VALUE SHOW_START_TIME=444517.000000
+AT-0012.2: SHOW_START_TIME want=444517.000000 autopilot=444517.0 (attempt=3/10)
+AT-0012.2: SHOW_START_TIME is now 444517.000000
+AT-0012.2: set_parameters: ({'SHOW_START_AUTH': 1})
+AT-0012.2: SHOW_START_AUTH want=1.000000 autopilot=None (attempt=1/10)
+AT-0012.2: Requesting (SHOW_START_AUTH)
+AT-0012.3: Received wanted PARAM_VALUE SHOW_START_AUTH=0.000000
+AT-0012.3: SHOW_START_AUTH want=1.000000 autopilot=0.0 (attempt=2/10)
+AT-0012.3: Sending set (SHOW_START_AUTH) to (1.000000) (old=0.000000)
+AT-0012.3: Received wanted PARAM_VALUE SHOW_START_AUTH=1.000000
+AT-0012.3: SHOW_START_AUTH want=1.000000 autopilot=1.0 (attempt=3/10)
+AT-0012.3: SHOW_START_AUTH is now 1.000000
+AT-0012.3: Delaying 10.000000 seconds
+AT-0014.3: Drained 8 messages from mav (13634.470540/s)
+AT-0014.4: set_parameters: ({'SHOW_START_AUTH': 0})
+AT-0014.4: SHOW_START_AUTH want=0.000000 autopilot=None (attempt=1/10)
+AT-0014.4: Requesting (SHOW_START_AUTH)
+AT-0014.4: Received wanted PARAM_VALUE SHOW_START_AUTH=1.000000
+AT-0014.4: SHOW_START_AUTH want=0.000000 autopilot=1.0 (attempt=2/10)
+AT-0014.4: Sending set (SHOW_START_AUTH) to (0.000000) (old=1.000000)
+AT-0014.4: Received wanted PARAM_VALUE SHOW_START_AUTH=0.000000
+AT-0014.4: SHOW_START_AUTH want=0.000000 autopilot=0.0 (attempt=3/10)
+AT-0014.4: SHOW_START_AUTH is now 0.000000
+AT-0014.4: Drained 0 messages from mav (0.000000/s)
+AT-0014.6: Changing mode to STABILIZE
+AT-0014.6: Sending COMMAND_LONG to (1,1) (MAV_CMD_DO_SET_MODE=176) (p1=1.000000 p2=0.000000 p3=0.000000 p4=0.000000 p5=0.000000 p6=0.000000  p7=0.000000)
+AT-0014.8: Got mode STABILIZE
+AT-0014.8: set_parameters: ({'SHOW_START_TIME': -1})
+AT-0014.8: SHOW_START_TIME want=-1.000000 autopilot=None (attempt=1/10)
+AT-0014.8: Requesting (SHOW_START_TIME)
+AT-0014.8: Received wanted PARAM_VALUE SHOW_START_TIME=444517.000000
+AT-0014.8: SHOW_START_TIME want=-1.000000 autopilot=444517.0 (attempt=2/10)
+AT-0014.8: Sending set (SHOW_START_TIME) to (-1.000000) (old=444517.000000)
+AT-0014.8: Received wanted PARAM_VALUE SHOW_START_TIME=-1.000000
+AT-0014.8: SHOW_START_TIME want=-1.000000 autopilot=-1.0 (attempt=3/10)
+AT-0014.8: SHOW_START_TIME is now -1.000000
+AT-0014.9: Sending COMMAND_INT to (1,1) (MAV_CMD_USER_1=31010) (p1=0.000000 p2=0.000000 p3=0.000000 p4=0.000000 p5=0 p6=0  p7=0.000000 f=5)
+AT-0014.9: ACK received: COMMAND_ACK {command : 31010, result : 0, progress : 0, result_param2 : 0, target_system : 250, target_component : 250} (0.000000s)
+AT-0014.9: -
+AT-0014.9: ---------- Lights-only authorization switches to SHOW without arming  ----------
+AT-0014.9: -
+AT-0014.9: set_parameters: ({'SHOW_MODE_BOOT': 2})
+AT-0014.9: SHOW_MODE_BOOT want=2.000000 autopilot=None (attempt=1/10)
+AT-0014.9: Requesting (SHOW_MODE_BOOT)
+AT-0014.9: Received wanted PARAM_VALUE SHOW_MODE_BOOT=2.000000
+AT-0014.9: SHOW_MODE_BOOT want=2.000000 autopilot=2.0 (attempt=2/10)
+AT-0014.9: SHOW_MODE_BOOT is now 2.000000
+AT-0014.9: set_parameters: ({'SHOW_START_TIME': 444531})
+AT-0014.9: SHOW_START_TIME want=444531.000000 autopilot=None (attempt=1/10)
+AT-0014.9: Requesting (SHOW_START_TIME)
+AT-0015.0: Received wanted PARAM_VALUE SHOW_START_TIME=-1.000000
+AT-0015.0: SHOW_START_TIME want=444531.000000 autopilot=-1.0 (attempt=2/10)
+AT-0015.0: Sending set (SHOW_START_TIME) to (444531.000000) (old=-1.000000)
+AT-0015.0: Received wanted PARAM_VALUE SHOW_START_TIME=444531.000000
+AT-0015.0: SHOW_START_TIME want=444531.000000 autopilot=444531.0 (attempt=3/10)
+AT-0015.0: SHOW_START_TIME is now 444531.000000
+AT-0015.0: set_parameters: ({'SHOW_START_AUTH': 3})
+AT-0015.0: SHOW_START_AUTH want=3.000000 autopilot=None (attempt=1/10)
+AT-0015.0: Requesting (SHOW_START_AUTH)
+AT-0015.1: Received wanted PARAM_VALUE SHOW_START_AUTH=0.000000
+AT-0015.1: SHOW_START_AUTH want=3.000000 autopilot=0.0 (attempt=2/10)
+AT-0015.1: Sending set (SHOW_START_AUTH) to (3.000000) (old=0.000000)
+AT-0015.1: Received wanted PARAM_VALUE SHOW_START_AUTH=3.000000
+AT-0015.1: SHOW_START_AUTH want=3.000000 autopilot=3.0 (attempt=3/10)
+AT-0015.1: SHOW_START_AUTH is now 3.000000
+AT-0015.1: Waiting for mode 127
+AT-0015.2: Got mode 127
+AT-0015.3: Drained 27 messages from mav (20526.773246/s)
+AT-0015.5: Drained 27 messages from mav (16040.539377/s)
+AT-0015.7: Drained 27 messages from mav (16983.534493/s)
+AT-0015.9: Drained 27 messages from mav (16525.055888/s)
+AT-0016.1: Drained 27 messages from mav (13072.400785/s)
+AT-0016.3: Drained 27 messages from mav (17347.764706/s)
+AT-0016.4: Drained 27 messages from mav (15809.885244/s)
+AT-0016.6: Drained 27 messages from mav (17181.946290/s)
+AT-0016.8: Drained 27 messages from mav (16208.130528/s)
+AT-0017.0: Drained 27 messages from mav (20057.776833/s)
+AT-0017.2: Drained 27 messages from mav (14809.233425/s)
+AT-0018.1: Drained 0 messages from mav (0.000000/s)
+AT-0018.3: Sending param_request_read for (SHOW_CFG_HASH_HI)
+AT-0018.4: get_parameter(SHOW_CFG_HASH_HI): PARAM_VALUE {param_id : SHOW_CFG_HASH_HI, param_value : 1975.0, param_type : 6, param_count : 1417, param_index : 65535}
+AT-0018.4: Sending param_request_read for (SHOW_CFG_HASH_LO)
+AT-0018.4: get_parameter(SHOW_CFG_HASH_LO): PARAM_VALUE {param_id : SHOW_CFG_HASH_LO, param_value : 64336.0, param_type : 6, param_count : 1417, param_index : 65535}
+AT-0018.4: set_parameters: ({'SHOW_START_AUTH': 0})
+AT-0018.4: SHOW_START_AUTH want=0.000000 autopilot=None (attempt=1/10)
+AT-0018.4: Requesting (SHOW_START_AUTH)
+AT-0018.4: Received wanted PARAM_VALUE SHOW_START_AUTH=3.000000
+AT-0018.4: SHOW_START_AUTH want=0.000000 autopilot=3.0 (attempt=2/10)
+AT-0018.5: Sending set (SHOW_START_AUTH) to (0.000000) (old=3.000000)
+AT-0018.5: Received wanted PARAM_VALUE SHOW_START_AUTH=0.000000
+AT-0018.5: SHOW_START_AUTH want=0.000000 autopilot=0.0 (attempt=3/10)
+AT-0018.5: SHOW_START_AUTH is now 0.000000
+AT-0018.5: set_parameters: ({'SHOW_START_TIME': -1})
+AT-0018.5: SHOW_START_TIME want=-1.000000 autopilot=None (attempt=1/10)
+AT-0018.5: Requesting (SHOW_START_TIME)
+AT-0018.5: Received wanted PARAM_VALUE SHOW_START_TIME=444531.000000
+AT-0018.5: SHOW_START_TIME want=-1.000000 autopilot=444531.0 (attempt=2/10)
+AT-0018.5: Sending set (SHOW_START_TIME) to (-1.000000) (old=444531.000000)
+AT-0018.6: Received wanted PARAM_VALUE SHOW_START_TIME=-1.000000
+AT-0018.6: SHOW_START_TIME want=-1.000000 autopilot=-1.0 (attempt=3/10)
+AT-0018.6: SHOW_START_TIME is now -1.000000
+AT-0018.6: Drained 0 messages from mav (0.000000/s)
+AT-0018.7: Changing mode to STABILIZE
+AT-0018.7: Sending COMMAND_LONG to (1,1) (MAV_CMD_DO_SET_MODE=176) (p1=1.000000 p2=0.000000 p3=0.000000 p4=0.000000 p5=0.000000 p6=0.000000  p7=0.000000)
+AT-0018.9: Got mode STABILIZE
+AT-0018.9: -
+AT-0018.9: ---------- Reject an incorrect takeoff position through the retry deadline  ----------
+AT-0018.9: -
+AT-0018.9: set_parameters: ({'SHOW_TAKEOFF_ERR': 3})
+AT-0019.0: SHOW_TAKEOFF_ERR want=3.000000 autopilot=None (attempt=1/10)
+AT-0019.0: Requesting (SHOW_TAKEOFF_ERR)
+AT-0019.0: Received wanted PARAM_VALUE SHOW_TAKEOFF_ERR=3.000000
+AT-0019.0: SHOW_TAKEOFF_ERR want=3.000000 autopilot=3.0 (attempt=2/10)
+AT-0019.0: SHOW_TAKEOFF_ERR is now 3.000000
+AT-0019.0: set_parameters: ({'SHOW_ORIGIN_LAT': -353628380})
+AT-0019.0: SHOW_ORIGIN_LAT want=-353628380.000000 autopilot=None (attempt=1/10)
+AT-0019.0: Requesting (SHOW_ORIGIN_LAT)
+AT-0019.0: Received wanted PARAM_VALUE SHOW_ORIGIN_LAT=-353629376.000000
+AT-0019.0: SHOW_ORIGIN_LAT want=-353628380.000000 autopilot=-353629376.0 (attempt=2/10)
+AT-0019.0: Sending set (SHOW_ORIGIN_LAT) to (-353628380.000000) (old=-353629376.000000)
+AT-0019.0: Received wanted PARAM_VALUE SHOW_ORIGIN_LAT=-353628384.000000
+AT-0019.0: SHOW_ORIGIN_LAT want=-353628380.000000 autopilot=-353628384.0 (attempt=3/10)
+AT-0019.0: SHOW_ORIGIN_LAT is now -353628384.000000
+AT-0019.1: Sending COMMAND_LONG to (1,1) (MAV_CMD_DO_SET_MODE=176) (p1=1.000000 p2=127.000000 p3=0.000000 p4=0.000000 p5=0.000000 p6=0.000000  p7=0.000000)
+AT-0019.1: ACK received: COMMAND_ACK {command : 176, result : 0, progress : 0, result_param2 : 0, target_system : 250, target_component : 250} (0.000000s)
+AT-0019.1: set_parameters: ({'SHOW_START_TIME': 444552})
+AT-0019.1: SHOW_START_TIME want=444552.000000 autopilot=None (attempt=1/10)
+AT-0019.1: Requesting (SHOW_START_TIME)
+AT-0019.2: Received wanted PARAM_VALUE SHOW_START_TIME=-1.000000
+AT-0019.2: SHOW_START_TIME want=444552.000000 autopilot=-1.0 (attempt=2/10)
+AT-0019.2: Sending set (SHOW_START_TIME) to (444552.000000) (old=-1.000000)
+AT-0019.2: Received wanted PARAM_VALUE SHOW_START_TIME=444552.000000
+AT-0019.2: SHOW_START_TIME want=444552.000000 autopilot=444552.0 (attempt=3/10)
+AT-0019.2: SHOW_START_TIME is now 444552.000000
+AT-0019.2: set_parameters: ({'SHOW_START_AUTH': 1})
+AT-0019.2: SHOW_START_AUTH want=1.000000 autopilot=None (attempt=1/10)
+AT-0019.2: Requesting (SHOW_START_AUTH)
+AT-0019.2: Received wanted PARAM_VALUE SHOW_START_AUTH=0.000000
+AT-0019.3: SHOW_START_AUTH want=1.000000 autopilot=0.0 (attempt=2/10)
+AT-0019.3: Sending set (SHOW_START_AUTH) to (1.000000) (old=0.000000)
+AT-0019.3: Received wanted PARAM_VALUE SHOW_START_AUTH=1.000000
+AT-0019.3: SHOW_START_AUTH want=1.000000 autopilot=1.0 (attempt=3/10)
+AT-0019.3: SHOW_START_AUTH is now 1.000000
+AT-0019.3: Delaying 9.000000 seconds
+AT-0021.1: Drained 9 messages from mav (15388.803914/s)
+AT-0021.1: Waiting for text : failed to start motors, giving up
+AT-0022.6: AP: Failed to start motors, giving up
+AT-0022.6: Received expected text: failed to start motors, giving up
+AT-0022.6: Drained 0 messages from mav (0.000000/s)
+AT-0022.7: set_parameters: ({'SHOW_START_AUTH': 0})
+AT-0022.7: SHOW_START_AUTH want=0.000000 autopilot=None (attempt=1/10)
+AT-0022.7: Requesting (SHOW_START_AUTH)
+AT-0022.8: Received wanted PARAM_VALUE SHOW_START_AUTH=1.000000
+AT-0022.8: SHOW_START_AUTH want=0.000000 autopilot=1.0 (attempt=2/10)
+AT-0022.8: Sending set (SHOW_START_AUTH) to (0.000000) (old=1.000000)
+AT-0022.8: Received wanted PARAM_VALUE SHOW_START_AUTH=0.000000
+AT-0022.8: SHOW_START_AUTH want=0.000000 autopilot=0.0 (attempt=3/10)
+AT-0022.8: SHOW_START_AUTH is now 0.000000
+AT-0022.8: Drained 0 messages from mav (0.000000/s)
+AT-0022.9: Changing mode to STABILIZE
+AT-0022.9: Sending COMMAND_LONG to (1,1) (MAV_CMD_DO_SET_MODE=176) (p1=1.000000 p2=0.000000 p3=0.000000 p4=0.000000 p5=0.000000 p6=0.000000  p7=0.000000)
+AT-0023.1: Got mode STABILIZE
+AT-0023.1: set_parameters: ({'SHOW_START_TIME': -1})
+AT-0023.1: SHOW_START_TIME want=-1.000000 autopilot=None (attempt=1/10)
+AT-0023.1: Requesting (SHOW_START_TIME)
+AT-0023.2: Received wanted PARAM_VALUE SHOW_START_TIME=444552.000000
+AT-0023.2: SHOW_START_TIME want=-1.000000 autopilot=444552.0 (attempt=2/10)
+AT-0023.2: Sending set (SHOW_START_TIME) to (-1.000000) (old=444552.000000)
+AT-0023.2: Received wanted PARAM_VALUE SHOW_START_TIME=-1.000000
+AT-0023.2: SHOW_START_TIME want=-1.000000 autopilot=-1.0 (attempt=3/10)
+AT-0023.2: SHOW_START_TIME is now -1.000000
+AT-0023.2: -
+AT-0023.2: ---------- Revoke authorization while automatically armed on the ground  ----------
+AT-0023.2: -
+AT-0023.2: set_parameters: ({'SHOW_ORIGIN_LAT': -353629380})
+AT-0023.2: SHOW_ORIGIN_LAT want=-353629380.000000 autopilot=None (attempt=1/10)
+AT-0023.2: Requesting (SHOW_ORIGIN_LAT)
+AT-0023.2: Received wanted PARAM_VALUE SHOW_ORIGIN_LAT=-353628384.000000
+AT-0023.2: SHOW_ORIGIN_LAT want=-353629380.000000 autopilot=-353628384.0 (attempt=2/10)
+AT-0023.2: Sending set (SHOW_ORIGIN_LAT) to (-353629380.000000) (old=-353628384.000000)
+AT-0023.3: Received wanted PARAM_VALUE SHOW_ORIGIN_LAT=-353629376.000000
+AT-0023.3: SHOW_ORIGIN_LAT want=-353629380.000000 autopilot=-353629376.0 (attempt=3/10)
+AT-0023.3: SHOW_ORIGIN_LAT is now -353629376.000000
+AT-0023.3: Sending COMMAND_LONG to (1,1) (MAV_CMD_DO_SET_MODE=176) (p1=1.000000 p2=127.000000 p3=0.000000 p4=0.000000 p5=0.000000 p6=0.000000  p7=0.000000)
+AT-0023.3: ACK received: COMMAND_ACK {command : 176, result : 0, progress : 0, result_param2 : 0, target_system : 250, target_component : 250} (0.000000s)
+AT-0023.4: set_parameters: ({'SHOW_START_TIME': 444573})
+AT-0023.4: SHOW_START_TIME want=444573.000000 autopilot=None (attempt=1/10)
+AT-0023.4: Requesting (SHOW_START_TIME)
+AT-0023.4: Received wanted PARAM_VALUE SHOW_START_TIME=-1.000000
+AT-0023.4: SHOW_START_TIME want=444573.000000 autopilot=-1.0 (attempt=2/10)
+AT-0023.4: Sending set (SHOW_START_TIME) to (444573.000000) (old=-1.000000)
+AT-0023.4: Received wanted PARAM_VALUE SHOW_START_TIME=444573.000000
+AT-0023.4: SHOW_START_TIME want=444573.000000 autopilot=444573.0 (attempt=3/10)
+AT-0023.4: SHOW_START_TIME is now 444573.000000
+AT-0023.4: set_parameters: ({'SHOW_START_AUTH': 1})
+AT-0023.5: SHOW_START_AUTH want=1.000000 autopilot=None (attempt=1/10)
+AT-0023.5: Requesting (SHOW_START_AUTH)
+AT-0023.5: Received wanted PARAM_VALUE SHOW_START_AUTH=0.000000
+AT-0023.5: SHOW_START_AUTH want=1.000000 autopilot=0.0 (attempt=2/10)
+AT-0023.5: Sending set (SHOW_START_AUTH) to (1.000000) (old=0.000000)
+AT-0023.5: Received wanted PARAM_VALUE SHOW_START_AUTH=1.000000
+AT-0023.5: SHOW_START_AUTH want=1.000000 autopilot=1.0 (attempt=3/10)
+AT-0023.5: SHOW_START_AUTH is now 1.000000
+AT-0024.2: AP: Arming motors
+AT-0024.3: Motors ARMED
+AT-0024.3: Sending COMMAND_INT to (1,1) (MAV_CMD_USER_1=31010) (p1=0.000000 p2=0.000000 p3=0.000000 p4=0.000000 p5=0 p6=0  p7=0.000000 f=5)
+AT-0024.4: ACK received: COMMAND_ACK {command : 31010, result : 4, progress : 0, result_param2 : 0, target_system : 250, target_component : 250} (0.000000s)
+AT-0024.4: set_parameters: ({'SHOW_START_AUTH': 0})
+AT-0024.4: SHOW_START_AUTH want=0.000000 autopilot=None (attempt=1/10)
+AT-0024.4: Requesting (SHOW_START_AUTH)
+AT-0024.4: Received wanted PARAM_VALUE SHOW_START_AUTH=1.000000
+AT-0024.4: SHOW_START_AUTH want=0.000000 autopilot=1.0 (attempt=2/10)
+AT-0024.4: Sending set (SHOW_START_AUTH) to (0.000000) (old=1.000000)
+AT-0024.4: AP: Disarming motors
+AT-0024.4: Received wanted PARAM_VALUE SHOW_START_AUTH=0.000000
+AT-0024.4: SHOW_START_AUTH want=0.000000 autopilot=0.0 (attempt=3/10)
+AT-0024.4: SHOW_START_AUTH is now 0.000000
+AT-0024.4: Waiting for DISARM
+AT-0024.5: Waiting for disarm (0.00s so far of allowed 3.00)
+AT-0024.5: DISARMED after 0.00 seconds (allowed=3.00)
+AT-0024.5: set_parameters: ({'SHOW_START_TIME': -1})
+AT-0024.5: SHOW_START_TIME want=-1.000000 autopilot=None (attempt=1/10)
+AT-0024.5: Requesting (SHOW_START_TIME)
+AT-0024.6: Received wanted PARAM_VALUE SHOW_START_TIME=444573.000000
+AT-0024.6: SHOW_START_TIME want=-1.000000 autopilot=444573.0 (attempt=2/10)
+AT-0024.6: Sending set (SHOW_START_TIME) to (-1.000000) (old=444573.000000)
+AT-0024.6: Received wanted PARAM_VALUE SHOW_START_TIME=-1.000000
+AT-0024.6: SHOW_START_TIME want=-1.000000 autopilot=-1.0 (attempt=3/10)
+AT-0024.6: SHOW_START_TIME is now -1.000000
+AT-0024.6: Drained 0 messages from mav (0.000000/s)
+AT-0024.7: Changing mode to STABILIZE
+AT-0024.7: Sending COMMAND_LONG to (1,1) (MAV_CMD_DO_SET_MODE=176) (p1=1.000000 p2=0.000000 p3=0.000000 p4=0.000000 p5=0.000000 p6=0.000000  p7=0.000000)
+AT-0024.9: Got mode STABILIZE
+AT-0024.9: -
+AT-0024.9: ---------- Manual takeoff and hover  ----------
+AT-0024.9: -
+AT-0024.9: Sending COMMAND_LONG to (1,1) (MAV_CMD_DO_SET_MODE=176) (p1=1.000000 p2=127.000000 p3=0.000000 p4=0.000000 p5=0.000000 p6=0.000000  p7=0.000000)
+AT-0025.0: ACK received: COMMAND_ACK {command : 176, result : 0, progress : 0, result_param2 : 0, target_system : 250, target_component : 250} (0.000000s)
+AT-0025.0: Delaying 2.000000 seconds
+AT-0025.4: Arm motors with MAVLink cmd
+AT-0025.4: Sending COMMAND_LONG to (1,1) (MAV_CMD_COMPONENT_ARM_DISARM=400) (p1=1.000000 p2=0.000000 p3=0.000000 p4=0.000000 p5=0.000000 p6=0.000000  p7=0.000000)
+AT-0025.4: ACK received: COMMAND_ACK {command : 400, result : 0, progress : 0, result_param2 : 0, target_system : 250, target_component : 250} (0.000000s)
+AT-0025.4: AP: Arming motors
+AT-0025.5: Motors ARMED
+AT-0025.5: Sending COMMAND_LONG to (1,1) (MAV_CMD_NAV_TAKEOFF=22) (p1=0.000000 p2=0.000000 p3=0.000000 p4=0.000000 p5=0.000000 p6=0.000000  p7=2.500000)
+AT-0025.5: ACK received: COMMAND_ACK {command : 22, result : 0, progress : 0, result_param2 : 0, target_system : 250, target_component : 250} (0.000000s)
+AT-0025.6: RC values good
+AT-0025.7: Waiting for Altitude=2.50 with accuracy 0.30
+AT-0025.7: Altitude=0.00 (want 2.500000 +- 0.300000)
+AT-0026.0: Altitude=0.00 (want 2.500000 +- 0.300000)
+AT-0026.1: Altitude=0.03 (want 2.500000 +- 0.300000)
+AT-0026.4: Altitude=1.10 (want 2.500000 +- 0.300000)
+AT-0026.6: Altitude=2.36 (got 2.500000 +- 0.300000)
+AT-0026.7: AP: EKF3 IMU0 MAG0 in-flight yaw alignment complete
+AT-0026.7: AP: EKF3 IMU1 MAG0 in-flight yaw alignment complete
+AT-0026.8: Altitude=2.54 (got 2.500000 +- 0.300000) (maintain=1.2/3.0)
+AT-0027.0: Altitude=2.49 (got 2.500000 +- 0.300000) (maintain=2.2/3.0)
+AT-0027.2: Attained Altitude=2.507
+AT-0027.2: Drained 0 messages from mav (0.000000/s)
+AT-0027.3: Changing mode to LAND
+AT-0027.3: Sending COMMAND_LONG to (1,1) (MAV_CMD_DO_SET_MODE=176) (p1=1.000000 p2=9.000000 p3=0.000000 p4=0.000000 p5=0.000000 p6=0.000000  p7=0.000000)
+AT-0027.5: Got mode LAND
+AT-0027.6: RC values good
+AT-0027.6: Waiting for DISARM
+AT-0027.6: Waiting for disarm (0.00s so far of allowed 120.00)
+AT-0027.9: Waiting for disarm (1.40s so far of allowed 120.00)
+AT-0028.3: Waiting for disarm (3.40s so far of allowed 120.00)
+AT-0028.4: AP: SIM Hit ground at 0.493154 m/s
+AT-0028.7: Waiting for disarm (5.40s so far of allowed 120.00)
+AT-0028.8: AP: Disarming motors
+AT-0028.9: DISARMED after 5.40 seconds (allowed=120.00)
+AT-0028.9: -
+AT-0028.9: ---------- Scheduled flight in a rotated show frame  ----------
+AT-0028.9: -
+AT-0028.9: Sending COMMAND_INT to (1,1) (MAV_CMD_USER_1=31010) (p1=0.000000 p2=0.000000 p3=0.000000 p4=0.000000 p5=0 p6=0  p7=0.000000 f=5)
+AT-0028.9: ACK received: COMMAND_ACK {command : 31010, result : 0, progress : 0, result_param2 : 0, target_system : 250, target_component : 250} (0.000000s)
+AT-0029.0: Sending COMMAND_LONG to (1,1) (MAV_CMD_DO_SET_MODE=176) (p1=1.000000 p2=127.000000 p3=0.000000 p4=0.000000 p5=0.000000 p6=0.000000  p7=0.000000)
+AT-0029.0: ACK received: COMMAND_ACK {command : 176, result : 0, progress : 0, result_param2 : 0, target_system : 250, target_component : 250} (0.000000s)
+AT-0029.1: Sending param_request_read for (SHOW_ORIGIN_AMSL)
+AT-0029.2: get_parameter(SHOW_ORIGIN_AMSL): PARAM_VALUE {param_id : SHOW_ORIGIN_AMSL, param_value : -10000000.0, param_type : 6, param_count : 1417, param_index : 65535}
+AT-0029.2: Sending COMMAND_INT to (1,1) (MAV_CMD_USER_2=31011) (p1=0.000000 p2=0.000000 p3=0.000000 p4=90.000000 p5=-353629384 p6=1491650846  p7=-10000000.000000 f=5)
+AT-0029.2: ACK received: COMMAND_ACK {command : 31011, result : 0, progress : 0, result_param2 : 0, target_system : 250, target_component : 250} (0.000000s)
+AT-0029.2: Waiting for ready to arm
+AT-0029.2: Sending param_request_read for (AHRS_EKF_TYPE)
+AT-0029.3: get_parameter(AHRS_EKF_TYPE): PARAM_VALUE {param_id : AHRS_EKF_TYPE, param_value : 3.0, param_type : 2, param_count : 1417, param_index : 65535}
+AT-0029.3: Waiting for EKF value 831
+AT-0029.3: Want=831 got=831 errors=0
+AT-0029.3: EKF Flags OK
+AT-0029.3: Waiting for GPS health
+AT-0029.4: GPS healthy after 0.000000/30.000000 seconds
+AT-0029.5: Polled home position (HOME_POSITION {latitude : -353629382, longitude : 1491650848, altitude : 584070, x : -0.022263769060373306, y : -0.018156155943870544, z : 0.019999999552965164, q : [nan, nan, nan, nan], approach_x : 0.0, approach_y : 0.0, approach_z : 0.0, time_usec : 131742282})
+AT-0029.5: Doing timesync roundtrip
+AT-0029.5: Received: TIMESYNC {tc1 : 131934796000, ts1 : 184250}
+AT-0029.5: Received TIMESYNC response after 0.000000s
+AT-0029.6: Took 2 seconds to become armable
+AT-0029.7: set_parameters: ({'SHOW_START_TIME': 444605})
+AT-0029.7: SHOW_START_TIME want=444605.000000 autopilot=None (attempt=1/10)
+AT-0029.7: Requesting (SHOW_START_TIME)
+AT-0029.7: Received wanted PARAM_VALUE SHOW_START_TIME=-1.000000
+AT-0029.7: SHOW_START_TIME want=444605.000000 autopilot=-1.0 (attempt=2/10)
+AT-0029.7: Sending set (SHOW_START_TIME) to (444605.000000) (old=-1.000000)
+AT-0029.7: Received wanted PARAM_VALUE SHOW_START_TIME=444605.000000
+AT-0029.7: SHOW_START_TIME want=444605.000000 autopilot=444605.0 (attempt=3/10)
+AT-0029.7: SHOW_START_TIME is now 444605.000000
+AT-0029.7: set_parameters: ({'SHOW_START_AUTH': 1})
+AT-0029.7: SHOW_START_AUTH want=1.000000 autopilot=None (attempt=1/10)
+AT-0029.7: Requesting (SHOW_START_AUTH)
+AT-0029.8: Received wanted PARAM_VALUE SHOW_START_AUTH=0.000000
+AT-0029.8: SHOW_START_AUTH want=1.000000 autopilot=0.0 (attempt=2/10)
+AT-0029.8: Sending set (SHOW_START_AUTH) to (1.000000) (old=0.000000)
+AT-0029.8: Received wanted PARAM_VALUE SHOW_START_AUTH=1.000000
+AT-0029.8: SHOW_START_AUTH want=1.000000 autopilot=1.0 (attempt=3/10)
+AT-0029.8: SHOW_START_AUTH is now 1.000000
+AT-0030.3: AP: Arming motors
+AT-0030.5: Motors ARMED
+AT-0030.5: Waiting for Altitude=9.50 with accuracy 1.50
+AT-0030.6: Altitude=0.00 (want 9.500000 +- 1.500000)
+AT-0030.8: Altitude=0.00 (want 9.500000 +- 1.500000)
+AT-0031.0: Altitude=0.00 (want 9.500000 +- 1.500000)
+AT-0031.2: Altitude=0.00 (want 9.500000 +- 1.500000)
+AT-0031.5: Altitude=0.00 (want 9.500000 +- 1.500000)
+AT-0031.7: Altitude=0.00 (want 9.500000 +- 1.500000)
+AT-0031.9: Altitude=0.00 (want 9.500000 +- 1.500000)
+AT-0032.1: Altitude=0.00 (want 9.500000 +- 1.500000)
+AT-0032.3: Altitude=1.03 (want 9.500000 +- 1.500000)
+AT-0032.6: AP: EKF3 IMU0 MAG0 in-flight yaw alignment complete
+AT-0032.6: AP: EKF3 IMU1 MAG0 in-flight yaw alignment complete
+AT-0032.6: Altitude=2.65 (want 9.500000 +- 1.500000)
+AT-0032.8: Altitude=4.02 (want 9.500000 +- 1.500000)
+AT-0033.0: Altitude=5.43 (want 9.500000 +- 1.500000)
+AT-0033.2: Altitude=6.55 (want 9.500000 +- 1.500000)
+AT-0033.4: Altitude=7.89 (want 9.500000 +- 1.500000)
+AT-0033.5: Attained Altitude=8.116
+AT-0033.5: Waiting for Distance=0.00 with accuracy 2.00
+AT-0033.6: Distance=11.18 (want 0.000000 +- 2.000000)
+AT-0033.9: Distance=11.18 (want 0.000000 +- 2.000000)
+AT-0034.1: Distance=11.20 (want 0.000000 +- 2.000000)
+AT-0034.4: Distance=10.32 (want 0.000000 +- 2.000000)
+AT-0034.6: Distance=8.98 (want 0.000000 +- 2.000000)
+AT-0034.8: Distance=7.88 (want 0.000000 +- 2.000000)
+AT-0035.1: Distance=6.88 (want 0.000000 +- 2.000000)
+AT-0035.3: Distance=6.05 (want 0.000000 +- 2.000000)
+AT-0035.6: Distance=5.43 (want 0.000000 +- 2.000000)
+AT-0035.8: Distance=5.07 (want 0.000000 +- 2.000000)
+AT-0036.0: Distance=5.05 (want 0.000000 +- 2.000000)
+AT-0036.3: Distance=4.59 (want 0.000000 +- 2.000000)
+AT-0036.5: Distance=2.91 (want 0.000000 +- 2.000000)
+AT-0036.7: Attained Distance=1.9610518485426403
+AT-0036.7: Waiting for Altitude=-0.25 with accuracy 0.75
+AT-0036.8: Altitude=10.00 (want -0.250000 +- 0.750000)
+AT-0037.0: Altitude=9.99 (want -0.250000 +- 0.750000)
+AT-0037.2: Altitude=9.99 (want -0.250000 +- 0.750000)
+AT-0037.4: Altitude=10.00 (want -0.250000 +- 0.750000)
+AT-0037.6: Altitude=10.00 (want -0.250000 +- 0.750000)
+AT-0037.8: Altitude=10.00 (want -0.250000 +- 0.750000)
+AT-0038.1: Altitude=9.99 (want -0.250000 +- 0.750000)
+AT-0038.3: Altitude=9.99 (want -0.250000 +- 0.750000)
+AT-0038.5: Altitude=10.00 (want -0.250000 +- 0.750000)
+AT-0038.7: Altitude=10.00 (want -0.250000 +- 0.750000)
+AT-0039.0: Altitude=10.00 (want -0.250000 +- 0.750000)
+AT-0039.2: Altitude=10.00 (want -0.250000 +- 0.750000)
+AT-0039.4: Altitude=10.00 (want -0.250000 +- 0.750000)
+AT-0039.6: Altitude=10.00 (want -0.250000 +- 0.750000)
+AT-0039.8: Altitude=10.01 (want -0.250000 +- 0.750000)
+AT-0040.1: Altitude=10.01 (want -0.250000 +- 0.750000)
+AT-0040.3: Altitude=10.01 (want -0.250000 +- 0.750000)
+AT-0040.5: Altitude=10.01 (want -0.250000 +- 0.750000)
+AT-0040.7: Altitude=9.73 (want -0.250000 +- 0.750000)
+AT-0040.9: Altitude=8.18 (want -0.250000 +- 0.750000)
+AT-0041.1: Altitude=7.02 (want -0.250000 +- 0.750000)
+AT-0041.4: Altitude=5.68 (want -0.250000 +- 0.750000)
+AT-0041.6: Altitude=4.56 (want -0.250000 +- 0.750000)
+AT-0041.8: Altitude=3.20 (want -0.250000 +- 0.750000)
+AT-0042.0: Altitude=2.11 (want -0.250000 +- 0.750000)
+AT-0042.3: Altitude=1.41 (want -0.250000 +- 0.750000)
+AT-0042.5: Altitude=0.93 (want -0.250000 +- 0.750000)
+AT-0042.7: Attained Altitude=0.419
+AT-0042.7: Waiting for DISARM
+AT-0042.7: Waiting for disarm (0.00s so far of allowed 15.00)
+AT-0042.8: AP: SIM Hit ground at 0.506064 m/s
+AT-0043.1: Waiting for disarm (1.80s so far of allowed 15.00)
+AT-0043.3: AP: Disarming motors
+AT-0043.3: DISARMED after 1.80 seconds (allowed=15.00)
+AT-0043.3: Drained 1 messages from mav (3418.340668/s)
+AT-0043.5: set_parameters: ({'SHOW_SYNC_MODE': 1.0, 'SHOW_START_AUTH': 0.0, 'SHOW_START_TIME': -1.0, 'SHOW_ORIGIN_LAT': 0.0, 'SHOW_ORIGIN_LNG': 0.0, 'SHOW_ORIENTATION': -1.0, 'SHOW_MODE_BOOT': 2.0, 'SHOW_TAKEOFF_ERR': 3.0})
+AT-0043.5: SHOW_SYNC_MODE want=1.000000 autopilot=None (attempt=1/80)
+AT-0043.5: Requesting (SHOW_SYNC_MODE)
+AT-0043.5: SHOW_START_AUTH want=0.000000 autopilot=None (attempt=1/80)
+AT-0043.5: Requesting (SHOW_START_AUTH)
+AT-0043.5: SHOW_START_TIME want=-1.000000 autopilot=None (attempt=1/80)
+AT-0043.5: Requesting (SHOW_START_TIME)
+AT-0043.5: SHOW_ORIGIN_LAT want=0.000000 autopilot=None (attempt=1/80)
+AT-0043.5: Requesting (SHOW_ORIGIN_LAT)
+AT-0043.5: SHOW_ORIGIN_LNG want=0.000000 autopilot=None (attempt=1/80)
+AT-0043.5: Requesting (SHOW_ORIGIN_LNG)
+AT-0043.5: SHOW_ORIENTATION want=-1.000000 autopilot=None (attempt=1/80)
+AT-0043.5: Requesting (SHOW_ORIENTATION)
+AT-0043.5: SHOW_MODE_BOOT want=2.000000 autopilot=None (attempt=1/80)
+AT-0043.5: Requesting (SHOW_MODE_BOOT)
+AT-0043.5: SHOW_TAKEOFF_ERR want=3.000000 autopilot=None (attempt=1/80)
+AT-0043.5: Requesting (SHOW_TAKEOFF_ERR)
+AT-0043.5: Received wanted PARAM_VALUE SHOW_SYNC_MODE=1.000000
+AT-0043.5: Received wanted PARAM_VALUE SHOW_START_AUTH=1.000000
+AT-0043.5: Received wanted PARAM_VALUE SHOW_START_TIME=444605.000000
+AT-0043.5: Received wanted PARAM_VALUE SHOW_ORIGIN_LAT=-353629376.000000
+AT-0043.5: Received wanted PARAM_VALUE SHOW_ORIGIN_LNG=1491650816.000000
+AT-0043.5: SHOW_SYNC_MODE want=1.000000 autopilot=1.0 (attempt=2/80)
+AT-0043.5: SHOW_SYNC_MODE is now 1.000000
+AT-0043.5: SHOW_START_AUTH want=0.000000 autopilot=1.0 (attempt=2/80)
+AT-0043.5: Sending set (SHOW_START_AUTH) to (0.000000) (old=1.000000)
+AT-0043.5: SHOW_START_TIME want=-1.000000 autopilot=444605.0 (attempt=2/80)
+AT-0043.5: Sending set (SHOW_START_TIME) to (-1.000000) (old=444605.000000)
+AT-0043.5: SHOW_ORIGIN_LAT want=0.000000 autopilot=-353629376.0 (attempt=2/80)
+AT-0043.5: Sending set (SHOW_ORIGIN_LAT) to (0.000000) (old=-353629376.000000)
+AT-0043.5: SHOW_ORIGIN_LNG want=0.000000 autopilot=1491650816.0 (attempt=2/80)
+AT-0043.5: Sending set (SHOW_ORIGIN_LNG) to (0.000000) (old=1491650816.000000)
+AT-0043.5: SHOW_ORIENTATION want=-1.000000 autopilot=None (attempt=2/80)
+AT-0043.5: Requesting (SHOW_ORIENTATION)
+AT-0043.5: SHOW_MODE_BOOT want=2.000000 autopilot=None (attempt=2/80)
+AT-0043.5: Requesting (SHOW_MODE_BOOT)
+AT-0043.5: SHOW_TAKEOFF_ERR want=3.000000 autopilot=None (attempt=2/80)
+AT-0043.5: Requesting (SHOW_TAKEOFF_ERR)
+AT-0043.6: Received wanted PARAM_VALUE SHOW_ORIENTATION=90.000000
+AT-0043.6: Received wanted PARAM_VALUE SHOW_MODE_BOOT=2.000000
+AT-0043.6: Received wanted PARAM_VALUE SHOW_TAKEOFF_ERR=3.000000
+AT-0043.6: Received wanted PARAM_VALUE SHOW_START_AUTH=0.000000
+AT-0043.6: Received wanted PARAM_VALUE SHOW_START_TIME=-1.000000
+AT-0043.6: Received wanted PARAM_VALUE SHOW_ORIGIN_LAT=0.000000
+AT-0043.6: Received wanted PARAM_VALUE SHOW_ORIGIN_LNG=0.000000
+AT-0043.6: Received wanted PARAM_VALUE SHOW_ORIENTATION=90.000000
+AT-0043.6: Received wanted PARAM_VALUE SHOW_MODE_BOOT=2.000000
+AT-0043.6: Received wanted PARAM_VALUE SHOW_TAKEOFF_ERR=3.000000
+AT-0043.6: SHOW_START_AUTH want=0.000000 autopilot=0.0 (attempt=3/80)
+AT-0043.6: SHOW_START_AUTH is now 0.000000
+AT-0043.6: SHOW_START_TIME want=-1.000000 autopilot=-1.0 (attempt=3/80)
+AT-0043.6: SHOW_START_TIME is now -1.000000
+AT-0043.6: SHOW_ORIGIN_LAT want=0.000000 autopilot=0.0 (attempt=3/80)
+AT-0043.6: SHOW_ORIGIN_LAT is now 0.000000
+AT-0043.6: SHOW_ORIGIN_LNG want=0.000000 autopilot=0.0 (attempt=3/80)
+AT-0043.6: SHOW_ORIGIN_LNG is now 0.000000
+AT-0043.6: SHOW_ORIENTATION want=-1.000000 autopilot=90.0 (attempt=3/80)
+AT-0043.6: Sending set (SHOW_ORIENTATION) to (-1.000000) (old=90.000000)
+AT-0043.6: SHOW_MODE_BOOT want=2.000000 autopilot=2.0 (attempt=3/80)
+AT-0043.6: SHOW_MODE_BOOT is now 2.000000
+AT-0043.6: SHOW_TAKEOFF_ERR want=3.000000 autopilot=3.0 (attempt=3/80)
+AT-0043.6: SHOW_TAKEOFF_ERR is now 3.000000
+AT-0043.6: Received wanted PARAM_VALUE SHOW_ORIENTATION=-1.000000
+AT-0043.6: SHOW_ORIENTATION want=-1.000000 autopilot=-1.0 (attempt=4/80)
+AT-0043.6: SHOW_ORIENTATION is now -1.000000
+AT-0043.6: Drained 0 messages from mav (0.000000/s)
+AT-0043.7: PASSED: "SkybrushShow (Check SHOW preflight, telemetry, lights-only authorization and flight.)"
+AT-0043.7: Received (MISSION_ACK {target_system : 250, target_component : 250, type : 0, mission_type : 1})
+AT-0043.7: MISSION_ACK.target_system has expected value 250
+AT-0043.7: MISSION_ACK.target_component has expected value 250
+AT-0043.7: MISSION_ACK.type has expected value 0 (MAV_MISSION_ACCEPTED)
+AT-0043.7: AP: Fence Indexed OK
+AT-0043.7: Received (MISSION_ACK {target_system : 250, target_component : 250, type : 0, mission_type : 0})
+AT-0043.7: MISSION_ACK.target_system has expected value 250
+AT-0043.7: MISSION_ACK.target_component has expected value 250
+AT-0043.7: MISSION_ACK.type has expected value 0 (MAV_MISSION_ACCEPTED)
+AT-0043.7: AP: Flight plan received
+AT-0043.7: Received (MISSION_ACK {target_system : 250, target_component : 250, type : 0, mission_type : 2})
+AT-0043.7: MISSION_ACK.target_system has expected value 250
+AT-0043.7: MISSION_ACK.target_component has expected value 250
+AT-0043.7: MISSION_ACK.type has expected value 0 (MAV_MISSION_ACCEPTED)

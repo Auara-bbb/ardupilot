@@ -301,8 +301,8 @@ const AP_Param::GroupInfo AC_DroneShowManager::var_info[] = {
 
     // @Param: OPTIONS
     // @DisplayName: Show flight mode options
-    // @Description: Bit 4 adjusts circular trajectories using RTK-fixed takeoff samples and tracks that target during show LAND within 0.25 m while RTK is reliable. It takes precedence over bit 1. Reload the show before repeating a corrected flight.
-    // @Bitmask: 0:Disable failsafe lights,1:Correct circular landing position,2:Prevent motor output for testing,3:Pixel grid test on ground,4:Correct circular landing using RTK
+    // @Description: Bit 4 adjusts circular trajectories using RTK-fixed takeoff samples and tracks that target during show LAND within 0.25 m while RTK is reliable. It takes precedence over bit 1. Reload the show before repeating a corrected flight. Bit 5 independently enables RTK trim within 0.25 m on RTL to unlocked Home, including flights outside SHOW. Requires stable RTK at arming.
+    // @Bitmask: 0:Disable failsafe lights,1:Correct circular landing position,2:Prevent motor output for testing,3:Pixel grid test on ground,4:Correct circular landing using RTK,5:RTK trim on return to Home
     // @User: Advanced
     AP_GROUPINFO("OPTIONS", 37, AC_DroneShowManager, _params.show_options, 0),
 

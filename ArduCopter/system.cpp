@@ -164,10 +164,12 @@ void Copter::init_ardupilot()
     // initialize SmartRTL
     g2.smart_rtl.init();
 #endif
-
+// 编译期开关：只有启用了 Drone Show 模式，下面几行才参与编译；否则整块被预处理器删掉
 #if MODE_DRONE_SHOW_ENABLED
     // early initialization steps of drone show subsystem
+    // 对 Copter 的表演管理器执行“早期初始化”，目前内部只做一件事：创建表演目录
     g2.drone_show_manager.early_init();
+//// 配对结束 #if；功能关闭时这一整块连同 #if/#endif 一起消失
 #endif
 
 #if HAL_LOGGING_ENABLED
@@ -192,17 +194,27 @@ void Copter::init_ardupilot()
 
     motors->output_min();  // output lowest possible value to motors
 
+// 编译期开关：只有启用 Drone Show 模式时才编译下面这一块
 #if MODE_DRONE_SHOW_ENABLED
     // initialise drone show subsystem
+    // 对表演管理器做完整初始化，并把导航对象 wp_nav 传进去；返回 void，结果记在对象内部状态里
     g2.drone_show_manager.init(wp_nav);
+// 结束条件编译块；功能关闭时整块被预处理器删除
 #endif
 
-    enum Mode::Number initial_mode = (enum Mode::Number)g.initial_mode.get();
+// 读取飞控参数中配置的初始飞行模式，并强制转换为飞行模式枚举类型
+enum Mode::Number initial_mode = (enum Mode::Number)g.initial_mode.get();
+
+// 判断编译时是否启用了无人机表演模式
 #if MODE_DRONE_SHOW_ENABLED
-    // switch to show mode if needed
+
+    // 判断飞控上电时是否需要自动切换到 Show 模式
     if (g2.drone_show_manager.should_switch_to_show_mode_at_boot()) {
+
+        // 将初始飞行模式设置为无人机表演模式
         initial_mode = Mode::Number::DRONE_SHOW;
     }
+
 #endif
 
     // attempt to set the intial_mode, else set to STABILIZE
@@ -548,7 +560,8 @@ void Copter::allocate_motors(void)
     copter.pos_control->convert_parameters();
 
     // convert wp_nav parameters
-    copter.wp_nav->convert_parameters();
+    //生成期望位置/速度/加速度轨迹
+    copter.wp_nav->convert_parameters();//航点导航对象指针
 
     // upgrade loiter navigation parameters
     loiter_nav->convert_parameters();

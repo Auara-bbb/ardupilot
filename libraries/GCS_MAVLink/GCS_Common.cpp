@@ -4407,11 +4407,18 @@ void GCS_MAVLINK::handle_message(const mavlink_message_t &msg)
         break;
 #endif
 
-#if AP_MAVLINK_FTP_ENABLED
-    case MAVLINK_MSG_ID_FILE_TRANSFER_PROTOCOL:
+#if AP_MAVLINK_FTP_ENABLED // 条件编译，判断是否启用了MAVLink FTP文件传输功能
+
+    case MAVLINK_MSG_ID_FILE_TRANSFER_PROTOCOL: // 收到MAVLink文件传输协议消息（消息ID为110）
+
         GCS_FTP::handle_file_transfer_protocol(msg, chan);
-        break;
-#endif
+        // 调用GCS_FTP类的静态成员函数，处理文件传输请求
+        // msg：接收到的MAVLink消息，包含文件操作命令和数据
+        // chan：接收该消息的MAVLink通信通道
+
+        break; // 结束当前case，退出switch语句
+
+#endif // 结束MAVLink FTP功能的条件编译
 
 #if AP_CAMERA_ENABLED
     case MAVLINK_MSG_ID_DIGICAM_CONTROL:

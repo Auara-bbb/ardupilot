@@ -47,6 +47,10 @@ public:
 
     bool is_landing() const override;
     bool is_taking_off() const override;
+    void sample_rtl_pad();
+    void lock_rtl_pad();
+    void start_rtl_landing(const Location &destination);
+    void finish_rtk_landing();
     bool get_rtk_landing_target(Vector2p &target_ne_m);
 
     static const struct AP_Param::GroupInfo var_info[];
@@ -86,10 +90,8 @@ private:
     // Stores the timestamp when we have changed the execution stage the
     // last time
     uint32_t _last_stage_change_at;
-
-    // 上一次尝试发送 Guided 控制指令的时间戳，单位为毫秒
+    // 上一次尝试发送Guided控制指令的时间戳，单位为毫秒
     uint32_t _last_guided_command_attempted_at_ms = 0;
-
     // Stores whether we have set the home position to the takeoff position
     // before takeoff.
     bool _home_position_set;
@@ -108,7 +110,15 @@ private:
     bool rtk_position_ok() const;
     Location _rtk_takeoff;
     bool _rtk_takeoff_valid = false;
-    bool _rtk_tracking = false;
+    static constexpr float MAX_CORRECTION_M = 0.25f;
+    enum class LandingPhase : uint8_t {
+        Idle, Locked, Align, Descend, Final, Degraded
+    };
+    LandingPhase _landing_phase = LandingPhase::Idle;
+    Location _rtl_pad;
+    uint8_t _rtl_receiver = 0;
+    bool _rtl_pad_valid = false;
+    bool _tracking_rtl = false;
 
     // Stores which stage to step to after the takeoff has completed. This
     // distinguishes "test takeoff" instructed from the GCS with a takeoff command

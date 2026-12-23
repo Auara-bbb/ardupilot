@@ -1,0 +1,373 @@
+AT-0003.8: ##################################################################################
+AT-0003.8: ########## SkybrushOptions (Check CollMot opt-in behaviour and persistence across a restart.)  ##########
+AT-0003.8: ##################################################################################
+AT-0003.8: Doing timesync roundtrip
+AT-0003.8: Received: TIMESYNC {tc1 : 5148864000, ts1 : 142250}
+AT-0003.8: Received TIMESYNC response after 0.000000s
+AT-0003.9: RC values good
+AT-0003.9: Drained 12 messages from mav (11459.846995/s)
+AT-0004.0: AP: EKF3 IMU1 tilt alignment complete
+AT-0004.0: AP: EKF3 IMU0 tilt alignment complete
+AT-0004.0: AP: EKF3 IMU1 MAG0 initial yaw alignment complete
+AT-0004.0: AP: EKF3 IMU0 MAG0 initial yaw alignment complete
+AT-0004.0: Changing mode to STABILIZE
+AT-0004.0: Sending COMMAND_LONG to (1,1) (MAV_CMD_DO_SET_MODE=176) (p1=1.000000 p2=0.000000 p3=0.000000 p4=0.000000 p5=0.000000 p6=0.000000  p7=0.000000)
+AT-0004.2: Got mode STABILIZE
+AT-0004.2: Sending param_request_read for (CM_FLOCK_OPTIONS)
+AT-0004.2: get_parameter(CM_FLOCK_OPTIONS): PARAM_VALUE {param_id : CM_FLOCK_OPTIONS, param_value : 0.0, param_type : 6, param_count : 1417, param_index : 65535}
+AT-0004.2: CM_FLOCK_OPTIONS has expected value 0.000000
+AT-0004.2: Sending param_request_read for (FS_EKF_ACTION)
+AT-0004.3: get_parameter(FS_EKF_ACTION): PARAM_VALUE {param_id : FS_EKF_ACTION, param_value : 1.0, param_type : 2, param_count : 1417, param_index : 65535}
+AT-0004.3: FS_EKF_ACTION has expected value 1.000000
+AT-0004.3: set_parameters: ({'CM_FLOCK_OPTIONS': 2, 'FS_THR_ENABLE': 3, 'FS_OPTIONS': 0})
+AT-0004.3: CM_FLOCK_OPTIONS want=2.000000 autopilot=None (attempt=1/30)
+AT-0004.3: Requesting (CM_FLOCK_OPTIONS)
+AT-0004.3: FS_THR_ENABLE want=3.000000 autopilot=None (attempt=1/30)
+AT-0004.3: Requesting (FS_THR_ENABLE)
+AT-0004.3: FS_OPTIONS want=0.000000 autopilot=None (attempt=1/30)
+AT-0004.3: Requesting (FS_OPTIONS)
+AT-0004.3: Received wanted PARAM_VALUE CM_FLOCK_OPTIONS=0.000000
+AT-0004.3: Received wanted PARAM_VALUE FS_THR_ENABLE=1.000000
+AT-0004.3: Received wanted PARAM_VALUE FS_OPTIONS=16.000000
+AT-0004.3: CM_FLOCK_OPTIONS want=2.000000 autopilot=0.0 (attempt=2/30)
+AT-0004.3: Sending set (CM_FLOCK_OPTIONS) to (2.000000) (old=0.000000)
+AT-0004.3: FS_THR_ENABLE want=3.000000 autopilot=1.0 (attempt=2/30)
+AT-0004.3: Sending set (FS_THR_ENABLE) to (3.000000) (old=1.000000)
+AT-0004.3: FS_OPTIONS want=0.000000 autopilot=16.0 (attempt=2/30)
+AT-0004.3: Sending set (FS_OPTIONS) to (0.000000) (old=16.000000)
+AT-0004.3: Received wanted PARAM_VALUE CM_FLOCK_OPTIONS=2.000000
+AT-0004.3: Received wanted PARAM_VALUE FS_THR_ENABLE=3.000000
+AT-0004.3: Received wanted PARAM_VALUE FS_OPTIONS=0.000000
+AT-0004.3: CM_FLOCK_OPTIONS want=2.000000 autopilot=2.0 (attempt=3/30)
+AT-0004.3: CM_FLOCK_OPTIONS is now 2.000000
+AT-0004.3: FS_THR_ENABLE want=3.000000 autopilot=3.0 (attempt=3/30)
+AT-0004.3: FS_THR_ENABLE is now 3.000000
+AT-0004.3: FS_OPTIONS want=0.000000 autopilot=0.0 (attempt=3/30)
+AT-0004.3: FS_OPTIONS is now 0.000000
+AT-0004.4: Drained 0 messages from mav (0.000000/s)
+AT-0004.4: Rebooting SITL
+AT-0004.4: Sending param_request_read for (STAT_RESET)
+AT-0004.4: get_parameter(STAT_RESET): PARAM_VALUE {param_id : STAT_RESET, param_value : 1.0, param_type : 6, param_count : 1417, param_index : 65535}
+AT-0004.4: Sending param_request_read for (STAT_BOOTCNT)
+AT-0004.5: get_parameter(STAT_BOOTCNT): PARAM_VALUE {param_id : STAT_BOOTCNT, param_value : 2.0, param_type : 4, param_count : 1417, param_index : 65535}
+AT-0004.5: Sending reboot command
+AT-0004.5: Sending COMMAND_LONG to (1,1) (MAV_CMD_PREFLIGHT_REBOOT_SHUTDOWN=246) (p1=1.000000 p2=1.000000 p3=0.000000 p4=0.000000 p5=0.000000 p6=0.000000  p7=0.000000)
+AT-0004.5: Sending param_request_read for (STAT_BOOTCNT)
+AT-0004.5: While awaiting reboot received (COMMAND_ACK {command : 246, result : 0, progress : 0, result_param2 : 0, target_system : 250, target_component : 250})
+EOF on TCP socket
+Attempting reconnect
+[Errno 111] Connection refused sleeping
+AT-0005.6: get_parameter(STAT_BOOTCNT): None
+AT-0005.6: Sending param_request_read for (STAT_BOOTCNT)
+AT-0005.7: get_parameter(STAT_BOOTCNT): None
+AT-0005.8: get_parameter(STAT_BOOTCNT): None
+AT-0005.9: get_parameter(STAT_BOOTCNT): None
+AT-0006.0: get_parameter(STAT_BOOTCNT): PARAM_VALUE {param_id : STAT_BOOTCNT, param_value : 3.0, param_type : 4, param_count : 1407, param_index : 65535}
+AT-0006.0: current=3.0 required=3
+AT-0006.0: Doing timesync roundtrip
+AT-0006.0: AP: RCInput: decoding UDP (Pulses)
+AT-0006.0: Received: TIMESYNC {tc1 : 210840000, ts1 : 145250}
+AT-0006.0: Received TIMESYNC response after 0.000288s
+AT-0006.0: Calling initialise-after-reboot
+AT-0006.0: AP: Calibrating barometer
+AT-0006.0: Drained 0 messages from mav (0.000000/s)
+AT-0006.0: Doing timesync roundtrip
+AT-0006.1: Received: TIMESYNC {tc1 : 1017184000, ts1 : 146250}
+AT-0006.1: Received TIMESYNC response after 0.000090s
+AT-0006.2: AP: Barometer 1 calibration complete
+AT-0006.2: AP: Barometer 2 calibration complete
+AT-0006.3: AP: ArduPilot Ready
+AT-0006.3: AP: AHRS: DCM active
+AT-0006.4: Reboot complete
+AT-0006.4: set_parameters: ({})
+AT-0006.4: Simstate Close to startup location: dist=0.000000 max=1.000000 (simstate: lat=-35.362938,lon=149.165085,alt=0.0 start-loc: lat=-35.362938,lon=149.165085,alt=584.1)
+AT-0006.4: Sending param_request_read for (CM_FLOCK_OPTIONS)
+AT-0006.4: AP: RC7: SaveWaypoint MIDDLE
+AT-0006.5: get_parameter(CM_FLOCK_OPTIONS): PARAM_VALUE {param_id : CM_FLOCK_OPTIONS, param_value : 2.0, param_type : 6, param_count : 1417, param_index : 65535}
+AT-0006.5: CM_FLOCK_OPTIONS has expected value 2.000000
+AT-0006.5: TAKEOFF
+AT-0006.5: Drained 1 messages from mav (3155.984951/s)
+AT-0006.6: Changing mode to GUIDED
+AT-0006.6: Sending COMMAND_LONG to (1,1) (MAV_CMD_DO_SET_MODE=176) (p1=1.000000 p2=4.000000 p3=0.000000 p4=0.000000 p5=0.000000 p6=0.000000  p7=0.000000)
+AT-0006.7: AP: EKF3 IMU0 initialised
+AT-0006.7: AP: EKF3 IMU1 initialised
+AT-0006.7: AP: AHRS: EKF3 active
+AT-0006.8: Got mode GUIDED
+AT-0006.8: Drained 2 messages from mav (5675.648173/s)
+AT-0007.0: AP: EKF3 IMU1 tilt alignment complete
+AT-0007.0: AP: EKF3 IMU0 tilt alignment complete
+AT-0007.0: AP: EKF3 IMU1 MAG0 initial yaw alignment complete
+AT-0007.0: AP: EKF3 IMU0 MAG0 initial yaw alignment complete
+AT-0007.0: Waiting for ready to arm
+AT-0007.1: Sending param_request_read for (AHRS_EKF_TYPE)
+AT-0007.1: get_parameter(AHRS_EKF_TYPE): PARAM_VALUE {param_id : AHRS_EKF_TYPE, param_value : 3.0, param_type : 2, param_count : 1417, param_index : 65535}
+AT-0007.1: Waiting for EKF value 831
+AT-0007.2: Want=831 got=167 errors=128
+AT-0007.4: Want=831 got=167 errors=128
+AT-0007.6: Want=831 got=167 errors=128
+AT-0007.8: Want=831 got=167 errors=128
+AT-0007.8: AP: GPS 1: probing for u-blox at 230400 baud
+AT-0007.8: AP: GPS 1: detected u-blox
+AT-0008.0: Want=831 got=167 errors=128
+AT-0008.3: Want=831 got=167 errors=128
+AT-0008.5: Want=831 got=167 errors=128
+AT-0008.7: Want=831 got=167 errors=128
+AT-0008.9: Want=831 got=167 errors=128
+AT-0009.1: Want=831 got=167 errors=128
+AT-0009.3: Want=831 got=167 errors=128
+AT-0009.6: Want=831 got=167 errors=128
+AT-0009.8: Want=831 got=167 errors=128
+AT-0009.8: AP: EKF3 IMU1 origin set
+AT-0009.8: AP: Field Elevation Set: 584m
+AT-0009.9: AP: EKF3 IMU0 origin set
+AT-0010.0: Want=831 got=167 errors=128
+AT-0010.2: Want=831 got=167 errors=128
+AT-0010.5: Want=831 got=167 errors=128
+AT-0010.7: Want=831 got=167 errors=128
+AT-0010.9: Want=831 got=167 errors=128
+AT-0011.1: Want=831 got=167 errors=128
+AT-0011.3: Want=831 got=167 errors=128
+AT-0011.6: Want=831 got=167 errors=128
+AT-0011.8: Want=831 got=167 errors=128
+AT-0011.9: AP: PreArm: Need Position Estimate
+AT-0012.0: Want=831 got=167 errors=128
+AT-0012.2: Want=831 got=167 errors=128
+AT-0012.5: Want=831 got=167 errors=128
+AT-0012.7: Want=831 got=167 errors=128
+AT-0012.9: Want=831 got=167 errors=128
+AT-0013.1: Want=831 got=167 errors=128
+AT-0013.3: Want=831 got=167 errors=128
+AT-0013.5: Want=831 got=167 errors=128
+AT-0013.8: Want=831 got=167 errors=128
+AT-0014.0: Want=831 got=167 errors=128
+AT-0014.1: AP: EKF3 IMU0 is using GPS
+AT-0014.1: AP: EKF3 IMU1 is using GPS
+AT-0014.2: EKF Flags OK
+AT-0014.2: Waiting for GPS health
+AT-0014.2: GPS healthy after 0.000000/30.000000 seconds
+AT-0014.3: Polled home position (HOME_POSITION {latitude : -353629380, longitude : 1491650850, altitude : 584090, x : 0.0, y : 0.0, z : -0.0, q : [nan, nan, nan, nan], approach_x : 0.0, approach_y : 0.0, approach_z : 0.0, time_usec : 42552139})
+AT-0014.3: Doing timesync roundtrip
+AT-0014.4: Received: TIMESYNC {tc1 : 42741321000, ts1 : 147250}
+AT-0014.4: Received TIMESYNC response after 0.000000s
+AT-0014.5: Took 37 seconds to become armable
+AT-0014.5: Arm motors with MAVLink cmd
+AT-0014.5: Sending COMMAND_LONG to (1,1) (MAV_CMD_COMPONENT_ARM_DISARM=400) (p1=1.000000 p2=0.000000 p3=0.000000 p4=0.000000 p5=0.000000 p6=0.000000  p7=0.000000)
+AT-0014.5: ACK received: COMMAND_ACK {command : 400, result : 0, progress : 0, result_param2 : 0, target_system : 250, target_component : 250} (0.000000s)
+AT-0014.5: AP: Arming motors
+AT-0014.6: Motors ARMED
+AT-0014.7: Sending COMMAND_LONG to (1,1) (MAV_CMD_NAV_TAKEOFF=22) (p1=0.000000 p2=0.000000 p3=0.000000 p4=0.000000 p5=0.000000 p6=0.000000  p7=5.000000)
+AT-0014.7: ACK received: COMMAND_ACK {command : 22, result : 0, progress : 0, result_param2 : 0, target_system : 250, target_component : 250} (0.000000s)
+AT-0014.7: Waiting for Altitude=7.00 with accuracy 3.00
+AT-0014.7: Altitude=0.00 (want 7.000000 +- 3.000000)
+AT-0015.0: Altitude=0.00 (want 7.000000 +- 3.000000)
+AT-0015.2: Altitude=0.00 (want 7.000000 +- 3.000000)
+AT-0015.4: Altitude=0.62 (want 7.000000 +- 3.000000)
+AT-0015.6: Altitude=2.23 (want 7.000000 +- 3.000000)
+AT-0015.7: AP: EKF3 IMU0 MAG0 in-flight yaw alignment complete
+AT-0015.7: AP: EKF3 IMU1 MAG0 in-flight yaw alignment complete
+AT-0015.8: Attained Altitude=4.153
+AT-0015.8: Waiting for Altitude=7.00 with accuracy 3.00
+AT-0015.9: Altitude=4.63 (got 7.000000 +- 3.000000)
+AT-0015.9: Attained Altitude=4.626
+AT-0015.9: TAKEOFF COMPLETE
+AT-0015.9: set_parameters: ({'SIM_RC_FAIL': 1})
+AT-0015.9: SIM_RC_FAIL want=1.000000 autopilot=None (attempt=1/10)
+AT-0015.9: Requesting (SIM_RC_FAIL)
+AT-0015.9: Received wanted PARAM_VALUE SIM_RC_FAIL=0.000000
+AT-0015.9: SIM_RC_FAIL want=1.000000 autopilot=0.0 (attempt=2/10)
+AT-0015.9: Sending set (SIM_RC_FAIL) to (1.000000) (old=0.000000)
+AT-0016.0: Received wanted PARAM_VALUE SIM_RC_FAIL=1.000000
+AT-0016.0: SIM_RC_FAIL want=1.000000 autopilot=1.0 (attempt=3/10)
+AT-0016.0: SIM_RC_FAIL is now 1.000000
+AT-0016.0: Waiting for text : radio failsafe - continuing guided mode
+AT-0016.1: AP: Radio Failsafe - Continuing Guided Mode
+AT-0016.1: Received expected text: radio failsafe - continuing guided mode
+AT-0016.2: set_parameters: ({'SIM_RC_FAIL': 0})
+AT-0016.2: SIM_RC_FAIL want=0.000000 autopilot=None (attempt=1/10)
+AT-0016.2: Requesting (SIM_RC_FAIL)
+AT-0016.2: Received wanted PARAM_VALUE SIM_RC_FAIL=1.000000
+AT-0016.2: SIM_RC_FAIL want=0.000000 autopilot=1.0 (attempt=2/10)
+AT-0016.2: Sending set (SIM_RC_FAIL) to (0.000000) (old=1.000000)
+AT-0016.3: AP: Radio Failsafe Cleared
+AT-0016.3: Received wanted PARAM_VALUE SIM_RC_FAIL=0.000000
+AT-0016.3: SIM_RC_FAIL want=0.000000 autopilot=0.0 (attempt=3/10)
+AT-0016.3: SIM_RC_FAIL is now 0.000000
+AT-0016.3: Waiting for text : radio failsafe cleared
+AT-0016.3:   statustext got=(Radio Failsafe - Continuing Guided Mode) want=(Radio Failsafe Cleared)
+AT-0016.3:   statustext got=(Radio Failsafe Cleared) want=(Radio Failsafe Cleared)
+AT-0016.3: Found expected text in collection: radio failsafe cleared
+AT-0016.3: set_parameters: ({'CM_FLOCK_OPTIONS': 4})
+AT-0016.3: CM_FLOCK_OPTIONS want=4.000000 autopilot=None (attempt=1/10)
+AT-0016.3: Requesting (CM_FLOCK_OPTIONS)
+AT-0016.3: Received wanted PARAM_VALUE CM_FLOCK_OPTIONS=2.000000
+AT-0016.3: CM_FLOCK_OPTIONS want=4.000000 autopilot=2.0 (attempt=2/10)
+AT-0016.3: Sending set (CM_FLOCK_OPTIONS) to (4.000000) (old=2.000000)
+AT-0016.4: Received wanted PARAM_VALUE CM_FLOCK_OPTIONS=4.000000
+AT-0016.4: CM_FLOCK_OPTIONS want=4.000000 autopilot=4.0 (attempt=3/10)
+AT-0016.4: CM_FLOCK_OPTIONS is now 4.000000
+AT-0016.4: set_parameters: ({'WP_YAW_BEHAVIOR': 1})
+AT-0016.4: WP_YAW_BEHAVIOR want=1.000000 autopilot=None (attempt=1/10)
+AT-0016.4: Requesting (WP_YAW_BEHAVIOR)
+AT-0016.4: Received wanted PARAM_VALUE WP_YAW_BEHAVIOR=2.000000
+AT-0016.4: WP_YAW_BEHAVIOR want=1.000000 autopilot=2.0 (attempt=2/10)
+AT-0016.4: Sending set (WP_YAW_BEHAVIOR) to (1.000000) (old=2.000000)
+AT-0016.4: Received wanted PARAM_VALUE WP_YAW_BEHAVIOR=1.000000
+AT-0016.4: WP_YAW_BEHAVIOR want=1.000000 autopilot=1.0 (attempt=3/10)
+AT-0016.4: WP_YAW_BEHAVIOR is now 1.000000
+AT-0016.5: startpos=LOCAL_POSITION_NED {time_boot_ms : 53331, x : -0.008213246241211891, y : -0.009769181720912457, z : -4.968425273895264, vx : 0.00730909314006567, vy : 0.009973550215363503, vz : -0.027413364499807358}
+AT-0016.5: Reach distance (0.03255546160229883)
+AT-0016.5: endpos=LOCAL_POSITION_NED {time_boot_ms : 53331, x : -0.008213246241211891, y : -0.009769181720912457, z : -4.968425273895264, vx : 0.00730909314006567, vy : 0.009973550215363503, vz : -0.027413364499807358}
+AT-0016.6: Sending COMMAND_LONG to (1,1) (MAV_CMD_CONDITION_YAW=115) (p1=90.000000 p2=10.000000 p3=0.000000 p4=0.000000 p5=0.000000 p6=0.000000  p7=0.000000)
+AT-0016.6: ACK received: COMMAND_ACK {command : 115, result : 0, progress : 0, result_param2 : 0, target_system : 250, target_component : 250} (0.000000s)
+AT-0016.6: Waiting for Heading=90.00 with accuracy 5.00
+AT-0016.6: Heading=268.00 (want 90.000000 +- 5.000000)
+AT-0016.8: Heading=257.00 (want 90.000000 +- 5.000000)
+AT-0017.1: Heading=245.00 (want 90.000000 +- 5.000000)
+AT-0017.3: Heading=235.00 (want 90.000000 +- 5.000000)
+AT-0017.5: Heading=223.00 (want 90.000000 +- 5.000000)
+AT-0017.7: Heading=213.00 (want 90.000000 +- 5.000000)
+AT-0018.0: Heading=201.00 (want 90.000000 +- 5.000000)
+AT-0018.2: Heading=191.00 (want 90.000000 +- 5.000000)
+AT-0018.4: Heading=179.00 (want 90.000000 +- 5.000000)
+AT-0018.6: Heading=167.00 (want 90.000000 +- 5.000000)
+AT-0018.8: Heading=157.00 (want 90.000000 +- 5.000000)
+AT-0019.1: Heading=145.00 (want 90.000000 +- 5.000000)
+AT-0019.3: Heading=135.00 (want 90.000000 +- 5.000000)
+AT-0019.5: Heading=123.00 (want 90.000000 +- 5.000000)
+AT-0019.7: Heading=113.00 (want 90.000000 +- 5.000000)
+AT-0020.0: Heading=101.00 (want 90.000000 +- 5.000000)
+AT-0020.1: Attained Heading=95.0
+AT-0020.1: startpos=LOCAL_POSITION_NED {time_boot_ms : 71332, x : -0.007594953756779432, y : 0.01878134161233902, z : -5.000303745269775, vx : 0.012981808744370937, vy : -0.013621479272842407, vz : 0.0019191561732441187}
+AT-0021.0: Reach distance (0.8155251147684481)
+AT-0021.0: endpos=LOCAL_POSITION_NED {time_boot_ms : 71332, x : -0.007594953756779432, y : 0.01878134161233902, z : -5.000303745269775, vx : 0.012981808744370937, vy : -0.013621479272842407, vz : 0.0019191561732441187}
+AT-0021.0: set_parameters: ({'SIM_RC_FAIL': 1})
+AT-0021.0: SIM_RC_FAIL want=1.000000 autopilot=None (attempt=1/10)
+AT-0021.0: Requesting (SIM_RC_FAIL)
+AT-0021.1: Received wanted PARAM_VALUE SIM_RC_FAIL=0.000000
+AT-0021.1: SIM_RC_FAIL want=1.000000 autopilot=0.0 (attempt=2/10)
+AT-0021.1: Sending set (SIM_RC_FAIL) to (1.000000) (old=0.000000)
+AT-0021.1: Received wanted PARAM_VALUE SIM_RC_FAIL=1.000000
+AT-0021.1: SIM_RC_FAIL want=1.000000 autopilot=1.0 (attempt=3/10)
+AT-0021.1: SIM_RC_FAIL is now 1.000000
+AT-0021.1: Waiting for mode LAND
+AT-0021.2: mav.flightmode=GUIDED Want=LAND custom=4
+AT-0021.3: Got mode LAND
+AT-0021.3: Waiting for DISARM
+AT-0021.3: AP: Radio Failsafe
+AT-0021.3: Waiting for disarm (0.00s so far of allowed 120.00)
+AT-0021.6: Waiting for disarm (1.40s so far of allowed 120.00)
+AT-0021.8: Waiting for disarm (2.40s so far of allowed 120.00)
+AT-0022.2: Waiting for disarm (4.40s so far of allowed 120.00)
+AT-0022.6: Waiting for disarm (6.40s so far of allowed 120.00)
+AT-0023.0: Waiting for disarm (8.40s so far of allowed 120.00)
+AT-0023.4: Waiting for disarm (10.40s so far of allowed 120.00)
+AT-0023.8: Waiting for disarm (12.40s so far of allowed 120.00)
+AT-0024.2: Waiting for disarm (14.40s so far of allowed 120.00)
+AT-0024.2: AP: SIM Hit ground at 0.498595 m/s
+AT-0024.6: Waiting for disarm (16.40s so far of allowed 120.00)
+AT-0024.7: AP: Disarming motors
+AT-0024.8: DISARMED after 16.40 seconds (allowed=120.00)
+AT-0024.8: set_parameters: ({'SIM_RC_FAIL': 0})
+AT-0024.8: SIM_RC_FAIL want=0.000000 autopilot=None (attempt=1/10)
+AT-0024.8: Requesting (SIM_RC_FAIL)
+AT-0024.8: Received wanted PARAM_VALUE SIM_RC_FAIL=1.000000
+AT-0024.8: SIM_RC_FAIL want=0.000000 autopilot=1.0 (attempt=2/10)
+AT-0024.8: Sending set (SIM_RC_FAIL) to (0.000000) (old=1.000000)
+AT-0024.8: AP: Radio Failsafe Cleared
+AT-0024.9: Received wanted PARAM_VALUE SIM_RC_FAIL=0.000000
+AT-0024.9: SIM_RC_FAIL want=0.000000 autopilot=0.0 (attempt=3/10)
+AT-0024.9: SIM_RC_FAIL is now 0.000000
+AT-0024.9: Drained 0 messages from mav (0.000000/s)
+AT-0025.0: set_parameters: ({'CM_FLOCK_OPTIONS': 0.0, 'FS_THR_ENABLE': 1.0, 'FS_OPTIONS': 16.0, 'SIM_RC_FAIL': 0.0, 'WP_YAW_BEHAVIOR': 2.0})
+AT-0025.0: CM_FLOCK_OPTIONS want=0.000000 autopilot=None (attempt=1/50)
+AT-0025.0: Requesting (CM_FLOCK_OPTIONS)
+AT-0025.0: FS_THR_ENABLE want=1.000000 autopilot=None (attempt=1/50)
+AT-0025.0: Requesting (FS_THR_ENABLE)
+AT-0025.0: FS_OPTIONS want=16.000000 autopilot=None (attempt=1/50)
+AT-0025.0: Requesting (FS_OPTIONS)
+AT-0025.0: SIM_RC_FAIL want=0.000000 autopilot=None (attempt=1/50)
+AT-0025.0: Requesting (SIM_RC_FAIL)
+AT-0025.0: WP_YAW_BEHAVIOR want=2.000000 autopilot=None (attempt=1/50)
+AT-0025.0: Requesting (WP_YAW_BEHAVIOR)
+AT-0025.0: Received wanted PARAM_VALUE CM_FLOCK_OPTIONS=4.000000
+AT-0025.0: Received wanted PARAM_VALUE FS_THR_ENABLE=3.000000
+AT-0025.0: Received wanted PARAM_VALUE FS_OPTIONS=0.000000
+AT-0025.0: Received wanted PARAM_VALUE SIM_RC_FAIL=0.000000
+AT-0025.0: Received wanted PARAM_VALUE WP_YAW_BEHAVIOR=1.000000
+AT-0025.0: CM_FLOCK_OPTIONS want=0.000000 autopilot=4.0 (attempt=2/50)
+AT-0025.0: Sending set (CM_FLOCK_OPTIONS) to (0.000000) (old=4.000000)
+AT-0025.0: FS_THR_ENABLE want=1.000000 autopilot=3.0 (attempt=2/50)
+AT-0025.0: Sending set (FS_THR_ENABLE) to (1.000000) (old=3.000000)
+AT-0025.0: FS_OPTIONS want=16.000000 autopilot=0.0 (attempt=2/50)
+AT-0025.0: Sending set (FS_OPTIONS) to (16.000000) (old=0.000000)
+AT-0025.0: SIM_RC_FAIL want=0.000000 autopilot=0.0 (attempt=2/50)
+AT-0025.0: SIM_RC_FAIL is now 0.000000
+AT-0025.0: WP_YAW_BEHAVIOR want=2.000000 autopilot=1.0 (attempt=2/50)
+AT-0025.0: Sending set (WP_YAW_BEHAVIOR) to (2.000000) (old=1.000000)
+AT-0025.1: Received wanted PARAM_VALUE CM_FLOCK_OPTIONS=0.000000
+AT-0025.1: Received wanted PARAM_VALUE FS_THR_ENABLE=1.000000
+AT-0025.1: Received wanted PARAM_VALUE FS_OPTIONS=16.000000
+AT-0025.1: Received wanted PARAM_VALUE WP_YAW_BEHAVIOR=2.000000
+AT-0025.1: CM_FLOCK_OPTIONS want=0.000000 autopilot=0.0 (attempt=3/50)
+AT-0025.1: CM_FLOCK_OPTIONS is now 0.000000
+AT-0025.1: FS_THR_ENABLE want=1.000000 autopilot=1.0 (attempt=3/50)
+AT-0025.1: FS_THR_ENABLE is now 1.000000
+AT-0025.1: FS_OPTIONS want=16.000000 autopilot=16.0 (attempt=3/50)
+AT-0025.1: FS_OPTIONS is now 16.000000
+AT-0025.1: WP_YAW_BEHAVIOR want=2.000000 autopilot=2.0 (attempt=3/50)
+AT-0025.1: WP_YAW_BEHAVIOR is now 2.000000
+AT-0025.1: Doing implicit context-pop reboot
+AT-0025.1: Drained 0 messages from mav (0.000000/s)
+AT-0025.2: Rebooting SITL
+AT-0025.2: Sending param_request_read for (STAT_RESET)
+AT-0025.2: get_parameter(STAT_RESET): PARAM_VALUE {param_id : STAT_RESET, param_value : 1.0, param_type : 6, param_count : 1417, param_index : 65535}
+AT-0025.2: Sending param_request_read for (STAT_BOOTCNT)
+AT-0025.3: get_parameter(STAT_BOOTCNT): PARAM_VALUE {param_id : STAT_BOOTCNT, param_value : 3.0, param_type : 4, param_count : 1417, param_index : 65535}
+AT-0025.3: Sending reboot command
+AT-0025.3: Sending COMMAND_LONG to (1,1) (MAV_CMD_PREFLIGHT_REBOOT_SHUTDOWN=246) (p1=1.000000 p2=1.000000 p3=0.000000 p4=0.000000 p5=0.000000 p6=0.000000  p7=0.000000)
+AT-0025.3: Sending param_request_read for (STAT_BOOTCNT)
+AT-0025.3: While awaiting reboot received (COMMAND_ACK {command : 246, result : 0, progress : 0, result_param2 : 0, target_system : 250, target_component : 250})
+EOF on TCP socket
+Attempting reconnect
+[Errno 111] Connection refused sleeping
+AT-0026.4: get_parameter(STAT_BOOTCNT): None
+AT-0026.4: Sending param_request_read for (STAT_BOOTCNT)
+AT-0026.5: get_parameter(STAT_BOOTCNT): None
+AT-0026.6: get_parameter(STAT_BOOTCNT): None
+AT-0026.7: get_parameter(STAT_BOOTCNT): None
+AT-0026.8: get_parameter(STAT_BOOTCNT): PARAM_VALUE {param_id : STAT_BOOTCNT, param_value : 4.0, param_type : 4, param_count : 1407, param_index : 65535}
+AT-0026.8: current=4.0 required=4
+AT-0026.8: Doing timesync roundtrip
+AT-0026.8: AP: RCInput: decoding UDP (Pulses)
+AT-0026.8: Received: TIMESYNC {tc1 : 217504000, ts1 : 162250}
+AT-0026.8: Received TIMESYNC response after 0.000042s
+AT-0026.8: Calling initialise-after-reboot
+AT-0026.8: AP: Calibrating barometer
+AT-0026.8: Drained 0 messages from mav (0.000000/s)
+AT-0026.9: Doing timesync roundtrip
+AT-0026.9: Received: TIMESYNC {tc1 : 1012186000, ts1 : 163250}
+AT-0026.9: Received TIMESYNC response after 0.000043s
+AT-0027.1: AP: Barometer 1 calibration complete
+AT-0027.1: AP: Barometer 2 calibration complete
+AT-0027.2: AP: ArduPilot Ready
+AT-0027.2: AP: AHRS: DCM active
+AT-0027.2: Reboot complete
+AT-0027.2: set_parameters: ({})
+AT-0027.2: Simstate Close to startup location: dist=0.000000 max=1.000000 (simstate: lat=-35.362938,lon=149.165085,alt=0.0 start-loc: lat=-35.362938,lon=149.165085,alt=584.1)
+AT-0027.2: AP: RC7: SaveWaypoint MIDDLE
+AT-0027.2: Drained 4 messages from mav (7206.707904/s)
+AT-0027.3: PASSED: "SkybrushOptions (Check CollMot opt-in behaviour and persistence across a restart.)"
+AT-0027.3: Received (MISSION_ACK {target_system : 250, target_component : 250, type : 0, mission_type : 1})
+AT-0027.3: MISSION_ACK.target_system has expected value 250
+AT-0027.3: MISSION_ACK.target_component has expected value 250
+AT-0027.3: MISSION_ACK.type has expected value 0 (MAV_MISSION_ACCEPTED)
+AT-0027.3: AP: Fence Indexed OK
+AT-0027.3: Received (MISSION_ACK {target_system : 250, target_component : 250, type : 0, mission_type : 0})
+AT-0027.3: MISSION_ACK.target_system has expected value 250
+AT-0027.3: MISSION_ACK.target_component has expected value 250
+AT-0027.3: MISSION_ACK.type has expected value 0 (MAV_MISSION_ACCEPTED)
+AT-0027.3: AP: Flight plan received
+AT-0027.3: Received (MISSION_ACK {target_system : 250, target_component : 250, type : 0, mission_type : 2})
+AT-0027.3: MISSION_ACK.target_system has expected value 250
+AT-0027.3: MISSION_ACK.target_component has expected value 250
+AT-0027.3: MISSION_ACK.type has expected value 0 (MAV_MISSION_ACCEPTED)

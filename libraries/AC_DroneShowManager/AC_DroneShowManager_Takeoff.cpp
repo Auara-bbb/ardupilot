@@ -46,17 +46,19 @@ float AC_DroneShowManager::get_takeoff_speed_m_sec() const {
 
 float AC_DroneShowManager::get_time_until_takeoff_sec()
 {
+    //这个作用是计算距离起飞时间还有多少秒。它首先检查是否已经计算过预计的起飞时间，如果没有，则调用 sb_screenplay_get_time_sec_for_scene_tag_and_warped_time_in_scene 函数来获取预计的起飞时间，并将其存储在 _projected_wall_clock_time_at_takeoff_sec 变量中。如果获取失败，则将其设置为无穷大。最后，它返回距离起飞时间的秒数，即当前时间与预计起飞时间的差值。
     if (isnan(_projected_wall_clock_time_at_takeoff_sec)) {
+        //这个应该不会发生，但如果发生了，我们就使用无穷大
         _projected_wall_clock_time_at_takeoff_sec = sb_screenplay_get_time_sec_for_scene_tag_and_warped_time_in_scene(
             &_screenplay, SceneTag_MainShow, _trajectory_stats.takeoff_time_sec
         );
-
+        //
         if (isnan(_projected_wall_clock_time_at_takeoff_sec)) {
             // This should not happen, but if it does, we just use infinity
             _projected_wall_clock_time_at_takeoff_sec = INFINITY;
         }
     }
-
+    //返回距离起飞时间的秒数，即当前时间与预计起飞时间的差值
     return get_time_until_start_sec() + _projected_wall_clock_time_at_takeoff_sec;
 }
 
