@@ -104,6 +104,15 @@ bool ModeRTL::init(bool ignore_checks)
     return true;
 }
 
+void ModeRTL::exit()
+{
+#if MODE_DRONE_SHOW_ENABLED
+    if (_state == SubMode::LAND) {
+        copter.mode_drone_show.cancel_rtl_landing();
+    }
+#endif
+}
+
 // re-start RTL with terrain following disabled
 void ModeRTL::restart_without_terrain()
 {

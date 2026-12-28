@@ -198,6 +198,17 @@ void Copter::init_ardupilot()
 #if MODE_DRONE_SHOW_ENABLED
     // initialise drone show subsystem
     // 对表演管理器做完整初始化，并把导航对象 wp_nav 传进去；返回 void，结果记在对象内部状态里
+    /*
+        - 获取启动次数。
+        - 查找围栏参数。
+        - 初始化灯光相关设备。
+        - 保存航点导航控制器接口。
+        - 重置部分表演参数。
+        - 加载已有表演文件。
+        - 更新表演元数据。
+        - 更新配置哈希值。
+        - 初始化表演相关围栏。
+    */ 
     g2.drone_show_manager.init(wp_nav);
 // 结束条件编译块；功能关闭时整块被预处理器删除
 #endif

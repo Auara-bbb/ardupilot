@@ -1512,6 +1512,7 @@ public:
     Number mode_number() const override { return Number::RTL; }
 
     bool init(bool ignore_checks) override;
+    void exit() override;
     void run() override {
         return run(true);
     }

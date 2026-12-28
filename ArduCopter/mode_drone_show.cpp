@@ -201,26 +201,40 @@ void ModeDroneShow::run()
     }
 }
 
-// Checks changes in relevant parameter values and reports them to the console
+/// @brief 检查表演相关参数是否发生变化，并在变化时触发通知
+///
+/// 该函数会被周期调用。它通过静态变量保存上一次观察到的授权状态和
+/// 开始时间，并与当前读取的值比较来判断是否发生变化。
 void ModeDroneShow::check_changes_in_parameters()
 {
+    // 上一次观察到的授权状态；首次调用时为 0（Revoked）
     static DroneShowAuthorization last_seen_authorization;
+    // 上一次观察到的开始时间；首次调用时为 0
     static uint64_t last_seen_start_time;
+    // 本次读取的授权状态
     DroneShowAuthorization current_authorization;
+    // 本次读取的开始时间
     uint64_t current_start_time;
 
+    // 读取当前开始时间；其时间基准由时间同步模式决定，仅用于检测变化
     current_start_time = copter.g2.drone_show_manager.get_start_time_epoch_undefined();
+    // 读取当前开演授权范围
     current_authorization = copter.g2.drone_show_manager.get_authorization_scope();
 
+    // 如果开始时间发生变化
     if (current_start_time != last_seen_start_time) {
+        // 记录本次值，供下一次比较
         last_seen_start_time = current_start_time;
+        // 通知开始时间已变化
         notify_start_time_changed();
     }
 
+    // 如果授权状态发生变化
     if (last_seen_authorization != current_authorization) {
+        // 记录本次值，供下一次比较
         last_seen_authorization = current_authorization;
+        // 通知授权状态已变化
         notify_authorization_changed();
-
     }
 }
 
@@ -475,6 +489,7 @@ void ModeDroneShow::wait_for_start_time_run()
                     gcs().send_text(MAV_SEVERITY_CRITICAL, "Could not set home position, giving up");//发送消息到地面站，严重错误，无法设置家位置，放弃
                     AP::logger().Write_Error(LogErrorSubsystem::NAVIGATION, LogErrorCode::FAILED_TO_INITIALISE);//记录错误，导航子系统，初始化失败
                     error_start();//进入错误状态
+                    return;
                 } else {
                     _home_position_set = true;//标记家位置已经设置(上锁后)
                 }
@@ -558,49 +573,109 @@ void ModeDroneShow::wait_for_start_time_run()
 
 bool ModeDroneShow::rtk_position_ok() const
 {
+    // 允许的最大 RTK 水平定位精度：5cm。
+    // hacc 超过这个值说明定位虽然可能是 RTK，但精度不足以用于起飞点锁定或末端修正。
     constexpr float MAX_HACC_M = 0.05f;
+
     const auto &gps = AP::gps();
     float hacc;
-    return gps.status() == AP_GPS::GPS_OK_FIX_3D_RTK_FIXED &&
-           AP_HAL::millis() - gps.last_fix_time_ms() <= RTKWindow::MAX_AGE_MS &&
-           gps.horizontal_accuracy(hacc) && is_positive(hacc) && hacc <= MAX_HACC_M &&
-           copter.position_ok();
+
+    return
+        // 条件 1：主 GPS 必须处于 RTK FIXED 状态。
+        // 注意这里要求的是整数固定解（RTK_FIXED），
+        // 普通的 3D Fix、DGPS、RTK FLOAT 都不满足。
+        gps.status() == AP_GPS::GPS_OK_FIX_3D_RTK_FIXED &&
+
+        // 条件 2：定位结果必须是新鲜的。
+        // RTKWindow::MAX_AGE_MS 是 500ms；
+        // 用当前时间减去最后一次有效定位时间，超过 500ms 就认为数据已过期。
+        // 这是无符号减法，时间计数溢出回绕时也能正确表示“相距多久”。
+        AP_HAL::millis() - gps.last_fix_time_ms() <= RTKWindow::MAX_AGE_MS &&
+
+        // 条件 3：GPS 必须能提供水平精度，并且精度值有效且不超过 5cm。
+        // horizontal_accuracy(hacc) 返回是否有该字段；
+        // is_positive(hacc) 排除 0 或负数（0 可能表示“未知/不可用”，不能当成完美精度）；
+        // hacc <= MAX_HACC_M 保证精度足够高。
+        gps.horizontal_accuracy(hacc) && is_positive(hacc) && hacc <= MAX_HACC_M &&
+
+        // 条件 4：飞控内部的位置估计也必须可用。
+        // 该函数会排除 EKF failsafe 状态，并确认 EKF 至少有绝对或相对位置估计。
+        // 也就是说，即使 GPS 本身是 RTK FIXED，如果 EKF 没准备好位置，仍然返回 false。
+        copter.position_ok();
 }
 
 bool ModeDroneShow::sample_rtk_takeoff(Location *target)
 {
+    // 本函数使用两类内部状态：
+    // - _rtk_window：最近 5 个（RTKWindow::SIZE = 5）RTK 起飞点样本；
+    // - window.last_fix_ms / window.receiver：样本对应的时间戳和 GPS 实例。
     auto &window = _rtk_window;
+
+    // 只有在“飞机已落地”状态下才允许采样。
+    // 如果飞机已经离地或处于未落地状态，之前的样本全部作废。
     if (!copter.ap.land_complete) {
         window.count = 0;
         return false;
     }
 
+    // 采样时对稳定性的要求：
+    // - 水平地面速度不能超过 0.10 m/s；
+    // - 任意样本相对当前定位的水平偏差不能超过 0.05 m（5cm）。
     constexpr float MAX_SPEED_MS = 0.10f;
     constexpr float MAX_SPREAD_M = 0.05f;
+
     const auto &gps = AP::gps();
     const uint32_t fix_ms = gps.last_fix_time_ms();
+
+    // 采样前必须通过 RTK 位置检查，并且飞机几乎静止：
+    // - rtk_position_ok() 要求 RTK FIXED、数据新鲜、水平精度 <= 5cm、
+    //   EKF 位置可用；
+    // - 地面速度 <= 0.10 m/s，避免在移动中记录“起飞点”。
+    // 任何一项不满足都会清空已有窗口，防止不稳定的样本被保留。
     if (!rtk_position_ok() || !(copter.ahrs.groundspeed_vector().length() <= MAX_SPEED_MS)) {
         window.count = 0;
         return false;
     }
 
+    // 如果主 GPS 换了一个实例，或者距离上一个样本已经超过 500ms，
+    // 说明样本来源变了或数据断档，旧窗口不能继续使用，整体清零。
+    // reset 后重新记录当前的 GPS 实例，避免混用两个接收机的数据。
     if (window.receiver != gps.primary_sensor() || fix_ms - window.last_fix_ms > RTKWindow::MAX_AGE_MS) {
         window = {};
         window.receiver = gps.primary_sensor();
     }
+
+    // 这个函数可能以 50Hz 被调用，但 GPS fix 只有 5Hz 左右；
+    // 只有出现新的 GPS fix 时，才真正保存一个样本。
+    // 通过 last_fix_ms 判断，避免同一个 fix 被重复加入窗口。
     if (window.count == 0 || window.last_fix_ms != fix_ms) {
         Location loc;
         if (!copter.ahrs.get_location(loc)) {
             window = {};
             return false;
         }
+
+        // 注意：这里保存的是 AHRS/EKF 的融合位置，而不是直接的 GPS 原始经纬度。
+        // 但在进入这里之前已经用 rtk_position_ok() 检查了 RTK 状态。
         window.samples[window.next] = loc;
+
+        // 环形缓冲区：next 指向下一个要写入的位置，
+        // count 用来记录窗口里当前已有多少个有效样本（最多 SIZE=5 个）。
         window.next = (window.next + 1) % window.SIZE;
         if (window.count < window.SIZE) {
             window.count++;
         }
         window.last_fix_ms = fix_ms;
     }
+
+
+    // 以下情况本次不能返回最终结果：
+    // - target == nullptr：调用者只要求继续积累样本；
+    // - 窗口还没满 5 个样本；
+    // - 当前 AHRS 位置读取失败。
+    //
+    // sample_rtl_pad() 就是通过传 nullptr 来“只喂样本”，
+    // 此时函数直接返回 false，这是预期行为。
     if (target == nullptr || window.count < window.SIZE || !copter.ahrs.get_location(*target)) {
         return false;
     }
@@ -1007,8 +1082,7 @@ bool ModeDroneShow::performing_completed() const
     return copter.g2.drone_show_manager.is_performance_completed();
 }
 
-// starts the phase where we are landing at the place where we are, used at
-// the end of a show
+// 表演结束后，初始化 LAND 控制器，判断是否进入精准降落修正阶段
 void ModeDroneShow::landing_start(bool track_takeoff)
 {
     _tracking_rtl = false;
@@ -1025,17 +1099,60 @@ void ModeDroneShow::landing_start(bool track_takeoff)
 
 void ModeDroneShow::sample_rtl_pad()
 {
+    // 只有 SHOW_OPTIONS 中打开了 RTKHomeRTL（bit 5）选项时，
+    // 才需要为本架次采集 RTK 起飞点。
+    // 该选项用于“返回 Home 时用 RTK 起飞点修正 RTL 目标”。
     if (copter.g2.drone_show_manager.use_rtk_home_rtl()) {
+        // 调用 RTK 起飞点采样函数。
+        //
+        // 传入 nullptr 表示：这次只需要把当前定位结果加入内部采样窗口，
+        // 不要求立即返回采样后的起飞点。
+        //
+        // 真正的结果获取放在解锁时：
+        // lock_rtl_pad() 会调用 sample_rtk_takeoff(&_rtl_pad)，
+        // 用已经积累好的窗口计算并锁定起飞点。
+        //
+        // sample_rtk_takeoff() 内部还会检查：
+        // - 飞机是否处于 land_complete 状态；
+        // - RTK 定位是否满足精度要求；
+        // - 地面速度是否足够低；
+        // - 连续样本的空间偏差是否足够小；
+        // 任何一项不满足都会清空采样窗口。
         sample_rtk_takeoff(nullptr);
     }
 }
 
 void ModeDroneShow::lock_rtl_pad()
 {
+    // 在解锁阶段（电机真正上锁之前）尝试锁定本架次的 RTK 起飞点。
+    //
+    // 只有满足下面三个条件时，_rtl_pad_valid 才为 true：
+    // 1. SHOW_OPTIONS 中开启了 RTKHomeRTL（bit 5）；
+    // 2. AHRS 的 Home 没有被显式“锁定”（例如地面站用命令固定了 Home）；
+    // 3. sample_rtk_takeoff(&_rtl_pad) 成功，即已经积累到足够且稳定的
+    //    5 个 RTK 样本，并算出了平均起飞点。
+    //
+    // 这里用 && 短路：
+    // - 如果选项没开，或者 Home 已锁定，就不会调用 sample_rtk_takeoff()；
+    // - 只有前两个条件满足时，才会尝试取样本并写入 _rtl_pad。
     _rtl_pad_valid = copter.g2.drone_show_manager.use_rtk_home_rtl() &&
                      !copter.ahrs.home_is_locked() && sample_rtk_takeoff(&_rtl_pad);
+
+    // 记录本次样本来源的 GPS 接收机编号。
+    // 后续使用 RTK RTL 目标时，会检查当前主 GPS 是否还是这个 receiver，
+    // 防止采样时的 GPS 和降落时的 GPS 不是同一个。
+    // 即使 _rtl_pad_valid 为 false，这里也会保存当前值，但后续不会使用它。
     _rtl_receiver = _rtk_window.receiver;
+
+    // 更新降落阶段状态：
+    // - Locked：RTK 起飞点已成功锁定，但尚未开始 RTL 降落；
+    //   后续若进入 RTL 且目的地是未锁定的 Home，才可以转入 Align 并跟踪；
+    // - Idle：没有有效的 RTK 起飞点，不启用 RTK RTL 修正。
     _landing_phase = _rtl_pad_valid ? LandingPhase::Locked : LandingPhase::Idle;
+
+    // 只有成功锁定时才给地面站发送提示。
+    // 这条消息只表示“RTK 起飞点已锁定”，并不表示飞机已经进入 RTL，
+    // 也不表示后续一定会执行 RTK 修正。
     if (_rtl_pad_valid) {
         GCS_SEND_TEXT(MAV_SEVERITY_INFO, "RTL: RTK pad locked");
     }
@@ -1052,6 +1169,13 @@ void ModeDroneShow::start_rtl_landing(const Location &destination)
     }
     _tracking_rtl = true;
     _landing_phase = LandingPhase::Align;
+}
+
+void ModeDroneShow::cancel_rtl_landing()
+{
+    // The pad is still available if RTL is requested again in this flight.
+    _landing_phase = _rtl_pad_valid ? LandingPhase::Locked : LandingPhase::Idle;
+    _tracking_rtl = false;
 }
 
 bool ModeDroneShow::get_rtk_landing_target(Vector2p &target_ne_m)
@@ -1306,6 +1430,7 @@ void ModeDroneShow::notify_authorization_changed()// 表演授权状态变化通
         // 当无人机处于等待表演开始阶段，并且已经获得授权时
         // 更新Home点，并将AGL（相对地面高度）重置为0
         try_to_update_home_position(); // 尝试更新无人机的Home点
+        
     }
 }
 

@@ -50,6 +50,7 @@ public:
     void sample_rtl_pad();
     void lock_rtl_pad();
     void start_rtl_landing(const Location &destination);
+    void cancel_rtl_landing();
     void finish_rtk_landing();
     bool get_rtk_landing_target(Vector2p &target_ne_m);
 

@@ -13894,6 +13894,17 @@ class AutoTestCopter(vehicle_test_suite.TestSuite):
         if self.statustext_in_collections("RTK landing estimated offset"):
             raise NotAchievedException("Reported precision landing after fallback")
 
+    def SkybrushRTKExitToLand(self):
+        """Leaving RTL during trim must not report an RTK offset in LAND."""
+        self.depart_rtk_pad()
+        self.change_mode("RTL")
+        self.zero_throttle()
+        self.wait_statustext("RTL: RTK landing target accepted", timeout=90, check_context=True)
+        self.change_mode("LAND")
+        self.wait_landed_and_disarmed(min_alt=0)
+        if self.statustext_in_collections("RTK landing estimated offset"):
+            raise NotAchievedException("Reported RTL landing offset after switching to LAND")
+
     def SkybrushRTKHomeRTL(self):
         """Measure ordinary RTL against the physical pad after flying away."""
         pad = self.depart_rtk_pad()
@@ -14178,6 +14189,7 @@ class AutoTestCopter(vehicle_test_suite.TestSuite):
              self.SkybrushRTKLanding,
              self.SkybrushRTKHomeRTL,
              self.SkybrushRTKLoss,
+             self.SkybrushRTKExitToLand,
              self.SkybrushRTKHomeOverride,
              self.SkybrushOptions,
              self.SkybrushEKF,

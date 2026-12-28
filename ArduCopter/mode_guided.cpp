@@ -3,55 +3,79 @@
 #if MODE_GUIDED_ENABLED
 
 /*
- * Init and run calls for guided flight mode
+ * Guided 飞行模式的初始化和周期执行逻辑。
+ *
+ * Guided 模式由多个子模式组成：
+ * - TakeOff：自动起飞；
+ * - WP：航点导航；
+ * - Pos：位置控制；
+ * - Accel：加速度控制；
+ * - VelAccel：速度/加速度控制；
+ * - PosVelAccel：位置/速度/加速度控制；
+ * - Angle：姿态/角速度控制。
+ *
+ * 外部模块（GCS、脚本、无人机表演模式等）通过 set_pos/set_vel/set_accel/
+ * set_angle 等接口设置目标；run() 每个控制周期根据 guided_mode 调用对应控制器。
  */
 
-static Vector3p guided_pos_target_ned_m;        // position target (used by posvel controller only)
-static bool guided_is_terrain_alt;              // true if guided_pos_target_ned_m.z should be offset by the terrain altitude
-static Vector3f guided_vel_target_ned_ms;       // velocity target (used by pos_vel_accel controller and vel_accel controller)
-static Vector3f guided_accel_target_ned_mss;    // acceleration target (used by pos_vel_accel controller vel_accel controller and accel controller)
-static uint32_t update_time_ms;                 // system time of last target update to pos_vel_accel, vel_accel or accel controller
+// 位置目标，单位 NED 米；只在位置/速度/加速度控制中使用
+static Vector3p guided_pos_target_ned_m;
 
+// 为 true 时，guided_pos_target_ned_m.z 按相对地形高度解释
+static bool guided_is_terrain_alt;
+
+// 速度目标，单位 NED 米每秒
+static Vector3f guided_vel_target_ned_ms;
+
+// 加速度目标，单位 NED 米每二次方秒
+static Vector3f guided_accel_target_ned_mss;
+
+// 上一次目标更新的系统时间，单位毫秒
+static uint32_t update_time_ms;
+
+// 姿态控制子模式的目标状态
 struct {
-    uint32_t update_time_ms;
-    Quaternion attitude_quat;
-    Vector3f ang_vel_body;
-    float climb_rate_ms;    // climb rate in ms.  Used if use_thrust is false
-    float thrust_norm;      // thrust from -1 to 1.  Used if use_thrust is true
-    bool use_thrust;
+    uint32_t update_time_ms;    // 上一次目标更新的时间
+    Quaternion attitude_quat;   // 姿态四元数目标
+    Vector3f ang_vel_body;      // 机体坐标系角速度目标
+    float climb_rate_ms;        // 爬升率，单位 m/s；use_thrust 为 false 时使用
+    float thrust_norm;          // 归一化推力；use_thrust 为 true 时使用
+    bool use_thrust;            // true 表示使用推力控制，false 表示使用爬升率控制
 } static guided_angle_state;
 
+// Guided 限制参数
 struct Guided_Limit {
-    uint32_t timeout_ms;        // timeout (in seconds) from the time that guided is invoked
-    float alt_min_m;            // lower altitude limit in m above home (0 = no limit)
-    float alt_max_m;            // upper altitude limit in m above home (0 = no limit)
-    float horiz_max_m;          // horizontal position limit in m from where guided mode was initiated (0 = no limit)
-    uint32_t start_time_ms;     // system time in milliseconds that control was handed to the external computer
-    Vector3p start_pos_ned_m;   // start position as an offset from home in m. used for checking horiz_max limit
+    uint32_t timeout_ms;        // 超时时间，单位毫秒
+    float alt_min_m;            // 最低高度限制，相对 Home，单位 m；0 表示不限制
+    float alt_max_m;            // 最高高度限制，相对 Home，单位 m；0 表示不限制
+    float horiz_max_m;          // 水平距离限制，相对 Guided 启动位置，单位 m；0 表示不限制
+    uint32_t start_time_ms;     // 控制权交给外部时的系统时间
+    Vector3p start_pos_ned_m;   // 启动位置，相对 Home 的 NED 偏移，单位 m
 } static guided_limit;
 
-bool ModeGuided::takeoff_complete;      // true once takeoff has completed (used to trigger retracting of landing gear)
+// 起飞是否已经完成，用于触发收起起落架等动作
+bool ModeGuided::takeoff_complete;
 
-// init - initialise guided controller
+/// @brief 初始化 Guided 控制器
 bool ModeGuided::init(bool ignore_checks)
 {
-    // start in velaccel control mode
+    // 默认进入速度/加速度控制子模式
     velaccel_control_start();
     guided_vel_target_ned_ms.zero();
     guided_accel_target_ned_mss.zero();
     send_notification = false;
 
-    // clear pause state when entering guided mode
+    // 进入 Guided 模式时清除暂停状态
     _paused = false;
 
     return true;
 }
 
-// hold_position - bring vehicle to a stop and hold current position
-// using velocity/acceleration control with zero velocity and acceleration targets
+/// @brief 让飞行器减速并保持当前位置
+/// @details 使用速度/加速度控制，将速度和加速度目标都置零。
 void ModeGuided::hold_position()
 {
-    // check we are in velocity and acceleration control mode
+    // 确保当前处于速度/加速度控制子模式
     if (guided_mode != SubMode::VelAccel) {
         velaccel_control_start();
     }
@@ -59,27 +83,28 @@ void ModeGuided::hold_position()
     guided_accel_target_ned_mss.zero();
 }
 
-// run - runs the guided controller
-// should be called at 100hz or more
+/// @brief Guided 模式的主循环函数
+/// @details 该函数按 100Hz 或更高频率调用。
 void ModeGuided::run()
 {
-    // run pause control if the vehicle is paused
+    // 如果处于暂停状态，只执行暂停控制
     if (_paused) {
         pause_control_run();
         return;
     }
 
-    // call the correct auto controller
+    // 根据当前子模式调用对应的控制器
     switch (guided_mode) {
 
     case SubMode::TakeOff:
-        // run takeoff controller
+        // 运行自动起飞控制器
         takeoff_run();
         break;
 
     case SubMode::WP:
-        // run waypoint controller
+        // 运行航点控制器
         wp_control_run();
+        // 到达航点后通知地面站
         if (send_notification && wp_nav->reached_wp_destination()) {
             send_notification = false;
             gcs().send_mission_item_reached_message(0);
@@ -87,344 +112,360 @@ void ModeGuided::run()
         break;
 
     case SubMode::Pos:
-        // run position controller
+        // 运行位置控制器
         pos_control_run();
         break;
 
     case SubMode::Accel:
+        // 运行加速度控制器
         accel_control_run();
         break;
 
     case SubMode::VelAccel:
+        // 运行速度/加速度控制器
         velaccel_control_run();
         break;
 
     case SubMode::PosVelAccel:
+        // 运行位置/速度/加速度控制器
         posvelaccel_control_run();
         break;
 
     case SubMode::Angle:
+        // 运行姿态控制器
         angle_control_run();
         break;
     }
  }
 
-// returns true if the Guided-mode-option is set (see GUID_OPTIONS)
+/// @brief 判断 GUID_OPTIONS 参数中的某个选项是否启用
 bool ModeGuided::option_is_enabled(Option option) const
 {
     return (copter.g2.guided_options.get() & (uint32_t)option) != 0;
 }
 
+/// @brief 判断当前解锁方式是否允许进入 Guided 模式并解锁
 bool ModeGuided::allows_arming(AP_Arming::Method method) const
 {
-    // always allow arming from the ground station or scripting
+    // 始终允许地面站或脚本发起的解锁
     if (AP_Arming::method_is_GCS(method) || method == AP_Arming::Method::SCRIPTING) {
         return true;
     }
 
-    // optionally allow arming from the transmitter
+    // 是否允许通过遥控器解锁由 GUID_OPTIONS 决定
     return option_is_enabled(Option::AllowArmingFromTX);
 };
 
 #if WEATHERVANE_ENABLED
+/// @brief 判断 Guided 模式是否允许迎风转向
 bool ModeGuided::allows_weathervaning() const
 {
     return option_is_enabled(Option::AllowWeatherVaning);
 }
 #endif
 
-// determine EKF reset handling method based on Guide submode
+/// @brief 根据 Guided 子模式决定 EKF 重置时的处理方式
+/// @return true 表示平滑移动位置目标，false 表示重置位置目标
 bool ModeGuided::move_vehicle_on_ekf_reset() const
 {
-        // call the correct auto controller
     switch (guided_mode) {
     case SubMode::TakeOff:
     case SubMode::Accel:
     case SubMode::VelAccel:
     case SubMode::Angle:
-        // these submodes have no absolute position target so we reset the position target
+        // 这些子模式没有绝对位置目标，因此重置位置目标
         return false;
     case SubMode::WP:
     case SubMode::Pos:
     case SubMode::PosVelAccel:
-        // these submodes have absolute position targets so we smoothly slew the target upon an ekf reset
+        // 这些子模式有绝对位置目标，EKF 重置时平滑移动目标
         return true;
     }
 
-    // should never reach here but just in case
+    // 理论上不会到达这里；默认返回 true
     return true;
 }
 
-// initialises position controller to implement take-off
-// takeoff_alt_m is interpreted as alt-above-home (in m) or alt-above-terrain if a rangefinder is available
+/// @brief 处理飞手发起的起飞命令
+/// @param takeoff_alt_m 目标高度；按相对 Home 或相对地形解释
+/// @return true 表示起飞命令已接受
 bool ModeGuided::do_user_takeoff_start_m(float takeoff_alt_m)
 {
-    // calculate target altitude and frame (either alt-above-ekf-origin or alt-above-terrain)
+    // 计算目标高度及其高度参考
     float alt_target_m;
     bool alt_target_terrain = false;
 #if AP_RANGEFINDER_ENABLED
     if (wp_nav->rangefinder_used_and_healthy() &&
         wp_nav->get_terrain_source() == AC_WPNav::TerrainSource::TERRAIN_FROM_RANGEFINDER &&
         takeoff_alt_m < copter.rangefinder.max_distance_orient(ROTATION_PITCH_270)) {
-        // can't takeoff downwards
+        // 不允许向下起飞
         if (takeoff_alt_m <= copter.rangefinder_state.alt_m) {
             return false;
         }
-        // provide target altitude as alt-above-terrain
+        // 使用相对地形高度
         alt_target_m = takeoff_alt_m;
         alt_target_terrain = true;
     } else
 #endif
     {
-        // interpret altitude as alt-above-home
+        // 将高度按相对 Home 高度解释
         Location target_loc = copter.current_loc;
         target_loc.set_alt_m(takeoff_alt_m, Location::AltFrame::ABOVE_HOME);
 
-        // provide target altitude as alt-above-ekf-origin
+        // 转换为相对 EKF 原点的高度
         if (!target_loc.get_alt_m(Location::AltFrame::ABOVE_ORIGIN, alt_target_m)) {
-            // this should never happen but we reject the command just in case
+            // 理论上不会失败，但失败时拒绝命令
             return false;
         }
     }
 
+    // 切换到起飞子模式
     guided_mode = SubMode::TakeOff;
 
-    // initialise yaw
+    // 初始化偏航控制
     auto_yaw.set_mode(AutoYaw::Mode::HOLD);
 
-    // clear i term when we're taking off
+    // 起飞时清除高度控制器积分
     pos_control->D_init_controller();
 
-    // initialise alt for WP_NAVALT_MIN and set completion alt
+    // 初始化自动起飞控制器的高度目标
     auto_takeoff.start_m(alt_target_m, alt_target_terrain);
 
-    // record takeoff has not completed
+    // 标记本次起飞尚未完成
     takeoff_complete = false;
 
     return true;
 }
 
-// initialise guided mode's waypoint navigation controller
+/// @brief 初始化 Guided 模式的航点导航控制器
 void ModeGuided::wp_control_start()
 {
-    // set to position control mode
+    // 切换到航点控制子模式
     guided_mode = SubMode::WP;
 
-    // initialise waypoint and spline controller
+    // 初始化航点和样条控制器
     wp_nav->wp_and_spline_init_m();
 
-    // initialise wpnav to stopping point
+    // 用当前位置的停止点初始化 WPNAV
     Vector3p stopping_point_ned_m;
     wp_nav->get_wp_stopping_point_NED_m(stopping_point_ned_m);
     if (!wp_nav->set_wp_destination_NED_m(stopping_point_ned_m, false)) {
-        // this should never happen because terrain data is not used
+        // 这里不使用地形数据，理论上不会失败
         INTERNAL_ERROR(AP_InternalError::error_t::flow_of_control);
     }
 
-    // initialise yaw
+    // 初始化偏航控制
     auto_yaw.set_mode_to_default(false);
 }
 
-// run guided mode's waypoint navigation controller
+/// @brief 运行 Guided 模式的航点导航控制器
 void ModeGuided::wp_control_run()
 {
-    // if not armed set throttle to zero and exit immediately
+    // 未解锁或已经落地时，将油门置零并立即返回
     if (is_disarmed_or_landed()) {
-        // do not spool down tradheli when on the ground with motor interlock enabled
+        // 传统直升机在地面且电机联锁启用时，不要停转旋翼
         make_safe_ground_handling(copter.is_tradheli() && motors->get_interlock());
         return;
     }
 
-    // set motors to full range
+    // 电机进入无限油门状态
     motors->set_desired_spool_state(AP_Motors::DesiredSpoolState::THROTTLE_UNLIMITED);
 
-    // run waypoint controller
+    // 运行航点控制器并更新地形失效保护状态
     copter.failsafe_terrain_set_status(wp_nav->update_wpnav());
 
-    // call z-axis position controller (wpnav should have already updated it's alt target)
+    // 运行垂直位置控制器，WPNAV 已经更新高度目标
     pos_control->D_update_controller();
 
-    // call attitude controller with auto yaw
+    // 根据推力向量和自动偏航目标驱动姿态控制器
     attitude_control->input_thrust_vector_heading(pos_control->get_thrust_vector(), auto_yaw.get_heading());
 }
 
-// initialise position controller
+/// @brief 初始化位置/速度/加速度控制器的公共部分
 void ModeGuided::pva_control_start()
 {
-    // initialise horizontal speed, acceleration
+    // 初始化水平速度和加速度限制
     pos_control->NE_set_max_speed_accel_m(wp_nav->get_default_speed_NE_ms(), wp_nav->get_wp_acceleration_mss());
     pos_control->NE_set_correction_speed_accel_m(wp_nav->get_default_speed_NE_ms(), wp_nav->get_wp_acceleration_mss());
 
-    // initialize vertical speeds and acceleration
+    // 初始化垂直速度和加速度限制
     pos_control->D_set_max_speed_accel_m(wp_nav->get_default_speed_down_ms(), wp_nav->get_default_speed_up_ms(), wp_nav->get_accel_D_mss());
     pos_control->D_set_correction_speed_accel_m(wp_nav->get_default_speed_down_ms(), wp_nav->get_default_speed_up_ms(), wp_nav->get_accel_D_mss());
 
-    // initialise velocity controller
+    // 初始化垂直和水平位置控制器
     pos_control->D_init_controller();
     pos_control->NE_init_controller();
 
-    // initialise yaw
+    // 初始化偏航控制
     auto_yaw.set_mode_to_default(false);
 
-    // initialise terrain alt
+    // 默认不使用相对地形高度
     guided_is_terrain_alt = false;
 }
 
-// initialise guided mode's position controller
+/// @brief 初始化 Guided 模式的位置控制器
 void ModeGuided::pos_control_start()
 {
-    // set to position control mode
+    // 切换到位置控制子模式
     guided_mode = SubMode::Pos;
 
-    // initialise position controller
+    // 初始化位置控制器
     pva_control_start();
 }
 
-// initialise guided mode's acceleration controller
+/// @brief 初始化 Guided 模式的加速度控制器
 void ModeGuided::accel_control_start()
 {
-    // set guided_mode to acceleration controller
+    // 切换到加速度控制子模式
     guided_mode = SubMode::Accel;
 
-    // initialise position controller
+    // 初始化位置控制器
     pva_control_start();
 }
 
-// initialise guided mode's velocity and acceleration controller
+/// @brief 初始化 Guided 模式的速度/加速度控制器
 void ModeGuided::velaccel_control_start()
 {
-    // set guided_mode to velocity and acceleration controller
+    // 切换到速度/加速度控制子模式
     guided_mode = SubMode::VelAccel;
 
-    // initialise position controller
+    // 初始化位置控制器
     pva_control_start();
 }
 
-// initialise guided mode's position, velocity and acceleration controller
+/// @brief 初始化 Guided 模式的位置/速度/加速度控制器
 void ModeGuided::posvelaccel_control_start()
 {
-    // set guided_mode to position, velocity and acceleration controller
+    // 切换到位置/速度/加速度控制子模式
     guided_mode = SubMode::PosVelAccel;
 
-    // initialise position controller
+    // 初始化位置控制器
     pva_control_start();
 }
 
+/// @brief 判断 Guided 模式是否正在起飞
 bool ModeGuided::is_taking_off() const
 {
     return guided_mode == SubMode::TakeOff && !takeoff_complete;
 }
 
+/// @brief 设置水平最大速度
 bool ModeGuided::set_speed_NE_ms(float speed_ne_ms)
 {
-    // initialise horizontal speed, acceleration
+    // 初始化水平速度和加速度限制
     pos_control->NE_set_max_speed_accel_m(speed_ne_ms, wp_nav->get_wp_acceleration_mss());
     pos_control->NE_set_correction_speed_accel_m(speed_ne_ms, wp_nav->get_wp_acceleration_mss());
     return true;
 }
 
+/// @brief 设置最大上升速度
 bool ModeGuided::set_speed_up_ms(float speed_up_ms)
 {
-    // initialize vertical speeds and acceleration
+    // 初始化垂直速度和加速度限制
     pos_control->D_set_max_speed_accel_m(wp_nav->get_default_speed_down_ms(), speed_up_ms, wp_nav->get_accel_D_mss());
     pos_control->D_set_correction_speed_accel_m(wp_nav->get_default_speed_down_ms(), speed_up_ms, wp_nav->get_accel_D_mss());
     return true;
 }
 
+/// @brief 设置最大下降速度
 bool ModeGuided::set_speed_down_ms(float speed_down_ms)
 {
-    // initialize vertical speeds and acceleration
+    // 初始化垂直速度和加速度限制
     pos_control->D_set_max_speed_accel_m(speed_down_ms, wp_nav->get_default_speed_up_ms(), wp_nav->get_accel_D_mss());
     pos_control->D_set_correction_speed_accel_m(speed_down_ms, wp_nav->get_default_speed_up_ms(), wp_nav->get_accel_D_mss());
     return true;
 }
 
-// initialise guided mode's angle controller
+/// @brief 初始化 Guided 模式的姿态控制器
 void ModeGuided::angle_control_start()
 {
-    // set guided_mode to velocity controller
+    // 切换到姿态控制子模式
     guided_mode = SubMode::Angle;
 
-    // set vertical speed and acceleration limits
+    // 设置垂直速度和加速度限制
     pos_control->D_set_max_speed_accel_m(wp_nav->get_default_speed_down_ms(), wp_nav->get_default_speed_up_ms(), wp_nav->get_accel_D_mss());
     pos_control->D_set_correction_speed_accel_m(wp_nav->get_default_speed_down_ms(), wp_nav->get_default_speed_up_ms(), wp_nav->get_accel_D_mss());
 
-    // initialise the vertical position controller
+    // 初始化垂直位置控制器
     if (!pos_control->D_is_active()) {
         pos_control->D_init_controller();
     }
 
-    // initialise targets
+    // 初始化姿态和角速度目标
     guided_angle_state.update_time_ms = millis();
     guided_angle_state.attitude_quat.from_euler(Vector3f{0.0, 0.0, attitude_control->get_att_target_euler_rad().z});
     guided_angle_state.ang_vel_body.zero();
     guided_angle_state.climb_rate_ms = 0.0f;
 }
 
-// set_pos_ned_m - sets guided mode's target pos_ned_m
-// Returns true if the fence is enabled and guided waypoint is within the fence
-// else return false if the waypoint is outside the fence
+/// @brief 设置 Guided 模式的位置目标
+/// @param pos_ned_m 目标位置，NED 坐标系，单位 m
+/// @param use_yaw 是否使用偏航角目标
+/// @param yaw_rad 偏航角目标，单位 rad
+/// @param use_yaw_rate 是否使用偏航角速度目标
+/// @param yaw_rate_rads 偏航角速度目标，单位 rad/s
+/// @param relative_yaw 偏航角是否相对当前值
+/// @param is_terrain_alt 高度是否相对地形
+/// @return true 表示目标设置成功
 bool ModeGuided::set_pos_NED_m(const Vector3p& pos_ned_m, bool use_yaw, float yaw_rad, bool use_yaw_rate, float yaw_rate_rads, bool relative_yaw, bool is_terrain_alt)
 {
 #if AP_FENCE_ENABLED
-    // reject destination if outside the fence
+    // 目标位置超出围栏时拒绝
     const Location dest_loc = Location::from_ekf_offset_NED_m(pos_ned_m, is_terrain_alt ? Location::AltFrame::ABOVE_TERRAIN : Location::AltFrame::ABOVE_ORIGIN);
     if (!copter.fence.check_destination_within_fence(dest_loc)) {
         LOGGER_WRITE_ERROR(LogErrorSubsystem::NAVIGATION, LogErrorCode::DEST_OUTSIDE_FENCE);
-        // failure is propagated to GCS with NAK
+        // 失败会通过 NAK 返回给地面站
         return false;
     }
 #endif
 
-    // if configured to use wpnav for position control
+    // 如果使用 WPNAV 进行位置控制
     if (use_wpnav_for_position_control()) {
-        // ensure we are in position control mode
+        // 确保进入航点控制子模式
         if (guided_mode != SubMode::WP) {
             wp_control_start();
         }
 
-        // set yaw state
+        // 设置偏航状态
         set_yaw_state_rad(use_yaw, yaw_rad, use_yaw_rate, yaw_rate_rads, relative_yaw);
 
-        // no need to check return status because terrain data is not used
+        // 由于不使用地形数据，这里不需要检查返回值
         wp_nav->set_wp_destination_NED_m(pos_ned_m, is_terrain_alt);
 
 #if HAL_LOGGING_ENABLED
-        // log target
+        // 记录目标位置
         copter.Log_Write_Guided_Position_Target(guided_mode, pos_ned_m, is_terrain_alt, Vector3f(), Vector3f());
 #endif
         send_notification = true;
         return true;
     }
 
-    // if configured to use position controller for position control
-    // ensure we are in position control mode
+    // 使用位置控制器时，确保进入位置控制子模式
     if (guided_mode != SubMode::Pos) {
         pos_control_start();
     }
 
-    // initialise terrain following if needed
+    // 需要时初始化地形跟随
     if (is_terrain_alt) {
-        // get current alt above terrain
+        // 获取当前相对地形的高度
         float terrain_d_m;
         if (!wp_nav->get_terrain_D_m(terrain_d_m)) {
-            // if we don't have terrain altitude then stop
+            // 没有地形高度数据时，先停止
             hold_position();
             return false;
         }
-        // convert origin to alt-above-terrain if necessary
+        // 目标变为相对地形高度时，转换高度参考
         if (!guided_is_terrain_alt) {
-            // new destination is alt-above-terrain, previous destination was alt-above-ekf-origin
             pos_control->init_pos_terrain_D_m(terrain_d_m);
         }
     } else {
         pos_control->init_pos_terrain_D_m(0.0);
     }
 
-    // set yaw state
+    // 设置偏航状态
     set_yaw_state_rad(use_yaw, yaw_rad, use_yaw_rate, yaw_rate_rads, relative_yaw);
 
-    // set position target and zero velocity and acceleration
+    // 设置位置目标，同时清零速度和加速度目标
     guided_pos_target_ned_m = pos_ned_m;
     guided_is_terrain_alt = is_terrain_alt;
     guided_vel_target_ned_ms.zero();
@@ -432,7 +473,7 @@ bool ModeGuided::set_pos_NED_m(const Vector3p& pos_ned_m, bool use_yaw, float ya
     update_time_ms = millis();
 
 #if HAL_LOGGING_ENABLED
-    // log target
+    // 记录目标位置
     copter.Log_Write_Guided_Position_Target(guided_mode, guided_pos_target_ned_m, guided_is_terrain_alt, guided_vel_target_ned_ms, guided_accel_target_ned_mss);
 #endif
 
@@ -441,12 +482,17 @@ bool ModeGuided::set_pos_NED_m(const Vector3p& pos_ned_m, bool use_yaw, float ya
     return true;
 }
 
+/// @brief 返回 Guided 模式的航点目标
+/// @param destination 输出目标位置
+/// @return true 表示有有效的航点目标
 bool ModeGuided::get_wp(Location& destination) const
 {
     switch (guided_mode) {
     case SubMode::WP:
+        // 航点子模式直接读取 WPNAV 目标
         return wp_nav->get_oa_wp_destination(destination);
     case SubMode::Pos:
+        // 位置子模式使用内部保存的位置目标
         destination = Location::from_ekf_offset_NED_m(guided_pos_target_ned_m, guided_is_terrain_alt ? Location::AltFrame::ABOVE_TERRAIN : Location::AltFrame::ABOVE_ORIGIN);
         return true;
     case SubMode::Angle:
@@ -454,45 +500,43 @@ bool ModeGuided::get_wp(Location& destination) const
     case SubMode::Accel:
     case SubMode::VelAccel:
     case SubMode::PosVelAccel:
+        // 这些子模式没有可报告的位置目标
         break;
     }
 
     return false;
 }
 
-// sets guided mode's target from a Location object
-// returns false if destination could not be set (probably caused by missing terrain data)
-// or if the fence is enabled and guided waypoint is outside the fence
+/// @brief 使用 Location 对象设置 Guided 模式的目标
+/// @return 设置失败（例如地形数据缺失或目标在围栏外）时返回 false
 bool ModeGuided::set_destination(const Location& dest_loc, bool use_yaw, float yaw_rad, bool use_yaw_rate, float yaw_rate_rads, bool relative_yaw)
 {
 #if AP_FENCE_ENABLED
-    // reject destination outside the fence.
-    // Note: there is a danger that a target specified as a terrain altitude might not be checked if the conversion to alt-above-home fails
+    // 如果目标在围栏外则拒绝
+    // 注意：以地形高度给出的目标，如果无法转换到相对 Home 高度，可能无法检查
     if (!copter.fence.check_destination_within_fence(dest_loc)) {
         LOGGER_WRITE_ERROR(LogErrorSubsystem::NAVIGATION, LogErrorCode::DEST_OUTSIDE_FENCE);
-        // failure is propagated to GCS with NAK
         return false;
     }
 #endif
 
-    // if using wpnav for position control
+    // 使用 WPNAV 进行位置控制
     if (use_wpnav_for_position_control()) {
         if (guided_mode != SubMode::WP) {
             wp_control_start();
         }
 
         if (!wp_nav->set_wp_destination_loc(dest_loc)) {
-            // failure to set destination can only be because of missing terrain data
+            // 设置目标失败通常是因为缺少地形数据
             LOGGER_WRITE_ERROR(LogErrorSubsystem::NAVIGATION, LogErrorCode::FAILED_TO_SET_DESTINATION);
-            // failure is propagated to GCS with NAK
             return false;
         }
 
-        // set yaw state
+        // 设置偏航状态
         set_yaw_state_rad(use_yaw, yaw_rad, use_yaw_rate, yaw_rate_rads, relative_yaw);
 
 #if HAL_LOGGING_ENABLED
-        // log target
+        // 记录目标位置
         copter.Log_Write_Guided_Position_Target(guided_mode, Vector3p(dest_loc.lat, dest_loc.lng, dest_loc.alt), (dest_loc.get_alt_frame() == Location::AltFrame::ABOVE_TERRAIN), Vector3f(), Vector3f());
 #endif
 
@@ -500,34 +544,32 @@ bool ModeGuided::set_destination(const Location& dest_loc, bool use_yaw, float y
         return true;
     }
 
-    // set position target and zero velocity and acceleration
+    // 将 Location 转换为 NED 位置目标
     Vector3p pos_target_ned_m;
     bool is_terrain_alt;
     if (!wp_nav->get_vector_NED_m(dest_loc, pos_target_ned_m, is_terrain_alt)) {
         return false;
     }
 
-    // if configured to use position controller for position control
-    // ensure we are in position control mode
+    // 使用位置控制器时，确保进入位置控制子模式
     if (guided_mode != SubMode::Pos) {
         pos_control_start();
     }
 
-    // set yaw state
+    // 设置偏航状态
     set_yaw_state_rad(use_yaw, yaw_rad, use_yaw_rate, yaw_rate_rads, relative_yaw);
 
-    // initialise terrain following if needed
+    // 需要时初始化地形跟随
     if (is_terrain_alt) {
-        // get current alt above terrain
+        // 获取当前相对地形的高度
         float terrain_d_m;
         if (!wp_nav->get_terrain_D_m(terrain_d_m)) {
-            // if we don't have terrain altitude then stop
+            // 没有地形高度数据时，先停止
             hold_position();
             return false;
         }
-        // convert origin to alt-above-terrain if necessary
+        // 目标变为相对地形高度时，转换高度参考
         if (!guided_is_terrain_alt) {
-            // new destination is alt-above-terrain, previous destination was alt-above-ekf-origin
             pos_control->init_pos_terrain_D_m(terrain_d_m);
         }
     } else {
@@ -540,7 +582,7 @@ bool ModeGuided::set_destination(const Location& dest_loc, bool use_yaw, float y
     guided_accel_target_ned_mss.zero();
     update_time_ms = millis();
 
-    // log target
+    // 记录目标位置
 #if HAL_LOGGING_ENABLED
     copter.Log_Write_Guided_Position_Target(guided_mode, Vector3p(dest_loc.lat, dest_loc.lng, dest_loc.alt), guided_is_terrain_alt, guided_vel_target_ned_ms, guided_accel_target_ned_mss);
 #endif
@@ -550,18 +592,18 @@ bool ModeGuided::set_destination(const Location& dest_loc, bool use_yaw, float y
     return true;
 }
 
-// set_vel_accel_NED_m - sets guided mode's target velocity and acceleration
+/// @brief 设置 Guided 模式的加速度目标
 void ModeGuided::set_accel_NED_mss(const Vector3f& accel_ned_mss, bool use_yaw, float yaw_rad, bool use_yaw_rate, float yaw_rate_rads, bool relative_yaw, bool log_request)
 {
-    // check we are in acceleration control mode
+    // 确保进入加速度控制子模式
     if (guided_mode != SubMode::Accel) {
         accel_control_start();
     }
 
-    // set yaw state
+    // 设置偏航状态
     set_yaw_state_rad(use_yaw, yaw_rad, use_yaw_rate, yaw_rate_rads, relative_yaw);
 
-    // set velocity and acceleration targets and zero position
+    // 设置加速度目标，同时清零位置和速度目标
     guided_pos_target_ned_m.zero();
     guided_is_terrain_alt = false;
     guided_vel_target_ned_ms.zero();
@@ -569,31 +611,31 @@ void ModeGuided::set_accel_NED_mss(const Vector3f& accel_ned_mss, bool use_yaw, 
     update_time_ms = millis();
 
 #if HAL_LOGGING_ENABLED
-    // log target
+    // 按请求记录目标
     if (log_request) {
         copter.Log_Write_Guided_Position_Target(guided_mode, guided_pos_target_ned_m, guided_is_terrain_alt, guided_vel_target_ned_ms, guided_accel_target_ned_mss);
     }
 #endif
 }
 
-// set_vel_NED_ms - sets guided mode's target velocity
+/// @brief 设置 Guided 模式的速度目标
 void ModeGuided::set_vel_NED_ms(const Vector3f& vel_ned_ms, bool use_yaw, float yaw_rad, bool use_yaw_rate, float yaw_rate_rads, bool relative_yaw, bool log_request)
 {
     set_vel_accel_NED_m(vel_ned_ms, Vector3f(), use_yaw, yaw_rad, use_yaw_rate, yaw_rate_rads, relative_yaw, log_request);
 }
 
-// set_vel_accel_NED_m - sets guided mode's target velocity and acceleration
+/// @brief 设置 Guided 模式的速度和加速度目标
 void ModeGuided::set_vel_accel_NED_m(const Vector3f& vel_ned_ms, const Vector3f& accel_ned_mss, bool use_yaw, float yaw_rad, bool use_yaw_rate, float yaw_rate_rads, bool relative_yaw, bool log_request)
 {
-    // check we are in velocity and acceleration control mode
+    // 确保进入速度/加速度控制子模式
     if (guided_mode != SubMode::VelAccel) {
         velaccel_control_start();
     }
 
-    // set yaw state
+    // 设置偏航状态
     set_yaw_state_rad(use_yaw, yaw_rad, use_yaw_rate, yaw_rate_rads, relative_yaw);
 
-    // set velocity and acceleration targets and zero position
+    // 设置速度和加速度目标，同时清零位置目标
     guided_pos_target_ned_m.zero();
     guided_is_terrain_alt = false;
     guided_vel_target_ned_ms = vel_ned_ms;
@@ -601,38 +643,37 @@ void ModeGuided::set_vel_accel_NED_m(const Vector3f& vel_ned_ms, const Vector3f&
     update_time_ms = millis();
 
 #if HAL_LOGGING_ENABLED
-    // log target
+    // 按请求记录目标
     if (log_request) {
         copter.Log_Write_Guided_Position_Target(guided_mode, guided_pos_target_ned_m, guided_is_terrain_alt, guided_vel_target_ned_ms, guided_accel_target_ned_mss);
     }
 #endif
 }
 
-// set guided mode position and velocity target
+/// @brief 设置 Guided 模式的位置和速度目标
 bool ModeGuided::set_pos_vel_NED_m(const Vector3p& pos_ned_m, const Vector3f& vel_ned_ms, bool use_yaw, float yaw_rad, bool use_yaw_rate, float yaw_rate_rads, bool relative_yaw)
 {
     return set_pos_vel_accel_NED_m(pos_ned_m, vel_ned_ms, Vector3f(), use_yaw, yaw_rad, use_yaw_rate, yaw_rate_rads, relative_yaw);
 }
 
-// set_pos_vel_accel_NED_m - set guided mode position, velocity and acceleration target
+/// @brief 设置 Guided 模式的位置、速度和加速度目标
 bool ModeGuided::set_pos_vel_accel_NED_m(const Vector3p& pos_ned_m, const Vector3f& vel_ned_ms, const Vector3f& accel_ned_mss, bool use_yaw, float yaw_rad, bool use_yaw_rate, float yaw_rate_rads, bool relative_yaw)
 {
 #if AP_FENCE_ENABLED
-    // reject destination if outside the fence
+    // 目标位置超出围栏时拒绝
     const Location dest_loc = Location::from_ekf_offset_NED_m(pos_ned_m, Location::AltFrame::ABOVE_ORIGIN);
     if (!copter.fence.check_destination_within_fence(dest_loc)) {
         LOGGER_WRITE_ERROR(LogErrorSubsystem::NAVIGATION, LogErrorCode::DEST_OUTSIDE_FENCE);
-        // failure is propagated to GCS with NAK
         return false;
     }
 #endif
 
-    // check we are in position, velocity and acceleration control mode
+    // 确保进入位置/速度/加速度控制子模式
     if (guided_mode != SubMode::PosVelAccel) {
         posvelaccel_control_start();
     }
 
-    // set yaw state
+    // 设置偏航状态
     set_yaw_state_rad(use_yaw, yaw_rad, use_yaw_rate, yaw_rate_rads, relative_yaw);
 
     update_time_ms = millis();
@@ -642,50 +683,48 @@ bool ModeGuided::set_pos_vel_accel_NED_m(const Vector3p& pos_ned_m, const Vector
     guided_accel_target_ned_mss = accel_ned_mss;
 
 #if HAL_LOGGING_ENABLED
-    // log target
+    // 记录目标
     copter.Log_Write_Guided_Position_Target(guided_mode, guided_pos_target_ned_m, guided_is_terrain_alt, guided_vel_target_ned_ms, guided_accel_target_ned_mss);
 #endif
     return true;
 }
 
-// returns true if GUIDED_OPTIONS param suggests SET_ATTITUDE_TARGET's "thrust" field should be interpreted as thrust instead of climb rate
+/// @brief 判断 SET_ATTITUDE_TARGET 的 thrust 字段是否按推力解释
 bool ModeGuided::set_attitude_target_provides_thrust() const
 {
     return option_is_enabled(Option::SetAttitudeTarget_ThrustAsThrust);
 }
 
-// returns true if GUIDED_OPTIONS param specifies position should be controlled (when velocity and/or acceleration control is active)
+/// @brief 判断速度/加速度控制时是否同时稳定水平位置
 bool ModeGuided::stabilizing_pos_NE() const
 {
     return !option_is_enabled(Option::DoNotStabilizePositionXY);
 }
 
-// returns true if GUIDED_OPTIONS param specifies velocity should  be controlled (when acceleration control is active)
+/// @brief 判断加速度控制时是否同时稳定水平速度
 bool ModeGuided::stabilizing_vel_NE() const
 {
     return !option_is_enabled(Option::DoNotStabilizeVelocityXY);
 }
 
-// returns true if GUIDED_OPTIONS param specifies waypoint navigation should be used for position control (allow path planning to be used but updates must be slower)
+/// @brief 判断是否使用 WPNAV 进行位置控制
 bool ModeGuided::use_wpnav_for_position_control() const
 {
     return option_is_enabled(Option::WPNavUsedForPosControl);
 }
 
-// Sets guided's angular target submode: Using a rotation quaternion, angular velocity, and climbrate or thrust (depends on user option)
-// attitude_quat: IF zero: ang_vel_body (body frame angular velocity) must be provided even if all zeroes
-//                IF non-zero: attitude_control is performed using both the attitude quaternion and body frame angular velocity
-// ang_vel_body: body frame angular velocity (rad/s)
-// climb_rate_ms_or_thrust: represents either the climb_rate (m/s) or thrust scaled from [0, 1], unitless
-// use_thrust: IF true: climb_rate_ms_or_thrust represents thrust
-//             IF false: climb_rate_ms_or_thrust represents climb_rate (m/s)
+/// @brief 设置 Guided 模式的姿态目标
+/// @param attitude_quat 姿态四元数；为零时仅使用角速度目标
+/// @param ang_vel_body 机体坐标系角速度，单位 rad/s
+/// @param climb_rate_ms_or_thrust 爬升率（m/s）或归一化推力
+/// @param use_thrust true 表示按推力解释，false 表示按爬升率解释
 void ModeGuided::set_angle(const Quaternion &attitude_quat, const Vector3f &ang_vel_body, float climb_rate_ms_or_thrust, bool use_thrust)
 {
-    // check we are in velocity control mode
+    // 确保进入姿态控制子模式
     if (guided_mode != SubMode::Angle) {
         angle_control_start();
     } else if (!use_thrust && guided_angle_state.use_thrust) {
-        // Already angle control but changing from thrust to climb rate
+        // 已经处于姿态控制，但从推力模式切换到爬升率模式
         pos_control->D_init_controller();
     }
 
@@ -703,95 +742,95 @@ void ModeGuided::set_angle(const Quaternion &attitude_quat, const Vector3f &ang_
 
     guided_angle_state.update_time_ms = millis();
 
-    // convert quaternion to euler angles
+    // 将四元数转换为欧拉角，用于日志记录
     float roll_rad, pitch_rad, yaw_rad;
     attitude_quat.to_euler(roll_rad, pitch_rad, yaw_rad);
 
 #if HAL_LOGGING_ENABLED
-    // log target
+    // 记录姿态目标
     copter.Log_Write_Guided_Attitude_Target(guided_mode, roll_rad, pitch_rad, yaw_rad, ang_vel_body, guided_angle_state.thrust_norm, guided_angle_state.climb_rate_ms);
 #endif
 }
 
-// takeoff_run - takeoff in guided mode
-//      called by guided_run at 100hz or more
+/// @brief 运行 Guided 模式的自动起飞控制器
 void ModeGuided::takeoff_run()
 {
     auto_takeoff.run();
+    // 起飞完成时记录状态并执行后续动作
     if (auto_takeoff.complete && !takeoff_complete) {
         takeoff_complete = true;
 #if AP_FENCE_ENABLED
+        // 起飞后自动启用围栏
         copter.fence.auto_enable_fence_after_takeoff();
 #endif
 #if AP_LANDINGGEAR_ENABLED
-        // optionally retract landing gear
+        // 起飞后收起起落架
         copter.landinggear.retract_after_takeoff();
 #endif
     }
 }
 
-// pos_control_run - runs the guided position controller
-// called from guided_run
+/// @brief 运行 Guided 模式的位置控制器
 void ModeGuided::pos_control_run()
 {
-    // if not armed set throttle to zero and exit immediately
+    // 未解锁或已经落地时，将油门置零并立即返回
     if (is_disarmed_or_landed()) {
-        // do not spool down tradheli when on the ground with motor interlock enabled
+        // 传统直升机在地面且电机联锁启用时，不要停转旋翼
         make_safe_ground_handling(copter.is_tradheli() && motors->get_interlock());
         return;
     }
 
-    // calculate terrain adjustments
+    // 计算地形高度调整
     float terrain_d_m = 0.0f;
     if (guided_is_terrain_alt && !wp_nav->get_terrain_D_m(terrain_d_m)) {
-        // failure to set destination can only be because of missing terrain data
+        // 缺少地形数据时触发地形失效保护
         copter.failsafe_terrain_on_event();
         return;
     }
 
-    // set motors to full range
+    // 电机进入无限油门状态
     motors->set_desired_spool_state(AP_Motors::DesiredSpoolState::THROTTLE_UNLIMITED);
 
-    // send position and velocity targets to position controller
+    // 位置模式下速度和加速度目标保持为零
     guided_accel_target_ned_mss.zero();
     guided_vel_target_ned_ms.zero();
 
-    // stop rotating if no updates received within timeout_ms
+    // 如果超过超时时间没有收到目标更新，停止偏航旋转
     if (millis() - update_time_ms > get_timeout_ms()) {
         if ((auto_yaw.mode() == AutoYaw::Mode::RATE) || (auto_yaw.mode() == AutoYaw::Mode::ANGLE_RATE)) {
             auto_yaw.set_mode(AutoYaw::Mode::HOLD);
         }
     }
 
-    float terrain_margin_m = 0.0; // Vertical buffer size in m
+    // 相对地形高度时，限制地形安全余量
+    float terrain_margin_m = 0.0f;
     if (guided_is_terrain_alt) {
         terrain_margin_m = MIN(copter.wp_nav->get_terrain_margin_m(), 0.5 * fabsF(guided_pos_target_ned_m.z));
     }
     pos_control->input_pos_NED_m(guided_pos_target_ned_m, terrain_d_m, terrain_margin_m);
 
-    // run position controllers
+    // 运行水平/垂直位置控制器
     pos_control->NE_update_controller();
     pos_control->D_update_controller();
 
-    // call attitude controller with auto yaw
+    // 根据推力向量和自动偏航目标驱动姿态控制器
     attitude_control->input_thrust_vector_heading(pos_control->get_thrust_vector(), auto_yaw.get_heading());
 }
 
-// velaccel_control_run - runs the guided velocity controller
-// called from guided_run
+/// @brief 运行 Guided 模式的加速度控制器
 void ModeGuided::accel_control_run()
 {
-    // if not armed set throttle to zero and exit immediately
+    // 未解锁或已经落地时，将油门置零并立即返回
     if (is_disarmed_or_landed()) {
-        // do not spool down tradheli when on the ground with motor interlock enabled
+        // 传统直升机在地面且电机联锁启用时，不要停转旋翼
         make_safe_ground_handling(copter.is_tradheli() && motors->get_interlock());
         return;
     }
 
-    // set motors to full range
+    // 电机进入无限油门状态
     motors->set_desired_spool_state(AP_Motors::DesiredSpoolState::THROTTLE_UNLIMITED);
 
-    // set velocity to zero and stop rotating if no updates received for 3 seconds
+    // 如果超过超时时间没有收到目标更新，清零速度和加速度目标
     uint32_t tnow = millis();
     if (tnow - update_time_ms > get_timeout_ms()) {
         guided_vel_target_ned_ms.zero();
@@ -802,41 +841,40 @@ void ModeGuided::accel_control_run()
         pos_control->input_vel_accel_NE_m(guided_vel_target_ned_ms.xy(), guided_accel_target_ned_mss.xy(), false);
         pos_control->input_vel_accel_D_m(guided_vel_target_ned_ms.z, guided_accel_target_ned_mss.z, false);
     } else {
-        // update position controller with new target
+        // 用新的加速度目标更新位置控制器
         pos_control->input_accel_NE_m(guided_accel_target_ned_mss.xy());
         if (!stabilizing_vel_NE()) {
-            // set position and velocity errors to zero
+            // 不稳定速度时，清除水平和垂直速度误差
             pos_control->NE_stop_vel_stabilisation();
         } else if (!stabilizing_pos_NE()) {
-            // set position errors to zero
+            // 不处理位置误差时，清除水平位置误差
             pos_control->NE_stop_pos_stabilisation();
         }
         pos_control->input_accel_D_m(guided_accel_target_ned_mss.z);
     }
 
-    // call velocity controller which includes z axis controller
+    // 运行速度控制器（包含垂直轴控制）
     pos_control->NE_update_controller();
     pos_control->D_update_controller();
 
-    // call attitude controller with auto yaw
+    // 根据推力向量和自动偏航目标驱动姿态控制器
     attitude_control->input_thrust_vector_heading(pos_control->get_thrust_vector(), auto_yaw.get_heading());
 }
 
-// velaccel_control_run - runs the guided velocity and acceleration controller
-// called from guided_run
+/// @brief 运行 Guided 模式的速度/加速度控制器
 void ModeGuided::velaccel_control_run()
 {
-    // if not armed set throttle to zero and exit immediately
+    // 未解锁或已经落地时，将油门置零并立即返回
     if (is_disarmed_or_landed()) {
-        // do not spool down tradheli when on the ground with motor interlock enabled
+        // 传统直升机在地面且电机联锁启用时，不要停转旋翼
         make_safe_ground_handling(copter.is_tradheli() && motors->get_interlock());
         return;
     }
 
-    // set motors to full range
+    // 电机进入无限油门状态
     motors->set_desired_spool_state(AP_Motors::DesiredSpoolState::THROTTLE_UNLIMITED);
 
-    // set velocity to zero and stop rotating if no updates received for 3 seconds
+    // 如果超过超时时间没有收到目标更新，清零速度和加速度目标
     uint32_t tnow = millis();
     if (tnow - update_time_ms > get_timeout_ms()) {
         guided_vel_target_ned_ms.zero();
@@ -848,80 +886,78 @@ void ModeGuided::velaccel_control_run()
 
     bool do_avoid = false;
 #if AP_AVOIDANCE_ENABLED
-    // limit the velocity for obstacle/fence avoidance
+    // 根据避障和围栏限制速度
     copter.avoid.adjust_velocity_NED_m(guided_vel_target_ned_ms, pos_control->NE_get_pos_p().kP(), pos_control->NE_get_max_accel_mss(), pos_control->D_get_pos_p().kP(), pos_control->D_get_max_accel_mss(), G_Dt);
     do_avoid = copter.avoid.limits_active();
 #endif
 
-    // update position controller with new target
+    // 用新的目标更新位置控制器
 
     if (!stabilizing_vel_NE() && !do_avoid) {
-        // set the current commanded xy vel to the desired vel
+        // 不进行速度稳定时，将当前指令速度作为目标
         guided_vel_target_ned_ms.xy() = pos_control->get_vel_desired_NED_ms().xy();
     }
     pos_control->input_vel_accel_NE_m(guided_vel_target_ned_ms.xy(), guided_accel_target_ned_mss.xy(), false);
     if (!stabilizing_vel_NE() && !do_avoid) {
-        // set position and velocity errors to zero
+        // 清除速度稳定误差
         pos_control->NE_stop_vel_stabilisation();
     } else if (!stabilizing_pos_NE() && !do_avoid) {
-        // set position errors to zero
+        // 清除位置稳定误差
         pos_control->NE_stop_pos_stabilisation();
     }
     pos_control->input_vel_accel_D_m(guided_vel_target_ned_ms.z, guided_accel_target_ned_mss.z, false);
 
-    // call velocity controller which includes z axis controller
+    // 运行速度控制器（包含垂直轴控制）
     pos_control->NE_update_controller();
     pos_control->D_update_controller();
 
-    // call attitude controller with auto yaw
+    // 根据推力向量和自动偏航目标驱动姿态控制器
     attitude_control->input_thrust_vector_heading(pos_control->get_thrust_vector(), auto_yaw.get_heading());
 }
 
-// pause_control_run - runs the guided mode pause controller
-// called from guided_run
+/// @brief 运行 Guided 模式的暂停控制器
 void ModeGuided::pause_control_run()
 {
-    // if not armed set throttle to zero and exit immediately
+    // 未解锁或已经落地时，将油门置零并立即返回
     if (is_disarmed_or_landed()) {
-        // do not spool down tradheli when on the ground with motor interlock enabled
+        // 传统直升机在地面且电机联锁启用时，不要停转旋翼
         make_safe_ground_handling(copter.is_tradheli() && motors->get_interlock());
         return;
     }
 
-    // set motors to full range
+    // 电机进入无限油门状态
     motors->set_desired_spool_state(AP_Motors::DesiredSpoolState::THROTTLE_UNLIMITED);
 
-    // set the horizontal velocity and acceleration targets to zero
+    // 水平速度和加速度目标置零
     Vector2f vel_xy_zero, accel_xy_zero;
     pos_control->input_vel_accel_NE_m(vel_xy_zero, accel_xy_zero, false);
 
-    // set the vertical velocity and acceleration targets to zero
+    // 垂直速度和加速度目标置零
     float vel_d_zero = 0.0;
     pos_control->input_vel_accel_D_m(vel_d_zero, 0.0, false);
 
-    // call velocity controller which includes z axis controller
+    // 运行速度控制器（包含垂直轴控制）
     pos_control->NE_update_controller();
     pos_control->D_update_controller();
 
-    // call attitude controller
+    // 保持推力向量并让偏航角速度为零
     attitude_control->input_thrust_vector_rate_heading_rads(pos_control->get_thrust_vector(), 0.0);
 }
 
-// posvelaccel_control_run - runs the guided position, velocity and acceleration controller
-// called from guided_run
+/// @brief 运行 Guided 模式的位置/速度/加速度控制器
 void ModeGuided::posvelaccel_control_run()
 {
-    // if not armed set throttle to zero and exit immediately
+    // 未解锁或已经落地时，将油门置零并立即返回
     if (is_disarmed_or_landed()) {
-        // do not spool down tradheli when on the ground with motor interlock enabled
+        // 传统直升机在地面且电机联锁启用时，不要停转旋翼
         make_safe_ground_handling(copter.is_tradheli() && motors->get_interlock());
         return;
     }
 
-    // set motors to full range
+    // 电机进入无限油门状态
     motors->set_desired_spool_state(AP_Motors::DesiredSpoolState::THROTTLE_UNLIMITED);
 
-    // set velocity to zero and stop rotating if no updates received for 3 seconds
+    // 如果超过超时时间没有收到目标更新，清零速度和加速度目标
     uint32_t tnow = millis();
     if (tnow - update_time_ms > get_timeout_ms()) {
         guided_vel_target_ned_ms.zero();
@@ -931,25 +967,25 @@ void ModeGuided::posvelaccel_control_run()
         }
     }
 
-    // send position and velocity targets to position controller
+    // 将位置和速度目标交给位置控制器
     if (!stabilizing_vel_NE()) {
-        // set the current commanded xy pos to the target pos and xy vel to the desired vel
+        // 不进行速度稳定时，保留当前指令位置和目标速度
         guided_pos_target_ned_m.xy() = pos_control->get_pos_desired_NED_m().xy();
         guided_vel_target_ned_ms.xy() = pos_control->get_vel_desired_NED_ms().xy();
     } else if (!stabilizing_pos_NE()) {
-        // set the current commanded xy pos to the target pos
+        // 不进行位置稳定时，保留当前指令位置
         guided_pos_target_ned_m.xy() = pos_control->get_pos_desired_NED_m().xy();
     }
     pos_control->input_pos_vel_accel_NE_m(guided_pos_target_ned_m.xy(), guided_vel_target_ned_ms.xy(), guided_accel_target_ned_mss.xy(), false);
     if (!stabilizing_vel_NE()) {
-        // set position and velocity errors to zero
+        // 清除速度稳定误差
         pos_control->NE_stop_vel_stabilisation();
     } else if (!stabilizing_pos_NE()) {
-        // set position errors to zero
+        // 清除位置稳定误差
         pos_control->NE_stop_pos_stabilisation();
     }
 
-    // guided_pos_target z-axis should never be a terrain altitude
+    // 该子模式的高度目标不应使用相对地形高度
     if (guided_is_terrain_alt) {
         INTERNAL_ERROR(AP_InternalError::error_t::flow_of_control);
     }
@@ -958,55 +994,54 @@ void ModeGuided::posvelaccel_control_run()
     pos_control->input_pos_vel_accel_D_m(pz, guided_vel_target_ned_ms.z, guided_accel_target_ned_mss.z, false);
     guided_pos_target_ned_m.z = pz;
 
-    // run position controllers
+    // 运行水平/垂直位置控制器
     pos_control->NE_update_controller();
     pos_control->D_update_controller();
 
-    // call attitude controller with auto yaw
+    // 根据推力向量和自动偏航目标驱动姿态控制器
     attitude_control->input_thrust_vector_heading(pos_control->get_thrust_vector(), auto_yaw.get_heading());
 }
 
-// angle_control_run - runs the guided angle controller
-// called from guided_run
+/// @brief 运行 Guided 模式的姿态控制器
 void ModeGuided::angle_control_run()
 {
     float climb_rate_ms = 0.0f;
     if (!guided_angle_state.use_thrust) {
-        // constrain climb rate
+        // 限制爬升率
         climb_rate_ms = constrain_float(guided_angle_state.climb_rate_ms, -wp_nav->get_default_speed_down_ms(), wp_nav->get_default_speed_up_ms());
 
-        // get avoidance adjusted climb rate
+        // 根据避障系统调整爬升率
         climb_rate_ms = get_avoidance_adjusted_climbrate_ms(climb_rate_ms);
     }
 
-    // check for timeout - set lean angles and climb rate to zero if no updates received for 3 seconds
+    // 如果超过超时时间没有收到目标更新，清零姿态、角速度和爬升率
     uint32_t tnow = millis();
     if (tnow - guided_angle_state.update_time_ms > get_timeout_ms()) {
         guided_angle_state.attitude_quat.from_euler(Vector3f{0.0, 0.0, attitude_control->get_att_target_euler_rad().z});
         guided_angle_state.ang_vel_body.zero();
         climb_rate_ms = 0.0f;
         if (guided_angle_state.use_thrust) {
-            // initialise vertical velocity controller
+            // 切换回爬升率控制时，重新初始化垂直控制器
             pos_control->D_init_controller();
             guided_angle_state.use_thrust = false;
         }
     }
 
-    // interpret positive climb rate or thrust as triggering take-off
+    // 正爬升率或正推力视为起飞请求
     const bool positive_thrust_or_climbrate = is_positive(guided_angle_state.use_thrust ? guided_angle_state.thrust_norm : climb_rate_ms);
     if (motors->armed() && positive_thrust_or_climbrate) {
         copter.set_auto_armed(true);
     }
 
-    // if not armed set throttle to zero and exit immediately
+    // 未解锁、未自动解锁，或已落地但没有正推力/爬升率时，进入安全地面处理
     if (!motors->armed() || !copter.ap.auto_armed || (copter.ap.land_complete && !positive_thrust_or_climbrate)) {
-        // do not spool down tradheli when on the ground with motor interlock enabled
+        // 传统直升机在地面且电机联锁启用时，不要停转旋翼
         make_safe_ground_handling(copter.is_tradheli() && motors->get_interlock());
         return;
     }
 
-    // TODO: use get_alt_hold_state_D_ms
-    // landed with positive desired climb rate or thrust, takeoff
+    // TODO: 使用 get_alt_hold_state_D_ms
+    // 已落地且有正推力或爬升率时，进入起飞流程
     if (copter.ap.land_complete && positive_thrust_or_climbrate) {
         zero_throttle_and_relax_ac();
         motors->set_desired_spool_state(AP_Motors::DesiredSpoolState::THROTTLE_UNLIMITED);
@@ -1017,26 +1052,35 @@ void ModeGuided::angle_control_run()
         return;
     }
 
-    // set motors to full range
+    // 电机进入无限油门状态
     motors->set_desired_spool_state(AP_Motors::DesiredSpoolState::THROTTLE_UNLIMITED);
 
-    // call attitude controller
+    // 调用姿态控制器
     if (guided_angle_state.attitude_quat.is_zero()) {
+        // 四元数为零时只使用角速度目标
         attitude_control->input_rate_bf_roll_pitch_yaw_rads(guided_angle_state.ang_vel_body.x, guided_angle_state.ang_vel_body.y, guided_angle_state.ang_vel_body.z);
     } else {
+        // 同时使用姿态四元数和机体角速度目标
         attitude_control->input_quaternion(guided_angle_state.attitude_quat, guided_angle_state.ang_vel_body);
     }
 
-    // call position controller
+    // 调用位置/垂直控制器
     if (guided_angle_state.use_thrust) {
+        // 直接输出归一化推力
         attitude_control->set_throttle_out(guided_angle_state.thrust_norm, true, copter.g.throttle_filt);
     } else {
+        // 使用爬升率目标驱动垂直位置控制器
         pos_control->D_set_pos_target_from_climb_rate_ms(climb_rate_ms);
         pos_control->D_update_controller();
     }
 }
 
-// helper function to set yaw state and targets
+/// @brief 设置 Guided 模式的偏航状态
+/// @param use_yaw 是否使用偏航角
+/// @param yaw_rad 偏航角目标，单位 rad
+/// @param use_yaw_rate 是否使用偏航角速度
+/// @param yaw_rate_rads 偏航角速度目标，单位 rad/s
+/// @param relative_angle 偏航角是否相对当前值
 void ModeGuided::set_yaw_state_rad(bool use_yaw, float yaw_rad, bool use_yaw_rate, float yaw_rate_rads, bool relative_angle)
 {
     if (use_yaw && relative_angle) {
@@ -1057,15 +1101,15 @@ void ModeGuided::set_yaw_state_rad(bool use_yaw, float yaw_rad, bool use_yaw_rat
     }
 }
 
-// returns true if pilot's yaw input should be used to adjust vehicle's heading
+/// @brief 判断是否使用飞手的偏航输入
 bool ModeGuided::use_pilot_yaw(void) const
 {
     return !option_is_enabled(Option::IgnorePilotYaw);
 }
 
-// Guided Limit code
+// Guided 限制功能相关代码
 
-// limit_clear - clear/turn off guided limits
+/// @brief 清除 Guided 限制
 void ModeGuided::limit_clear()
 {
     guided_limit.timeout_ms = 0;
@@ -1074,7 +1118,7 @@ void ModeGuided::limit_clear()
     guided_limit.horiz_max_m = 0.0f;
 }
 
-// limit_set - set guided timeout and movement limits
+/// @brief 设置 Guided 超时和移动范围限制
 void ModeGuided::limit_set(uint32_t timeout_ms, float alt_min_m, float alt_max_m, float horiz_max_m)
 {
     guided_limit.timeout_ms = timeout_ms;
@@ -1083,40 +1127,40 @@ void ModeGuided::limit_set(uint32_t timeout_ms, float alt_min_m, float alt_max_m
     guided_limit.horiz_max_m = horiz_max_m;
 }
 
-// limit_init_time_and_pos - initialise guided start time and position as reference for limit checking
-//  only called from AUTO mode's auto_nav_guided_start function
+/// @brief 初始化 Guided 限制判断所用的起始时间和位置
+/// @details 仅由 AUTO 模式的 auto_nav_guided_start() 调用。
 void ModeGuided::limit_init_time_and_pos()
 {
-    // initialise start time
+    // 记录限制开始时间
     guided_limit.start_time_ms = AP_HAL::millis();
 
-    // initialise start position from current position
+    // 用当前位置初始化限制起点
     guided_limit.start_pos_ned_m = pos_control->get_pos_estimate_NED_m();
 }
 
-// limit_check - returns true if guided mode has breached a limit
-//  used when guided is invoked from the NAV_GUIDED_ENABLE mission command
+/// @brief 检查 Guided 是否超时或超出高度/水平范围限制
+/// @return true 表示已经违反限制
 bool ModeGuided::limit_check()
 {
-    // check if we have passed the timeout
+    // 检查是否超时
     if ((guided_limit.timeout_ms > 0) && (millis() - guided_limit.start_time_ms >= guided_limit.timeout_ms)) {
         return true;
     }
 
-    // get current location
+    // 获取当前位置
     const Vector3p& curr_pos_ned_m = pos_control->get_pos_estimate_NED_m();
 
-    // check if we have gone below min alt
+    // 检查是否低于最低高度
     if (!is_zero(guided_limit.alt_min_m) && (-curr_pos_ned_m.z < guided_limit.alt_min_m)) {
         return true;
     }
 
-    // check if we have gone above max alt
+    // 检查是否高于最高高度
     if (!is_zero(guided_limit.alt_max_m) && (-curr_pos_ned_m.z > guided_limit.alt_max_m)) {
         return true;
     }
 
-    // check if we have gone beyond horizontal limit
+    // 检查是否超出水平范围
     if (guided_limit.horiz_max_m > 0.0f) {
         const float horiz_offset_m = get_horizontal_distance(guided_limit.start_pos_ned_m.xy(), curr_pos_ned_m.xy());
         if (horiz_offset_m > guided_limit.horiz_max_m) {
@@ -1124,25 +1168,29 @@ bool ModeGuided::limit_check()
         }
     }
 
-    // if we got this far we must be within limits
+    // 所有限制都在范围内
     return false;
 }
 
+/// @brief 返回当前位置目标
 const Vector3p &ModeGuided::get_target_pos_NED_m() const
 {
     return guided_pos_target_ned_m;
 }
 
+/// @brief 返回当前速度目标
 const Vector3f& ModeGuided::get_target_vel_NED_ms() const
 {
     return guided_vel_target_ned_ms;
 }
 
+/// @brief 返回当前加速度目标
 const Vector3f& ModeGuided::get_target_accel_NED_mss() const
 {
     return guided_accel_target_ned_mss;
 }
 
+/// @brief 返回当前位置目标距离
 float ModeGuided::wp_distance_m() const
 {
     switch(guided_mode) {
@@ -1157,6 +1205,7 @@ float ModeGuided::wp_distance_m() const
     }
 }
 
+/// @brief 返回当前位置目标方位角，单位度
 float ModeGuided::wp_bearing_deg() const
 {
     switch(guided_mode) {
@@ -1170,13 +1219,14 @@ float ModeGuided::wp_bearing_deg() const
     case SubMode::Accel:
     case SubMode::VelAccel:
     case SubMode::Angle:
-        // these do not have bearings
+        // 这些子模式没有方位角
         return 0;
     }
-    // compiler guarantees we don't get here
+    // 编译器保证不会到达这里
     return 0.0;
 }
 
+/// @brief 返回当前航迹横向偏差
 float ModeGuided::crosstrack_error_m() const
 {
     switch (guided_mode) {
@@ -1189,27 +1239,28 @@ float ModeGuided::crosstrack_error_m() const
     case SubMode::PosVelAccel:
         return pos_control->crosstrack_error_m();
     case SubMode::Angle:
-        // no track to have a crosstrack to
+        // 姿态控制没有航迹横向偏差
         return 0;
     }
-    // compiler guarantees we don't get here
+    // 编译器保证不会到达这里
     return 0;
 }
 
-// return guided mode timeout in milliseconds. Only used for velocity, acceleration, angle control, and angular rates
+/// @brief 返回 Guided 目标超时时间，单位毫秒
+/// @details 只用于速度、加速度、姿态和角速度控制子模式。
 uint32_t ModeGuided::get_timeout_ms() const
 {
     return MAX(copter.g2.guided_timeout, 0.1) * 1000;
 }
 
-// pause guide mode
+/// @brief 暂停 Guided 控制
 bool ModeGuided::pause()
 {
     _paused = true;
     return true;
 }
 
-// resume guided mode
+/// @brief 恢复 Guided 控制
 bool ModeGuided::resume()
 {
     _paused = false;
