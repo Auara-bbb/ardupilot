@@ -113,7 +113,12 @@ private:
     bool _rtk_takeoff_valid = false;
     static constexpr float MAX_CORRECTION_M = 0.25f;
     enum class LandingPhase : uint8_t {
-        Idle, Locked, Align, Descend, Final, Degraded
+        Idle,
+        Locked,
+        Align,
+        Descend,
+        Final,
+        Degraded,
     };
     LandingPhase _landing_phase = LandingPhase::Idle;
     Location _rtl_pad;
