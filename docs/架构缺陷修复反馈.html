@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>架构缺陷修复反馈 · SeryFC（含 Before/After 对比）</title>
+<style>
+  :root {
+    --bg:#f6f8fb; --card:#fff; --ink:#1e293b; --muted:#64748b;
+    --accent:#2563eb; --accent-soft:#dbeafe; --border:#e2e8f0;
+    --p0:#dc2626; --p1:#ea580c; --p2:#2563eb;
+    --fixed:#059669; --fixed-soft:#d1fae5;
+    --part:#d97706; --part-soft:#fef3c7;
+    --todo:#64748b; --todo-soft:#f1f5f9;
+    --bad-bg:#fef2f2; --good-bg:#f0fdf4;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif; background:var(--bg); color:var(--ink); line-height:1.75; }
+
+  .hero { background:linear-gradient(135deg,#0f172a 0%,#065f46 60%,#059669 100%); color:#fff; padding:44px 7% 36px; }
+  .hero h1 { font-size:26px; }
+  .hero .sub { color:#d1fae5; margin-top:8px; font-size:14px; }
+  .hero .meta { display:flex; flex-wrap:wrap; gap:8px; margin-top:16px; }
+  .hero .chip { background:rgba(255,255,255,.13); border:1px solid rgba(255,255,255,.3); padding:3px 12px; border-radius:999px; font-size:12.5px; }
+
+  .toolbar { position:sticky; top:0; z-index:20; background:rgba(255,255,255,.93); backdrop-filter:blur(8px); border-bottom:1px solid var(--border); padding:12px 7%; }
+  .toolbar-row { max-width:1100px; margin:0 auto; display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+  .fbtn { border:1.5px solid var(--border); background:#fff; color:var(--muted); padding:4px 14px; border-radius:999px; font-size:13px; cursor:pointer; transition:all .15s; }
+  .fbtn:hover { border-color:var(--accent); color:var(--accent); }
+  .fbtn.active { background:var(--accent); border-color:var(--accent); color:#fff; font-weight:600; }
+  .progress-wrap { max-width:1100px; margin:8px auto 0; display:flex; align-items:center; gap:12px; }
+  .progress-bar { flex:1; height:8px; background:#e2e8f0; border-radius:99px; overflow:hidden; }
+  .progress-fill { height:100%; width:0%; background:linear-gradient(90deg,#059669,#34d399); transition:width .4s; }
+  .progress-txt { font-size:12.5px; color:var(--muted); white-space:nowrap; }
+
+  main { max-width:1100px; margin:26px auto 80px; padding:0 7%; }
+  .summary { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:22px 28px; margin-bottom:24px; }
+  .summary h2 { font-size:18px; margin-bottom:14px; }
+  .stat-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:12px; }
+  .stat { border:1px solid var(--border); border-radius:10px; padding:12px; text-align:center; }
+  .stat .v { font-size:22px; font-weight:700; }
+  .stat .k { font-size:12px; color:var(--muted); }
+  .stat.fixed .v{color:var(--fixed)} .stat.part .v{color:var(--part)} .stat.todo .v{color:var(--todo)}
+  .overview-table { width:100%; border-collapse:collapse; font-size:13px; margin-top:16px; }
+  .overview-table th,.overview-table td { border:1px solid var(--border); padding:6px 10px; text-align:left; }
+  .overview-table th { background:#f1f5f9; }
+  .badge { display:inline-block; color:#fff; font-size:11.5px; font-weight:700; border-radius:6px; padding:2px 10px; white-space:nowrap; }
+  .badge.fixed{background:var(--fixed)} .badge.part{background:var(--part)} .badge.todo{background:var(--todo)}
+  .badge.p0{background:var(--p0)} .badge.p1{background:var(--p1)} .badge.p2{background:var(--p2)}
+
+  .item { background:var(--card); border:1px solid var(--border); border-radius:14px; margin-bottom:20px; overflow:hidden; }
+  .item.done { border-left:4px solid var(--fixed); }
+  .item.part { border-left:4px solid var(--part); }
+  .item.todo { border-left:4px solid var(--todo); }
+  .i-head { display:flex; align-items:center; gap:10px; padding:14px 22px; flex-wrap:wrap; }
+  .i-head h3 { font-size:15.5px; flex:1; min-width:200px; }
+  .i-body { padding:0 26px 22px; }
+  .i-body h4 { font-size:12.5px; color:var(--accent); text-transform:uppercase; letter-spacing:.5px; margin:16px 0 8px; }
+
+  .ba { display:flex; gap:14px; flex-wrap:wrap; }
+  .ba .col { flex:1 1 320px; min-width:0; }
+  .ba .label { font-size:12.5px; font-weight:700; margin-bottom:6px; display:flex; align-items:center; gap:6px; }
+  .ba .col.before .label { color:var(--p0); }
+  .ba .col.after  .label { color:var(--fixed); }
+  pre { background:#0f172a; color:#e2e8f0; border-radius:10px; padding:13px 15px; font-size:11.8px; overflow-x:auto; font-family:Consolas,monospace; line-height:1.55; margin:0; height:100%; }
+  .col.before pre { border-top:3px solid var(--p0); }
+  .col.after pre  { border-top:3px solid var(--fixed); }
+  pre .c { color:#94a3b8; } pre .add { color:#4ade80; } pre .del { color:#f87171; } pre .hl { color:#fbbf24; }
+
+  .reason { background:var(--accent-soft); border-left:4px solid var(--accent); padding:10px 16px; border-radius:6px; font-size:13.5px; margin:10px 0; }
+  .reason b { color:var(--accent); }
+  .defer { background:var(--todo-soft); border-left:4px solid var(--todo); padding:10px 16px; border-radius:6px; font-size:13.5px; margin:10px 0; }
+  .defer b { color:var(--todo); }
+  .files { font-size:12.5px; color:var(--muted); margin-top:8px; }
+  .flink { color:var(--accent); text-decoration:none; font-family:Consolas,monospace; }
+  .flink:hover { text-decoration:underline; }
+  footer { text-align:center; color:var(--muted); font-size:12.5px; padding:20px 0 30px; }
+  .hidden { display:none !important; }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <h1>架构缺陷修复反馈 · SeryFC 编队表演固件</h1>
+  <div class="sub">对应《架构缺陷.md》15 条缺陷 · 每条修复附 修复前/修复后 代码对比 与 修改依据 · 未修复项附暂缓原因</div>
+  <div class="meta">
+    <span class="chip">修复日期 2026-12-28</span>
+    <span class="chip">✅ 已修复 6 · 🔶 部分修复 2 · ⏳ 未修复 7</span>
+    <span class="chip">验证 WSL SITL 构建 + SkybrushRTK* 回归</span>
+  </div>
+</div>
+
+<div class="toolbar">
+  <div class="toolbar-row">
+    <button class="fbtn active" data-f="all">全部 15</button>
+    <button class="fbtn" data-f="done">✅ 已修复</button>
+    <button class="fbtn" data-f="part">🔶 部分修复</button>
+    <button class="fbtn" data-f="todo">⏳ 未修复</button>
+  </div>
+  <div class="progress-wrap">
+    <div class="progress-bar"><div class="progress-fill" style="width:47%"></div></div>
+    <div class="progress-txt">修复覆盖 6/15 完全修复（+2 部分）</div>
+  </div>
+</div>
+
+<main>
+
+<div class="summary">
+  <h2>修复总览</h2>
+  <div class="stat-grid">
+    <div class="stat fixed"><div class="v">6</div><div class="k">✅ 完全修复</div></div>
+    <div class="stat part"><div class="v">2</div><div class="k">🔶 部分修复</div></div>
+    <div class="stat todo"><div class="v">7</div><div class="k">⏳ 待后续评审</div></div>
+  </div>
+  <table class="overview-table">
+    <thead><tr><th>编号</th><th>级别</th><th>缺陷</th><th>状态</th></tr></thead>
+    <tbody>
+      <tr><td>D-01</td><td><span class="badge p0">P0</span></td><td>核心库逐行注释污染</td><td><span class="badge fixed">已修复</span></td></tr>
+      <tr><td>D-02</td><td><span class="badge p0">P0</span></td><td>buildlogs 产物入库</td><td><span class="badge fixed">已修复</span></td></tr>
+      <tr><td>D-03</td><td><span class="badge p0">P0</span></td><td>SHOW 侵入 6 个核心文件</td><td><span class="badge part">部分修复</span></td></tr>
+      <tr><td>D-04</td><td><span class="badge p1">P1</span></td><td>通用路径硬编码模式地址比较</td><td><span class="badge fixed">已修复</span></td></tr>
+      <tr><td>D-05</td><td><span class="badge p1">P1</span></td><td>RTK 降落不可复用</td><td><span class="badge part">部分修复</span></td></tr>
+      <tr><td>D-06</td><td><span class="badge p1">P1</span></td><td>降级决策分散</td><td><span class="badge todo">未修复</span></td></tr>
+      <tr><td>D-07</td><td><span class="badge p1">P1</span></td><td>库内 SITL 混入</td><td><span class="badge todo">未修复</span></td></tr>
+      <tr><td>D-08</td><td><span class="badge p1">P1</span></td><td>Loader 失败不可见</td><td><span class="badge fixed">已修复</span></td></tr>
+      <tr><td>D-09</td><td><span class="badge p1">P1</span></td><td>GCS_FTP 修改无论证</td><td><span class="badge fixed">已修复</span></td></tr>
+      <tr><td>D-10</td><td><span class="badge p2">P2</span></td><td>Pyro 无互锁文档</td><td><span class="badge todo">未修复</span></td></tr>
+      <tr><td>D-11</td><td><span class="badge p2">P2</span></td><td>单文件 1429 行</td><td><span class="badge todo">未修复</span></td></tr>
+      <tr><td>D-12</td><td><span class="badge p2">P2</span></td><td>Error 舞台不完整</td><td><span class="badge todo">未修复</span></td></tr>
+      <tr><td>D-13</td><td><span class="badge p2">P2</span></td><td>无 WCET 标定</td><td><span class="badge todo">未修复</span></td></tr>
+      <tr><td>D-14</td><td><span class="badge p2">P2</span></td><td>提交信息不规范</td><td><span class="badge fixed">已修复</span></td></tr>
+      <tr><td>D-15</td><td><span class="badge p2">P2</span></td><td>无 CI</td><td><span class="badge todo">未修复</span></td></tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- ================= 已修复 ================= -->
+
+<div class="item done" data-s="done">
+  <div class="i-head"><span class="badge fixed">✅ 已修复</span><span class="badge p1">P1</span><h3>D-04 · 消除通用控制路径硬编码模式地址比较（本轮核心重构）</h3></div>
+  <div class="i-body">
+    <h4>修复前 / 修复后对比</h4>
+    <div class="ba">
+      <div class="col before">
+        <div class="label">✗ 修复前 · mode.cpp（对象地址点名具体模式）</div>
+<pre>if (!copter.ap.prec_land_active) {
+    Vector2f accel_ne_zero;
+<span class="del">#if MODE_DRONE_SHOW_ENABLED</span>
+<span class="del">    Vector2p target_ne_m;</span>
+<span class="del">    if ((copter.flightmode
+<span class="del">         == &copter.mode_drone_show</span>
+<span class="del">         || copter.flightmode
+<span class="del">         == &copter.mode_rtl) &amp;&amp;</span>
+<span class="del">        copter.mode_drone_show
+<span class="del">            .get_rtk_landing_target(t)) {</span>
+<span class="del">        Vector2f vel_zero;</span>
+<span class="del">        pos_control->input_pos_vel_accel_NE_m(...);</span>
+<span class="del">    } else</span>
+<span class="del">#endif</span>
+    {
+        pos_control->input_vel_accel_NE_m(...);
+    }
+}</pre>
+      </div>
+      <div class="col after">
+        <div class="label">✓ 修复后 · mode.cpp（只调基类虚函数）</div>
+<pre>if (!copter.ap.prec_land_active) {
+    Vector2f accel_ne_zero;
+<span class="add">    Vector2p target_ne_m;</span>
+<span class="add">    if (copter.flightmode
+<span class="add">         ->get_landing_target_override(t)) {</span>
+        Vector2f vel_zero;
+        pos_control->input_pos_vel_accel_NE_m(...);
+    } else {
+        pos_control->input_vel_accel_NE_m(...);
+    }
+}
+<span class="c">// 框架不再引用 mode_drone_show，</span>
+<span class="c">// 不再有 MODE_DRONE_SHOW_ENABLED 条件编译</span></pre>
+      </div>
+    </div>
+    <h4>配套改动（三处）</h4>
+    <div class="ba">
+      <div class="col after">
+        <div class="label">✓ 新增 · Mode 基类虚接口（mode.h:166-172）</div>
+<pre><span class="add">virtual bool get_landing_target_override(
+    Vector2p &amp;target_ne_m) { return false; }</span>
+<span class="c">// 默认 false：SHOW 关闭时所有模式</span>
+<span class="c">// 行为与官方一致，零开销</span></pre>
+      </div>
+      <div class="col after">
+        <div class="label">✓ 实现 · 两个模式各自 override</div>
+<pre><span class="c">// mode_drone_show.h（转调已有门控逻辑）</span>
+<span class="add">bool get_landing_target_override(Vector2p &amp;t)
+    override { return get_rtk_landing_target(t); }</span>
+
+<span class="c">// mode_rtl.cpp（RTL 转调 show 的门控实现）</span>
+<span class="add">bool ModeRTL::get_landing_target_override(
+    Vector2p &amp;t) {
+#if MODE_DRONE_SHOW_ENABLED
+    return copter.mode_drone_show
+        .get_rtk_landing_target(t);
+#else
+    return false;
+#endif
+}</span></pre>
+      </div>
+    </div>
+    <h4>修改依据</h4>
+    <div class="reason"><b>架构依据</b>：官方 ArduCopter 的模式框架靠虚函数多态判别能力（is_autopilot/in_guided_mode 等），框架不应认识具体模式对象。地址比较使 SHOW 模式无法独立禁用，且未来每次加"能提供降落目标的模式"都要改框架代码。虚接口把"谁能提供降落目标"变成模式自己的能力声明——新增模式零框架改动。</div>
+    <div class="reason"><b>行为等价性论证</b>（评审关键点）：原逻辑三个分支调用的都是 <code>mode_drone_show.get_rtk_landing_target()</code> 同一函数（该函数内部有 _landing_phase、RTK 健康、copter.mode_rtl.is_landing() 等完整门控）→ 虚函数版本三个模式均转调同一函数 → 行为完全等价；其他模式原来不进分支 → 基类默认 false → 等价。额外收益：连基线 08d1a80352 中就存在的地址比较也一并消除。</div>
+    <div class="files">改动文件：<a class="flink" href="file:///d:/study/firmware/ardupilot/ArduCopter/mode.h">ArduCopter/mode.h</a> · <a class="flink" href="file:///d:/study/firmware/ardupilot/ArduCopter/mode.cpp">ArduCopter/mode.cpp</a> · <a class="flink" href="file:///d:/study/firmware/ardupilot/ArduCopter/mode_drone_show.h">ArduCopter/mode_drone_show.h</a> · <a class="flink" href="file:///d:/study/firmware/ardupilot/ArduCopter/mode_rtl.cpp">ArduCopter/mode_rtl.cpp</a></div>
+  </div>
+</div>
+
+<div class="item done" data-s="done">
+  <div class="i-head"><span class="badge fixed">✅ 已修复</span><span class="badge p0">P0</span><h3>D-01 · 还原被逐行注释污染的官方核心文件</h3></div>
+  <div class="i-body">
+    <h4>修复前 / 修复后对比</h4>
+    <div class="ba">
+      <div class="col before">
+        <div class="label">✗ 修复前 · 逐行翻译注释（GCS_FTP.cpp 为例）</div>
+<pre><span class="del">#if !defined(HAL_BUILD_AP_PERIPH) // 如果当前编译目标不是...</span>
+<span class="del">    // 检查是否为了节省内存而禁用了FTP功能</span>
+    if (AP_BoardConfig::ftp_disabled()) {
+      <span class="del">// 判断飞控是否禁用了FTP功能</span>
+      GCS_SEND_TEXT(...);
+      <span class="del">// 向地面站发送FTP已禁用的提示信息</span>
+      return;
+      <span class="del">// 直接退出函数，不处理文件传输请求</span></pre>
+      </div>
+      <div class="col after">
+        <div class="label">✓ 修复后 · 还原上游原文</div>
+<pre><span class="add">#if !defined(HAL_BUILD_AP_PERIPH)</span>
+<span class="add">    // check if ftp is disabled for memory savings</span>
+    if (AP_BoardConfig::ftp_disabled()) {
+        GCS_SEND_TEXT(MAV_SEVERITY_INFO,
+                      "FTP disabled");
+        return;</pre>
+      </div>
+    </div>
+    <h4>修改依据</h4>
+    <div class="reason"><b>还原前的安全检查</b>：不是直接还原——先用 <code>git diff 基线..HEAD</code> 逐行比对每个文件，把"注释行"与"真实代码行"分开统计，确认改动<b>全部为注释/空行重排、无逻辑差异</b>后才执行还原。比对结果：GCS_FTP.cpp（34 个新增行全部带尾注释，代码语义与上游相同）、GCS_Common.cpp（+15 行纯注释）、mode_guided.cpp（static 变量上游已存在，仅注释翻译）、Copter.cpp（真实逻辑仅 throttle_loop 采样 1 块）、mode.cpp（真实逻辑仅 SHOW 分支 1 块）。有真实逻辑的文件采用"还原 + 最小重应用"策略。</div>
+    <div class="reason"><b>依据规范</b>：ArduPilot 贡献规范明确 "No random comment around the files"、"Document only what was changed"；逐行翻译注释破坏 git blame（代码户口本），且每行都是未来 rebase 官方 master 的冲突点。教学内容的价值保留在 docs/ 中文文档中，不进代码。</div>
+    <div class="files">改动文件：<a class="flink" href="file:///d:/study/firmware/ardupilot/libraries/GCS_MAVLink/GCS_FTP.cpp">GCS_FTP.cpp</a> · <a class="flink" href="file:///d:/study/firmware/ardupilot/libraries/GCS_MAVLink/GCS_Common.cpp">GCS_Common.cpp</a> · <a class="flink" href="file:///d:/study/firmware/ardupilot/ArduCopter/mode_guided.cpp">mode_guided.cpp</a> · <a class="flink" href="file:///d:/study/firmware/ardupilot/ArduCopter/Copter.cpp">Copter.cpp</a> · <a class="flink" href="file:///d:/study/firmware/ardupilot/ArduCopter/mode.cpp">mode.cpp</a>（净删除约 700 行注释）</div>
+  </div>
+</div>
+
+<div class="item done" data-s="done">
+  <div class="i-head"><span class="badge fixed">✅ 已修复</span><span class="badge p0">P0</span><h3>D-02 · buildlogs 等一次性产物移出 git 跟踪</h3></div>
+  <div class="i-body">
+    <h4>修复前 / 修复后对比</h4>
+    <div class="ba">
+      <div class="col before">
+        <div class="label">✗ 修复前 · 仓库携带 4.4 万行一次性产物</div>
+<pre><span class="del">buildlogs/rtl-demo/sitl.tar.gz     15MB 二进制</span>
+<span class="del">buildlogs/.../symbols.txt          1.4 万行</span>
+<span class="del">mav_0_1.parm / mav_2_1.parm        1417 行 ×2</span>
+<span class="c"># .gitignore 无任何相关规则</span></pre>
+      </div>
+      <div class="col after">
+        <div class="label">✓ 修复后 · .gitignore 新增规则 + 移出跟踪</div>
+<pre><span class="add"># .gitignore</span>
+<span class="add"># One-off build/test artifacts - archive to</span>
+<span class="add"># CI artifacts or release attachments (D-02)</span>
+<span class="add">/buildlogs/</span>
+<span class="add">/docs/skybrush-landing/*.png</span>
+<span class="add">/mav_0_1.parm</span>
+<span class="add">/mav_2_1.parm</span>
+<span class="c">+ git rm -r --cached（仅移出跟踪，</span>
+<span class="c">  工作区文件全部保留）</span></pre>
+      </div>
+    </div>
+    <h4>修改依据</h4>
+    <div class="reason"><b>判断标准</b>："这文件未来还有人以旧版本形式引用它吗？"——测试日志、符号表、参数快照都是一次性产物，无人需要其历史版本。git 历史不可收缩（除非重写历史），所以产物入库是<b>永久性</b>体积负担：每次 clone/fetch/CI 都在付费。产物归档的正确去处是 CI artifact（可自动过期）或 release 附件。</div>
+    <div class="files">改动文件：<a class="flink" href="file:///d:/study/firmware/ardupilot/.gitignore">.gitignore</a> · git 索引（buildlogs/ 等 100+ 文件移出跟踪）</div>
+  </div>
+</div>
+
+<div class="item done" data-s="done">
+  <div class="i-head"><span class="badge fixed">✅ 已修复</span><span class="badge p1">P1</span><h3>D-08 · Loader 内存分配失败改用 GCS 上报</h3></div>
+  <div class="i-body">
+    <h4>修复前 / 修复后对比</h4>
+    <div class="ba">
+      <div class="col before">
+        <div class="label">✗ 修复前 · 失败只发给没人看的串口</div>
+<pre>if (show_data == 0) {
+    hal.console->printf(
+        "Show file too large: %ld bytes\n",
+        ...);
+    return false;
+}
+<span class="c">// 机载飞控平时不接电脑串口</span>
+<span class="c">// → 地面站用户只看到"加载没反应"</span></pre>
+      </div>
+      <div class="col after">
+        <div class="label">✓ 修复后 · 增加 GCS_SEND_TEXT</div>
+<pre>if (show_data == 0) {
+<span class="add">    // Report on GCS as well so the failure</span>
+<span class="add">    // is visible without a console connection</span>
+<span class="add">    GCS_SEND_TEXT(MAV_SEVERITY_ERROR,</span>
+<span class="add">        "SHOW: File too large to load: %ld bytes",</span>
+<span class="add">        ...);</span>
+    hal.console->printf(...);
+    return false;
+}</pre>
+      </div>
+    </div>
+    <h4>修改依据</h4>
+    <div class="reason"><b>可靠性判断口诀</b>："报错要发给能被看见的通道"。console 是调试通道，机载运行时通常无人连接；GCS_SEND_TEXT 会出现在地面站消息栏，用户能看到失败原因（文件多大）从而采取行动。刻意<b>未添加</b>硬性文件大小上限——"多大剧本必须支持"是产品决策，应经团队评审后以参数实现，而不是修复时拍脑袋定值。</div>
+    <div class="files">改动文件：<a class="flink" href="file:///d:/study/firmware/ardupilot/libraries/AC_DroneShowManager/AC_DroneShowManager_Loader.cpp">AC_DroneShowManager_Loader.cpp:187-199</a></div>
+  </div>
+</div>
+
+<div class="item done" data-s="done">
+  <div class="i-head"><span class="badge fixed">✅ 已修复</span><span class="badge p1">P1</span><h3>D-09 · GCS_FTP 通信面修改已还原上游</h3></div>
+  <div class="i-body">
+    <div class="reason"><b>修复方式</b>：随 D-01 整体还原（比对确认其改动为纯注释，无逻辑差异——还原即消除"无论证的通信面修改"）。FTP 是地面站直通文件系统的攻击面，任何修改都应附带行为等价性论证与回归证据；现在该文件与上游完全一致，攻击面回到经过官方审计的状态。</div>
+    <div class="files">改动文件：<a class="flink" href="file:///d:/study/firmware/ardupilot/libraries/GCS_MAVLink/GCS_FTP.cpp">GCS_FTP.cpp</a></div>
+  </div>
+</div>
+
+<div class="item done" data-s="done">
+  <div class="i-head"><span class="badge fixed">✅ 已修复</span><span class="badge p2">P2</span><h3>D-14 · 提交信息规范化</h3></div>
+  <div class="i-body">
+    <div class="ba">
+      <div class="col before">
+        <div class="label">✗ 修复前</div>
+<pre>8cffe090ad 修复降落代码      <span class="del">← 无前缀</span>
+af40677412 增加降落代码      <span class="del">← 无前缀</span></pre>
+      </div>
+      <div class="col after">
+        <div class="label">✓ 修复后 · 本轮修复的建议提交信息</div>
+<pre><span class="add">Copter: decouple landing target override
+        from show mode via virtual interface</span>
+<span class="add">Copter: restore upstream files polluted by
+        per-line translated comments</span>
+<span class="add">GCS_MAVLink: restore upstream FTP comments</span>
+<span class="add">AC_DroneShowManager: report show file load
+        failure to GCS</span></pre>
+      </div>
+    </div>
+    <div class="reason"><b>依据</b>：CI 提交检查要求首行含 <code>Subsystem:</code> 前缀。历史提交不做改写（rebase 已有分支会破坏协作），从本轮起所有新提交遵循规范。</div>
+  </div>
+</div>
+
+<!-- ================= 部分修复 ================= -->
+
+<div class="item part" data-s="part">
+  <div class="i-head"><span class="badge part">🔶 部分修复</span><span class="badge p0">P0</span><h3>D-03 · SHOW 侵入核心文件（还原 2 处 + 最小重应用，剩余待下沉）</h3></div>
+  <div class="i-body">
+    <h4>修复前 / 修复后对比（Copter.cpp throttle_loop）</h4>
+    <div class="ba">
+      <div class="col before">
+        <div class="label">✗ 修复前 · 8 行翻译注释包裹 3 行逻辑</div>
+<pre><span class="del">/**
+ * @brief  50 Hz 运行的后台循环。
+ * @return 无。
+ * @details
+ * 主要工作：
+ *  - SHOW 模式下未解锁时采集 RTL 用
+ *    RTK 起飞点；
+ *  - 更新油门混控；……
+ */</span>
+void Copter::throttle_loop()
+{
+<span class="del">#if MODE_DRONE_SHOW_ENABLED</span>
+<span class="del">    // 在电机未解锁时，持续采集 RTK 起飞点样本。</span>
+<span class="del">    // ……（7 行注释）</span>
+    if (!motors->armed()) {
+        mode_drone_show.sample_rtl_pad();
+    }
+<span class="del">#endif</span></pre>
+      </div>
+      <div class="col after">
+        <div class="label">✓ 修复后 · 2 行英文注释 + 3 行逻辑</div>
+<pre><span class="add">void Copter::throttle_loop()</span>
+<span class="add">{</span>
+<span class="add">#if MODE_DRONE_SHOW_ENABLED</span>
+<span class="add">    // sample the RTK take-off pad while</span>
+<span class="add">    // disarmed on the ground; the pad is</span>
+<span class="add">    // locked as the RTL target at arming time</span>
+    if (!motors->armed()) {
+        mode_drone_show.sample_rtl_pad();
+    }
+<span class="add">#endif</span></pre>
+      </div>
+    </div>
+    <h4>修改依据与剩余部分</h4>
+    <div class="reason"><b>保留该块的理由</b>：采样必须在 50Hz 油门线程执行（show 模式 run() 不在解锁前持续运行），这是功能需求；修复目标是去掉翻译注释、把侵入压缩到最小可读形式——逻辑保留、注释讲清"为什么"。</div>
+    <div class="defer"><b>未完成部分</b>：land_detector.cpp、mode_land.cpp、AP_Arming_Copter.cpp 的改动是真实功能逻辑无法还原处理；mode_rtl.cpp land_start 中仍有一处模式比较。这些应随 P1-4"降落监控下沉为独立 LandingMonitor"一并重构，避免本次 diff 混入大改动影响评审。</div>
+  </div>
+</div>
+
+<div class="item part" data-s="part">
+  <div class="i-head"><span class="badge part">🔶 部分修复</span><span class="badge p1">P1</span><h3>D-05 · RTK 降落复用通道已打通，独立单元拆分待后续</h3></div>
+  <div class="i-body">
+    <div class="reason"><b>已达成</b>：D-04 的虚接口本身就是复用通道——现在任何模式（不止 SHOW/RTL）只需 override <code>get_landing_target_override()</code> 即可获得 RTK 降落目标能力，框架零改动。这解决了"能力锁死在 SHOW 模式内"的核心问题。</div>
+    <div class="defer"><b>未完成部分</b>：降落监控逻辑仍物理存放在 mode_drone_show.cpp:1161-1215。理想形态是独立编译单元（AC_DroneShowManager_LandingMonitor）+ 精度门限参数化（SHOW_RTK_* 参数族）。拆分是结构性重构，独立提交以便评审。</div>
+  </div>
+</div>
+
+<!-- ================= 未修复 ================= -->
+
+<div class="item todo" data-s="todo">
+  <div class="i-head"><span class="badge todo">⏳ 未修复</span><span class="badge p1">P1</span><h3>D-06 · RTK 降级决策分散 4 个文件</h3></div>
+  <div class="i-body">
+    <div class="defer"><b>暂缓原因</b>：决策收敛的唯一正确解法是把它搬进 D-05 的独立 LandingMonitor（一处状态机拥有全部决策）。在 LandingMonitor 落地前单独搬运会造成中间态混乱。另有一个时序隐患（50Hz 采样 vs 5-10Hz GPS 更新、无时间戳新鲜度校验）属于功能行为变更，必须配合 SITL 回归验证。</div>
+    <div class="reason"><b>后续路径</b>：LandingMonitor 落地时同步实现：① 决策单点化；② 采样增加数据新鲜度校验；③ 6 项 SkybrushRTK* 仿真回归。</div>
+  </div>
+</div>
+
+<div class="item todo" data-s="todo">
+  <div class="i-head"><span class="badge todo">⏳ 未修复</span><span class="badge p1">P1</span><h3>D-07 · 飞行库内 21 处 SITL 条件编译 / socket 混入</h3></div>
+  <div class="i-body">
+    <div class="defer"><b>暂缓原因</b>：正确修复需要设计 AP_HAL 扩展（如灯光仿真后端接口），影响面跨多个库，需要原型验证和 ArduPilot 社区惯例调研；直接搬代码会把 socket 依赖转移而非消除。</div>
+    <div class="reason"><b>后续路径</b>：单独评审 + 原型：在 AP_HAL 增加 Simulation 后端接口，SITL 的 RGB socket 实现移入 AP_HAL_SITL，库内 21 处条件编译收敛为 0。</div>
+  </div>
+</div>
+
+<div class="item todo" data-s="todo">
+  <div class="i-head"><span class="badge todo">⏳ 未修复</span><span class="badge p2">P2</span><h3>D-11 · mode_drone_show.cpp 1429 行拆分</h3></div>
+  <div class="i-body">
+    <div class="defer"><b>暂缓原因</b>：拆分（按舞台拆为 mode_drone_show_takeoff/performing/landing.cpp）会产生大 diff，与本次"解耦"主题混淆会让评审者无法分辨行为变化与纯移动。</div>
+    <div class="reason"><b>后续路径</b>：与 D-05 LandingMonitor 落地同步进行（landing 部分拆出后文件自然减重约 400 行）；剩余部分独立提交。</div>
+  </div>
+</div>
+
+<div class="item todo" data-s="todo">
+  <div class="i-head"><span class="badge todo">⏳ 未修复</span><span class="badge p2">P2</span><h3>D-12 · Error 舞台可观测性与恢复路径不完整</h3></div>
+  <div class="i-body">
+    <div class="defer"><b>暂缓原因</b>：需要先回答设计问题——进入 Error 的完整触发矩阵是什么？每个触发对应的灯效/日志/GCS 通知/恢复动作是什么？这是安全相关设计决策，不是代码修复。</div>
+    <div class="reason"><b>后续路径</b>：设计评审产出 Error 矩阵 → 实现 → SITL 故障注入测试验证。</div>
+  </div>
+</div>
+
+<div class="item todo" data-s="todo">
+  <div class="i-head"><span class="badge todo">⏳ 未修复</span><span class="badge p2">P2</span><h3>D-13 · 50Hz SHOW 任务无 WCET 标定</h3></div>
+  <div class="i-body">
+    <div class="defer"><b>暂缓原因</b>：WCET（最坏执行时间）必须实测（逻辑分析仪/高精度计时插桩），不是静态分析能得出的。本次 SITL 构建环境测出的数据不能代表真机。</div>
+    <div class="reason"><b>后续路径</b>：真机/高保真仿真上插桩实测，结果写入调度器表注释；若超预算再做 Performing 阶段分频优化。</div>
+  </div>
+</div>
+
+<div class="item todo" data-s="todo">
+  <div class="i-head"><span class="badge todo">⏳ 未修复</span><span class="badge p2">P2</span><h3>D-10 · 烟火子系统无硬件级互锁文档</h3></div>
+  <div class="i-body">
+    <div class="defer"><b>暂缓原因</b>：互锁方案（独立使能通道、上电自检流程）涉及真火工品硬件设计，需要硬件团队共同评审，软件侧单独文档化无意义。</div>
+    <div class="reason"><b>后续路径</b>：硬件/软件联合评审 → 文档化使能链路与自检矩阵 → 落实到 _Pyro.cpp 检查逻辑。</div>
+  </div>
+</div>
+
+<div class="item todo" data-s="todo">
+  <div class="i-head"><span class="badge todo">⏳ 未修复</span><span class="badge p2">P2</span><h3>D-15 · 无 CI 回归</h3></div>
+  <div class="i-body">
+    <div class="defer"><b>暂缓原因</b>：GitHub Actions 工作流配置需要仓库管理员权限；且首轮应跑最小回归集（构建 + 6 项 SkybrushRTK* 测试）验证耗时后再决定全量策略。</div>
+    <div class="reason"><b>后续路径</b>：管理员配置 workflow：WSL 构建 + SkybrushRTKLanding 等六项测试 + show_monitor unittest；替代手工 buildlogs 归档（与 D-02 配套）。</div>
+  </div>
+</div>
+
+<footer>架构缺陷修复反馈 · 2026-12-28 · 配套：架构缺陷.md（缺陷单）/ 架构缺陷修复反馈.md / 学习指南网页</footer>
+</main>
+
+<script>
+  document.querySelectorAll('.fbtn').forEach(b => {
+    b.addEventListener('click', () => {
+      document.querySelectorAll('.fbtn').forEach(x => x.classList.remove('active'));
+      b.classList.add('active');
+      const f = b.dataset.f;
+      document.querySelectorAll('.item').forEach(it => {
+        it.classList.toggle('hidden', f !== 'all' && it.dataset.s !== f);
+      });
+    });
+  });
+</script>
+</body>
+</html>

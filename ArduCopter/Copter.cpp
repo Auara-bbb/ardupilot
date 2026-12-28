@@ -243,7 +243,7 @@ const AP_Scheduler::Task Copter::scheduler_tasks[] = {
 #ifdef USERHOOK_FASTLOOP
     SCHED_TASK(userhook_FastLoop,    100,     75, 153),
 #endif
-#if MODE_DRONE_SHOW_ENABLED //调度器里面定义了表演管理器以50HZ调度，每20ms运行一次，负责参数、启动时间、准备状态等管理工作
+#if MODE_DRONE_SHOW_ENABLED
     SCHED_TASK_CLASS(AC_DroneShowManager, (AC_DroneShowManager*)&copter.g2.drone_show_manager, update, 50, 100, 155),
 #endif
 #ifdef USERHOOK_50HZLOOP
@@ -267,7 +267,6 @@ const AP_Scheduler::Task Copter::scheduler_tasks[] = {
 #endif
 };
 
-
 void Copter::get_scheduler_tasks(const AP_Scheduler::Task *&tasks,
                                  uint8_t &task_count,
                                  uint32_t &log_bit)
@@ -282,35 +281,25 @@ constexpr int8_t Copter::_failsafe_priorities[7];
 
 #if AP_SCRIPTING_ENABLED || AP_EXTERNAL_CONTROL_ENABLED
 #if MODE_GUIDED_ENABLED
-/**
- * @brief  向 Guided 模式设置目标位置。
- * @param  target_loc 目标位置（包含经纬度、高度和高度坐标系）。
- * @return true 表示当前处于 Guided/Auto-Guided 且目标设置成功；
- *         false 表示当前模式不接受该接口。
- */
+// set target location (for use by external control and scripting)
 bool Copter::set_target_location(const Location& target_loc)
 {
-    // 只有 Guided 或 Auto-Guided 模式才允许外部设置目标。
+    // exit if vehicle is not in Guided mode or Auto-Guided mode
     if (!flightmode->in_guided_mode()) {
         return false;
     }
-    // 把目标交给 Guided 模式内部处理。
+
     return mode_guided.set_destination(target_loc);
 }
 
-/**
- * @brief  让 Guided 模式开始自动起飞。
- * @param  alt_m 起飞目标高度，单位米。
- * @return true 表示起飞命令已接受；false 表示当前模式不是 Guided 或起飞失败。
- */
+// start takeoff to given altitude (for use by scripting)
 bool Copter::start_takeoff(const float alt_m)
 {
-    // 非 Guided 模式拒绝。
+    // exit if vehicle is not in Guided mode or Auto-Guided mode
     if (!flightmode->in_guided_mode()) {
         return false;
     }
-    // 调用 Guided 的起飞流程；成功后标记 auto_armed，
-    // 供降落检测和自动上锁逻辑判断飞行是否已经开始。
+
     if (mode_guided.do_user_takeoff_start_m(alt_m)) {
         copter.set_auto_armed(true);
         return true;
@@ -322,71 +311,39 @@ bool Copter::start_takeoff(const float alt_m)
 
 #if AP_SCRIPTING_ENABLED
 #if MODE_GUIDED_ENABLED
-/**
- * @brief  设置 Guided 模式的 NED 位置目标。
- * @param  target_pos_ned_m 目标位置，NED 坐标，单位米。
- * @param  use_yaw          是否使用偏航目标。
- * @param  yaw_deg          偏航目标角度，单位度。
- * @param  use_yaw_rate     是否使用偏航角速度目标。
- * @param  yaw_rate_degs    偏航角速度，单位度/秒。
- * @param  yaw_relative     偏航角是否相对当前航向。
- * @param  is_terrain_alt   目标高度是否使用地形高度坐标系。
- * @return true 表示目标设置成功；false 表示当前不是 Guided 模式。
- */
+// set target position (for use by scripting)
 bool Copter::set_target_pos_NED(const Vector3f& target_pos_ned_m, bool use_yaw, float yaw_deg, bool use_yaw_rate, float yaw_rate_degs, bool yaw_relative, bool is_terrain_alt)
 {
-    // 只允许 Guided / Auto-Guided。
+    // exit if vehicle is not in Guided mode or Auto-Guided mode
     if (!flightmode->in_guided_mode()) {
         return false;
     }
-    // 角度参数在这里从度转换为弧度后交给 Guided。
+
     return mode_guided.set_pos_NED_m(target_pos_ned_m.topostype(), use_yaw, radians(yaw_deg), use_yaw_rate, radians(yaw_rate_degs), yaw_relative, is_terrain_alt);
 }
 
-/**
- * @brief  设置 Guided 模式的 NED 位置 + 速度目标。
- * @param  target_pos_ned_m 目标位置，NED，单位米。
- * @param  target_vel_ned_ms 目标速度，NED，单位米/秒。
- * @return true 表示设置成功；false 表示当前不是 Guided 模式。
- */
+// set target position and velocity (for use by scripting)
 bool Copter::set_target_posvel_NED(const Vector3f& target_pos_ned_m, const Vector3f& target_vel_ned_ms)
 {
-    // 只允许 Guided / Auto-Guided。
+    // exit if vehicle is not in Guided mode or Auto-Guided mode
     if (!flightmode->in_guided_mode()) {
         return false;
     }
-    // 加速度使用零向量。
+
     return mode_guided.set_pos_vel_accel_NED_m(target_pos_ned_m.topostype(), target_vel_ned_ms, Vector3f());
 }
 
-/**
- * @brief  设置 Guided 模式的 NED 位置 + 速度 + 加速度目标。
- * @param  target_pos_ned_m      目标位置，NED，单位米。
- * @param  target_vel_ned_ms     目标速度，NED，单位米/秒。
- * @param  target_accel_ned_mss  目标加速度，NED，单位米/秒^2。
- * @param  use_yaw               是否使用偏航目标。
- * @param  yaw_deg               偏航目标，单位度。
- * @param  use_yaw_rate          是否使用偏航角速度目标。
- * @param  yaw_rate_degs         偏航角速度，单位度/秒。
- * @param  yaw_relative          偏航角是否相对当前航向。
- * @return true 表示设置成功；false 表示当前不是 Guided 模式。
- */
+// set target position, velocity and acceleration (for use by scripting)
 bool Copter::set_target_posvelaccel_NED(const Vector3f& target_pos_ned_m, const Vector3f& target_vel_ned_ms, const Vector3f& target_accel_ned_mss, bool use_yaw, float yaw_deg, bool use_yaw_rate, float yaw_rate_degs, bool yaw_relative)
 {
     // exit if vehicle is not in Guided mode or Auto-Guided mode
     if (!flightmode->in_guided_mode()) {
         return false;
     }
-    // 把目标交给 Guided。
+
     return mode_guided.set_pos_vel_accel_NED_m(target_pos_ned_m.topostype(), target_vel_ned_ms, target_accel_ned_mss, use_yaw, radians(yaw_deg), use_yaw_rate, radians(yaw_rate_degs), yaw_relative);
 }
 
-/**
- * @brief  设置 Guided 模式的 NED 速度目标。
- * @param  target_vel_ned_ms   目标速度，NED，单位米/秒。
- * @param  align_yaw_to_target 是否让机头朝速度方向。
- * @return true 表示设置成功；false 表示当前不是 Guided 模式。
- */
 bool Copter::set_target_velocity_NED(const Vector3f& target_vel_ned_ms, bool align_yaw_to_target)
 {
     // exit if vehicle is not in Guided mode or Auto-Guided mode
@@ -394,32 +351,20 @@ bool Copter::set_target_velocity_NED(const Vector3f& target_vel_ned_ms, bool ali
         return false;
     }
 
-    // 默认不改变偏航。
+    // optionally line up the copter with the velocity vector
     float yaw_rads = 0.0f;
-    // 如果要求朝速度方向，并且水平速度足够大，
-    // 用 atan2(东向速度, 北向速度) 计算航向。
     if (align_yaw_to_target) {
         const float speed_sq = target_vel_ned_ms.xy().length_squared();
         if (copter.position_ok() && (speed_sq > (YAW_LOOK_AHEAD_MIN_SPEED_MS * YAW_LOOK_AHEAD_MIN_SPEED_MS))) {
             yaw_rads = atan2f(target_vel_ned_ms.y, target_vel_ned_ms.x);
         }
     }
-    // 速度控制，加速度为零。
+
     mode_guided.set_vel_accel_NED_m(target_vel_ned_ms, Vector3f(), align_yaw_to_target, yaw_rads);
     return true;
 }
 
-/**
- * @brief  设置 Guided 模式的速度 + 加速度目标。
- * @param  target_vel_ned_ms    目标速度，NED，单位米/秒。
- * @param  target_accel_ned_mss 目标加速度，NED，单位米/秒^2。
- * @param  use_yaw              是否使用偏航目标。
- * @param  yaw_deg              偏航目标，单位度。
- * @param  use_yaw_rate         是否使用偏航角速度目标。
- * @param  yaw_rate_degs        偏航角速度，单位度/秒。
- * @param  relative_yaw         偏航是否相对当前航向。
- * @return true 表示设置成功；false 表示当前不是 Guided 模式。
- */
+// set target velocity and acceleration (for use by scripting)
 bool Copter::set_target_velaccel_NED(const Vector3f& target_vel_ned_ms, const Vector3f& target_accel_ned_mss, bool use_yaw, float yaw_deg, bool use_yaw_rate, float yaw_rate_degs, bool relative_yaw)
 {
     // exit if vehicle is not in Guided mode or Auto-Guided mode
@@ -431,19 +376,7 @@ bool Copter::set_target_velaccel_NED(const Vector3f& target_vel_ned_ms, const Ve
     return true;
 }
 
-/**
- * @brief  设置 Guided 模式的姿态角和爬升率。
- * @param  roll_deg       横滚角，单位度。
- * @param  pitch_deg      俯仰角，单位度。
- * @param  yaw_deg        偏航角，单位度。
- * @param  climb_rate_ms  爬升率，单位米/秒。
- * @param  use_yaw_rate   是否使用偏航角速度；当前实现未使用该参数。
- * @param  yaw_rate_degs  偏航角速度；当前实现未使用该参数。
- * @return true 表示设置成功；false 表示当前不是 Guided 模式。
- *
- * @note   当前实现用四元数设置姿态角，并额外传入零速度；
- *         偏航速率参数保留在接口中，但函数体没有使用。
- */
+// set target roll pitch and yaw angles with throttle (for use by scripting)
 bool Copter::set_target_angle_and_climbrate(float roll_deg, float pitch_deg, float yaw_deg, float climb_rate_ms, bool use_yaw_rate, float yaw_rate_degs)
 {
     // exit if vehicle is not in Guided mode or Auto-Guided mode
@@ -454,21 +387,11 @@ bool Copter::set_target_angle_and_climbrate(float roll_deg, float pitch_deg, flo
     Quaternion q;
     q.from_euler(radians(roll_deg),radians(pitch_deg),radians(yaw_deg));
 
-    // false 表示不使用单独的偏航速率控制。
     mode_guided.set_angle(q, Vector3f{}, climb_rate_ms, false);
     return true;
 }
 
-/**
- * @brief  设置 Guided 模式的机体角速度和油门。
- * @param  roll_rate_dps  横滚角速度，单位度/秒。
- * @param  pitch_rate_dps 俯仰角速度，单位度/秒。
- * @param  yaw_rate_dps   偏航角速度，单位度/秒。
- * @param  throttle       油门值。
- * @return true 表示设置成功；false 表示当前不是 Guided 模式。
- *
- * @note   用零四元数表示“不使用姿态角控制，而使用角速度控制”。
- */
+// set target roll pitch and yaw rates with throttle (for use by scripting)
 bool Copter::set_target_rate_and_throttle(float roll_rate_dps, float pitch_rate_dps, float yaw_rate_dps, float throttle)
 {
     // exit if vehicle is not in Guided mode or Auto-Guided mode
@@ -476,11 +399,11 @@ bool Copter::set_target_rate_and_throttle(float roll_rate_dps, float pitch_rate_
         return false;
     }
 
-    // 零四元数是 Guided 的约定：按角速度而不是姿态角控制。
+    // Zero quaternion indicates rate control
     Quaternion q;
     q.zero();
 
-    // 把度/秒转换成弧度/秒。
+    // Convert from degrees per second to radians per second
     Vector3f ang_vel_body { roll_rate_dps, pitch_rate_dps, yaw_rate_dps };
     ang_vel_body *= DEG_TO_RAD;
 
@@ -489,17 +412,7 @@ bool Copter::set_target_rate_and_throttle(float roll_rate_dps, float pitch_rate_
     return true;
 }
 
-/**
- * @brief  同时设置 Guided 模式的姿态角、角速度和油门。
- * @param  roll_deg       横滚角，单位度。
- * @param  pitch_deg      俯仰角，单位度。
- * @param  yaw_deg        偏航角，单位度。
- * @param  roll_rate_degs 横滚角速度，单位度/秒。
- * @param  pitch_rate_degs俯仰角速度，单位度/秒。
- * @param  yaw_rate_degs  偏航角速度，单位度/秒。
- * @param  throttle       油门值。
- * @return true 表示设置成功；false 表示当前不是 Guided 模式。
- */
+// set target roll pitch and yaw angles and roll pitch and yaw rates with throttle (for use by scripting)
 bool Copter::set_target_angle_and_rate_and_throttle(float roll_deg, float pitch_deg, float yaw_deg, float roll_rate_degs, float pitch_rate_degs, float yaw_rate_degs, float throttle)
 {
     // exit if vehicle is not in Guided mode or Auto-Guided mode
@@ -514,27 +427,17 @@ bool Copter::set_target_angle_and_rate_and_throttle(float roll_deg, float pitch_
     Vector3f ang_vel_body_degs { roll_rate_degs, pitch_rate_degs, yaw_rate_degs };
     ang_vel_body_degs *= DEG_TO_RAD;
 
-    // true 表示启用角速度控制。
     mode_guided.set_angle(q, ang_vel_body_degs, throttle, true);
     return true;
 }
 
-/**
- * @brief  注册一个自定义 Guided 模式。
- * @param  num        自定义模式号。
- * @param  full_name  完整模式名。
- * @param  short_name 四字符短模式名。
- * @return 注册成功或已存在时返回模式状态指针；冲突或内存不足时返回 nullptr。
- *
- * @note   该函数把名称复制到堆上，因为调用方传入的字符串可能来自临时内存。
- *         注册成功后会通知 GCS 重新查询可用模式。
- */
+// Register a custom mode with given number and names
 AP_Vehicle::custom_mode_state* Copter::register_custom_mode(const uint8_t num, const char* full_name, const char* short_name)
 {
     const Mode::Number number = (Mode::Number)num;
 
-    // 如果该模式和名称已经注册过，直接返回旧状态，
-    // 支持脚本重启后再次注册。
+    // See if this mode has been registered already, if it has return the state for it
+    // This allows scripting restarts
     for (uint8_t i = 0; i < ARRAY_SIZE(mode_guided_custom); i++) {
         if (mode_guided_custom[i] == nullptr) {
             break;
@@ -546,21 +449,20 @@ AP_Vehicle::custom_mode_state* Copter::register_custom_mode(const uint8_t num, c
         }
     }
 
-    // 模式号已被原生模式占用，不能注册。
+    // Number already registered to existing mode
     if (mode_from_mode_num(number) != nullptr) {
         return nullptr;
     }
 
-    // 找空槽位。
+    // Find free slot
     for (uint8_t i = 0; i < ARRAY_SIZE(mode_guided_custom); i++) {
         if (mode_guided_custom[i] == nullptr) {
-            // 复制字符串，避免引用生命周期不确定的调用方内存。
+            // Duplicate strings so were not pointing to unknown memory
             const char* full_name_copy = strdup(full_name);
             const char* short_name_copy = strndup(short_name, 4);
             if ((full_name_copy != nullptr) && (short_name_copy != nullptr)) {
                 mode_guided_custom[i] = NEW_NOTHROW ModeGuidedCustom(number, full_name_copy, short_name_copy);
             }
-            // 创建失败，释放刚复制的字符串。
             if (mode_guided_custom[i] == nullptr) {
                 // Allocation failure
                 free((void*)full_name_copy);
@@ -568,35 +470,26 @@ AP_Vehicle::custom_mode_state* Copter::register_custom_mode(const uint8_t num, c
                 return nullptr;
             }
 
-            // 注册成功，通知 GCS 刷新模式列表。
+            // Registration successful, notify the GCS that it should re-request the available modes
             gcs().available_modes_changed();
 
             return &mode_guided_custom[i]->state;
         }
     }
 
-    // 没有空槽位
+    // No free slots
     return nullptr;
 }
 #endif // MODE_GUIDED_ENABLED
 
 #if MODE_CIRCLE_ENABLED
-/**
- * @brief  读取 Circle 模式当前半径。
- * @param  radius_m 输出：半径，单位米。
- * @return 总是 true。
- */
+// circle mode controls
 bool Copter::get_circle_radius(float &radius_m)
 {
     radius_m = circle_nav->get_radius_m();
     return true;
 }
 
-/**
- * @brief  设置 Circle 模式旋转角速度。
- * @param  rate_degs 角速度，单位度/秒。
- * @return 总是 true。
- */
 bool Copter::set_circle_rate(float rate_degs)
 {
     circle_nav->set_rate_degs(rate_degs);
@@ -604,41 +497,22 @@ bool Copter::set_circle_rate(float rate_degs)
 }
 #endif
 
-/**
- * @brief  设置当前飞行模式的期望水平速度。
- * @param  speed_ms 目标速度，单位米/秒。
- * @return 由具体飞行模式返回是否设置成功。
- */
+// set desired speed (m/s). Used for scripting.
 bool Copter::set_desired_speed(float speed_ms)
 {
     return flightmode->set_speed_NE_ms(speed_ms);
 }
 
 #if MODE_AUTO_ENABLED
-/**
- * @brief  判断某个模式是否支持 NAV_SCRIPT_TIME 任务脚本。
- * @param  mode 模式号。
- * @return true 表示该模式支持任务脚本；当前仅 Auto 模式支持。
- */
+// returns true if mode supports NAV_SCRIPT_TIME mission commands
 bool Copter::nav_scripting_enable(uint8_t mode)
 {
     return mode == (uint8_t)mode_auto.mode_number();
 }
 
-/**
- * @brief  读取当前正在执行的导航任务脚本命令。
- * @param[out] id   命令 ID。
- * @param[out] cmd  命令号。
- * @param[out] arg1 参数 1。
- * @param[out] arg2 参数 2。
- * @param[out] arg3 参数 3。
- * @param[out] arg4 参数 4。
- * @return true 表示当前有可以读取的脚本命令；
- *         false 表示当前不是 Auto 模式或没有活动命令。
- */
+// lua scripts use this to retrieve the contents of the active command
 bool Copter::nav_script_time(uint16_t &id, uint8_t &cmd, float &arg1, float &arg2, int16_t &arg3, int16_t &arg4)
 {
-    // 只有 Auto 模式支持任务脚本。
     if (flightmode != &mode_auto) {
         return false;
     }
@@ -646,14 +520,9 @@ bool Copter::nav_script_time(uint16_t &id, uint8_t &cmd, float &arg1, float &arg
     return mode_auto.nav_script_time(id, cmd, arg1, arg2, arg3, arg4);
 }
 
-/**
- * @brief  通知 Auto 模式：某条任务脚本命令已执行完毕。
- * @param  id 已完成命令的 ID。
- * @return 无。
- */
+// lua scripts use this to indicate when they have complete the command
 void Copter::nav_script_time_done(uint16_t id)
 {
-    // 非 Auto 模式忽略。
     if (flightmode != &mode_auto) {
         return;
     }
@@ -662,35 +531,20 @@ void Copter::nav_script_time_done(uint16_t id)
 }
 #endif
 
-/**
- * @brief  查询 EKF 是否已触发失效保护。
- * @return true 表示 EKF failsafe 已触发；否则 false。
- *
- * @note   该接口主要供 Lua 脚本使用。
- */
+// returns true if the EKF failsafe has triggered.  Only used by Lua scripts
 bool Copter::has_ekf_failsafed() const
 {
     return failsafe.ekf;
 }
 
-/**
- * @brief  获取当前飞行模式的目标位置。
- * @param[out] target_loc 当前模式的目标位置。
- * @return true 表示成功获取；false 表示当前模式没有目标。
- */
+// get target location (for use by scripting)
 bool Copter::get_target_location(Location& target_loc)
 {
     return flightmode->get_wp(target_loc);
 }
 
-/**
- * @brief  安全地替换 Guided 目标位置。
- * @param  old_loc 调用者认为的旧目标位置。
- * @param  new_loc 新目标位置。
- * @return true 表示旧目标校验通过且新目标设置成功；false 表示目标已变化或高度坐标系不一致。
- *
- * @note   先检查旧目标仍是当前目标，避免脚本或模式切换期间
- *         把别的目标误认为自己要替换的目标。
+/*
+  update_target_location() acts as a wrapper for set_target_location
  */
 bool Copter::update_target_location(const Location &old_loc, const Location &new_loc)
 {
@@ -701,7 +555,6 @@ bool Copter::update_target_location(const Location &old_loc, const Location &new
     */
     Location next_WP_loc;
     flightmode->get_wp(next_WP_loc);
-    // 当前目标必须与调用者提供的旧目标一致，且高度坐标系一致
     if (!old_loc.same_loc_as(next_WP_loc) ||
          old_loc.get_alt_frame() != new_loc.get_alt_frame()) {
         return false;
@@ -712,28 +565,18 @@ bool Copter::update_target_location(const Location &old_loc, const Location &new
 
 #endif // AP_SCRIPTING_ENABLED
 
-/**
- * @brief  查询飞行器是否正在降落。
- * @return true 表示当前飞行模式自认为正在降落。
- */
+// returns true if vehicle is landing.
 bool Copter::is_landing() const
 {
     return flightmode->is_landing();
 }
 
-/**
- * @brief  查询飞行器是否正在起飞。
- * @return true 表示当前飞行模式自认为正在起飞。
- */
+// returns true if vehicle is taking off.
 bool Copter::is_taking_off() const
 {
     return flightmode->is_taking_off();
 }
 
-/**
- * @brief  查询当前飞行模式是否需要任务。
- * @return true 表示当前模式依赖任务；目前仅 Auto 模式。
- */
 bool Copter::current_mode_requires_mission() const
 {
 #if MODE_AUTO_ENABLED
@@ -743,12 +586,8 @@ bool Copter::current_mode_requires_mission() const
 #endif
 }
 
-/**
- * @brief  读取遥控器输入和飞行模式开关。
- * @return 无。
- *
- * @note   由调度器以 250 Hz 运行；只采集输入，不解释具体动作。
- */
+// rc_loops - reads user input from transmitter/receiver
+// called at 100hz
 void Copter::rc_loop()
 {
     // Read radio and 3-position switch on radio
@@ -757,105 +596,65 @@ void Copter::rc_loop()
     rc().read_mode_switch();
 }
 
-/**
- * @brief  50 Hz 运行的后台循环。
- * @return 无。
- *
- * @details
- * 主要工作：
- *  - SHOW 模式下未解锁时采集 RTL 用 RTK 起飞点；
- *  - 更新油门混控；
- *  - 更新 auto_armed；
- *  - 直升机旋翼转速与降落斜盘；
- *  - 地面效应检测；
- *  - EKF 地形高度稳定标志。
- */
+// throttle_loop - should be run at 50 hz
+// ---------------------------
 void Copter::throttle_loop()
 {
 #if MODE_DRONE_SHOW_ENABLED
-    // 在电机未解锁时，持续采集 RTK 起飞点样本。
-    //
-    // 前提：编译时启用了 DroneShow 模式，并且 SHOW_OPTIONS 的
-    // RTKHomeRTL（bit 5）选项打开；sample_rtl_pad() 内部会检查该选项。
-    //
-    // 之所以放在这里、且只在未解锁时执行，是因为此时飞机停在地面，
-    // 适合用稳定的 RTK 定位结果反复采样，确定“本架次实际起飞点”。
-    // 这里只是积累采样窗口（sample_rtk_takeoff 的 target 传 nullptr）；
-    // 真正把这个起飞点锁定为 RTL 目标，是在解锁瞬间由 lock_rtl_pad() 完成的。
+    // sample the RTK take-off pad while disarmed on the ground; the pad is
+    // locked as the RTL target at arming time (see lock_rtl_pad())
     if (!motors->armed()) {
         mode_drone_show.sample_rtl_pad();
     }
 #endif
 
-    // 更新油门补偿/油门优先级：
-    // 低值表示更优先保证油门（总距），高值表示更优先保证姿态控制。
-    // 在解锁前后的不同状态（未解锁、已落地、手动油门、自动油门等）下，
-    // 会选择不同的优先级；该函数对传统直升机帧不生效。
+    // update throttle_low_comp value (controls priority of throttle vs attitude control)
     update_throttle_mix();
 
-    // 更新 auto_armed 标志。
-    // 注意它不是“自动解锁”：解锁后根据油门是否推起等条件，
-    // 维护“本次飞行是否已经真正开始”的状态，供降落检测等逻辑使用。
+    // check auto_armed status
     update_auto_armed();
 
 #if FRAME_CONFIG == HELI_FRAME
-    // 仅传统直升机帧需要：
-    // 根据当前模式和参数更新旋翼转速目标。
+    // update rotor speed
     heli_update_rotor_speed_targets();
 
-    // 更新降落时斜盘的运动（用于总距/周期变距在降落过程中的控制）。
+    // update trad heli swash plate movement
     heli_update_landing_swash();
 #endif
 
-    // 地面效应检测与补偿：
-    // 根据是否解锁、是否处于起飞/降落阶段、下降速度/水平速度等，
-    // 设置 takeoff_expected / touchdown_expected 等状态，
-    // 供 EKF 在起飞和接地阶段正确估计高度。
+    // compensate for ground effect (if enabled)
     update_ground_effect_detector();
-
-    // 更新 EKF 的“地形高度稳定”标志。
-    // 注意这不是地形跟随功能：它表示在起飞或降落阶段，
-    // 允许 EKF 用测距仪稳定原本依赖气压计的高度估计。
     update_ekf_terrain_height_stable();
 }
 
-/**
- * @brief  检查普通围栏以及 SHOW 专用的硬围栏和气泡围栏。
- * @return 无。
- *
- * @note   由调度器以 25 Hz 运行。
- *         hard_fence_check() 必须在 fence_check() 之后调用，
- *         因为越界状态先由 fence_check() 更新。
- */
+// check fence, hard fence and bubble fence
 #if AP_FENCE_ENABLED
 void Copter::fence_and_show_specific_safety_features_check(void)
 {
-    // 普通 ArduPilot 围栏。
     fence_check();
 
 #if MODE_DRONE_SHOW_ENABLED
-    // SHOW 硬围栏：持续越界时可请求强制上锁。
+    // also check whether we have breached the fence for long enough to
+    // warrant a motor shutdown. This must be called after fence_check()
+    // to ensure that the breaches have already been updated in the fence
+    // object
     hard_fence_check();
 
-    // SHOW 气泡围栏：根据偏离期望轨迹的距离执行配置动作。
+    // also run a bubble fence check
     bubble_fence_check();
 #endif
 }
 #endif
 
-/**
- * @brief  读取电池和罗盘数据。
- * @return 无。
- *
- * @note   10 Hz 调用。先读电池，因为罗盘补偿会用到电池电压。
- */
+// update_batt_compass - read battery and compass
+// should be called at 10hz
 void Copter::update_batt_compass(void)
 {
     // read battery before compass because it may be used for motor interference compensation
     battery.read();
 
     if(AP::compass().available()) {
-        // 把当前油门和电池电压交给罗盘，供 CompassMot 补偿使用。
+        // update compass with throttle value - used for compassmot
         compass.set_throttle(motors->get_throttle());
         compass.set_voltage(battery.voltage());
         compass.read();
@@ -863,13 +662,8 @@ void Copter::update_batt_compass(void)
 }
 
 #if HAL_LOGGING_ENABLED
-/**
- * @brief  按主循环频率记录姿态、角速度、PID 和 IMU 高频日志。
- * @return 无。
- *
- * @note   是否写入由日志位掩码和当前飞行模式决定；
- *         没有独立速率线程时，角速度和 PID 日志在这里写入。
- */
+// Full rate logging of attitude, rate and pid loops
+// should be run at loop rate
 void Copter::loop_rate_logging()
 {
    if (should_log(MASK_LOG_ATTITUDE_FAST) && !copter.flightmode->logs_attitude()) {
@@ -891,42 +685,33 @@ void Copter::loop_rate_logging()
     motors->Log_Write_SPOL();
 }
 
-/**
- * @brief  10 Hz 常规日志。
- * @return 无。
- *
- * @details
- * 记录姿态、EKF 位置、位置控制器、RC 输入输出、振动、
- * 接近传感器、信标、绞盘和云台等日志。
- */
+// ten_hz_logging_loop
+// should be run at 10hz
 void Copter::ten_hz_logging_loop()
 {
-    // 始终以 10 Hz 写入 AHRS 姿态和姿态控制器目标姿态。
+    // always write AHRS attitude at 10Hz
     ahrs.Write_Attitude(attitude_control->get_att_target_euler_rad() * RAD_TO_DEG);
-    // 如果尚未以更高速率记录姿态，这里记录姿态和角速度。
+    // log attitude controller data if we're not already logging at the higher rate
     if (should_log(MASK_LOG_ATTITUDE_MED) && !should_log(MASK_LOG_ATTITUDE_FAST) && !copter.flightmode->logs_attitude()) {
         Log_Write_Attitude();
         if (!using_rate_thread) {
             Log_Write_Rate();
         }
     }
-    // 如果未启用高频姿态日志，也记录 PID。
     if (!should_log(MASK_LOG_ATTITUDE_FAST) && !copter.flightmode->logs_attitude()) {
     // log at 10Hz if PIDS bitmask is selected, even if no ATT bitmask is selected; logs at looprate if ATT_FAST and PIDS bitmask set
         if (!using_rate_thread) {
             Log_Write_PIDS();
         }
     }
-    // 如果未启用高频姿态日志，在这里记录 EKF 位置。
+    // log EKF attitude data always at 10Hz unless ATTITUDE_FAST, then do it in the 25Hz loop
     if (!should_log(MASK_LOG_ATTITUDE_FAST)) {
         Log_Write_EKF_POS();
     }
-    // 直升机始终记录电机日志；其他机型按 MOTBATT 日志位记录。
     if ((FRAME_CONFIG == HELI_FRAME) || should_log(MASK_LOG_MOTBATT)) {
         // always write motors log if we are a heli
         motors->Log_Write();
     }
-    // RC 输入日志和 RSSI。
     if (should_log(MASK_LOG_RCIN)) {
         logger.Write_RCIN();
 #if AP_RSSI_ENABLED
@@ -935,19 +720,15 @@ void Copter::ten_hz_logging_loop()
         }
 #endif
     }
-    // RC 输出日志。
     if (should_log(MASK_LOG_RCOUT)) {
         logger.Write_RCOUT();
     }
-     // 需要位置估计的模式或非手动油门模式记录位置控制器日志。
     if (should_log(MASK_LOG_NTUN) && (flightmode->requires_position() || landing_with_GPS() || !flightmode->has_manual_throttle())) {
         pos_control->write_log();
     }
-    // 任意 IMU 日志位启用时记录振动。
     if (should_log(MASK_LOG_IMU) || should_log(MASK_LOG_IMU_FAST) || should_log(MASK_LOG_IMU_RAW)) {
         AP::ins().Write_Vibration();
     }
-    // 控制调参日志位启用时记录接近传感器和信标。
     if (should_log(MASK_LOG_CTUN)) {
 #if HAL_PROXIMITY_ENABLED
         g2.proximity.log();  // Write proximity sensor distances
@@ -968,10 +749,7 @@ void Copter::ten_hz_logging_loop()
 #endif
 }
 
-/**
- * @brief  25 Hz 日志：EKF、IMU、陀螺 FFT 和 SHOW 状态。
- * @return 无。
- */
+// twentyfive_hz_logging - should be run at 25hz
 void Copter::twentyfive_hz_logging()
 {
     if (should_log(MASK_LOG_ATTITUDE_FAST)) {
@@ -989,46 +767,36 @@ void Copter::twentyfive_hz_logging()
 #endif
 
 #if MODE_DRONE_SHOW_ENABLED
-    // 记录当前 SHOW 阶段、授权、进度、轨迹和预检状态。
+    // log the current show state
     g2.drone_show_manager.write_show_status_log_message();
 #endif
 }
 #endif  // HAL_LOGGING_ENABLED
 
-/**
- * @brief  3 Hz 慢速循环。
- * @return 无。
- *
- * @details
- * 检查 GCS 连接、地形数据、Dead Reckoning 失效保护，
- * 处理发射机调参，以及低空避障使能判断。
- */
+// three_hz_loop - 3hz loop
 void Copter::three_hz_loop()
 {
-    // GCS 失联保护。
+    // check if we've lost contact with the ground station
     failsafe_gcs_check();
 
-    // 地形数据丢失保护。
+    // check if we've lost terrain data
     failsafe_terrain_check();
 
-    // Dead Reckoning 失效保护。
+    // check for deadreckoning failsafe
     failsafe_deadreckon_check();
 
 #if AP_RC_TRANSMITTER_TUNING_ENABLED
-    // 发射机上进行参数调参。
+    //update transmitter based in flight tuning
     tuning();
 #endif  // AP_RC_TRANSMITTER_TUNING_ENABLED
 
-    // 根据高度决定是否启用低空避障。
+    // check if avoidance should be enabled based on alt
     low_alt_avoidance();
 }
 
-/**
- * @brief  把 Copter 的 AP 状态布尔量压缩成 32 位位图。
- * @return 位图：第 i 位对应 copter.ap 结构体中的第 i 个布尔量。
- *
- * @note   主要用于日志记录，用一个整数代替一组全局布尔状态。
- */
+// ap_value calculates a 32-bit bitmask representing various pieces of
+// state about the Copter.  It replaces a global variable which was
+// used to track this state.
 uint32_t Copter::ap_value() const
 {
     uint32_t ret = 0;
@@ -1043,24 +811,15 @@ uint32_t Copter::ap_value() const
     return ret;
 }
 
-/**
- * @brief  1 Hz 后台循环。
- * @return 无。
- *
- * @details
- * 记录 AP 状态位和围栏状态；未解锁时重新配置电机框架和油门范围；
- * 启用辅助舵机；记录地形；更新飞行标志、陷波采样率；
- * 必要时创建独立速率线程。
- */
+// one_hz_loop - runs at 1Hz
 void Copter::one_hz_loop()
 {
 #if HAL_LOGGING_ENABLED
-    // 记录 Copter 的 AP 状态位图。
     if (should_log(MASK_LOG_ANY)) {
         Log_Write_Data(LogDataID::AP_STATE, ap_value());
     }
 #endif
-    // 只有未解锁时才允许更改电机框架/油门范围。
+
     if (!motors->armed()) {
         update_using_interlock();
 
@@ -1073,7 +832,7 @@ void Copter::one_hz_loop()
 #endif
     }
 
-   // 更新辅助功能分配并使能辅助舵机。
+    // update assigned functions and enable auxiliary servos
     AP::srv().enable_aux_servos();
 
 #if HAL_LOGGING_ENABLED
@@ -1082,7 +841,7 @@ void Copter::one_hz_loop()
 #endif
 
 #if MODE_DRONE_SHOW_ENABLED
-    // 记录围栏状态，每秒一条。
+    // log the current geofence state
     g2.drone_show_manager.write_fence_status_log_message();
 #endif
 
@@ -1092,7 +851,7 @@ void Copter::one_hz_loop()
 
     AP_Notify::flags.flying = !ap.land_complete;
 
-    // 用平均主循环频率更新姿态控制器的陷波采样率。
+    // slowly update the PID notches with the average loop rate
     if (!using_rate_thread) {
         attitude_control->set_notch_sample_rate(AP::scheduler().get_filtered_loop_rate_hz());
     }
@@ -1102,7 +861,7 @@ void Copter::one_hz_loop()
 #endif
 
 #if AP_INERTIALSENSOR_FAST_SAMPLE_WINDOW_ENABLED
-    // 如果需要高速率姿态控制，创建独立速率线程。
+    // see if we should have a separate rate thread
     if (!started_rate_thread && get_fast_rate_type() != FastRateType::FAST_RATE_DISABLED) {
         if (hal.scheduler->thread_create(FUNCTOR_BIND_MEMBER(&Copter::rate_controller_thread, void),
                                          "rate",
@@ -1115,13 +874,6 @@ void Copter::one_hz_loop()
 #endif
 }
 
-/**
- * @brief  初始化 Simple / Super Simple 模式的航向基准。
- * @return 无。
- *
- * @note   保存当前 cos/sin 航向，并把 Super Simple 初始化为
- *         与 Simple 航向相差 180°，即初始指向 Home 方向。
- */
 void Copter::init_simple_bearing()
 {
     // capture current cos_yaw and sin_yaw values
@@ -1141,15 +893,8 @@ void Copter::init_simple_bearing()
 #endif
 }
 
-/**
- * @brief  根据 Home 方向更新 Super Simple 模式的航向基准。
- * @param  force_update 是否跳过模式、距离和角度变化过滤，强制更新。
- * @return 无。
- *
- * @details
- * 非强制更新时，只有 SUPERSIMPLE 模式且距离 Home 足够远才更新；
- * 并且 Home 方向变化超过 5° 才真正更新，避免频繁抖动。
- */
+// update_super_simple_bearing - adjusts simple bearing based on location
+// should be called after home_bearing_rad has been updated
 void Copter::update_super_simple_bearing(bool force_update)
 {
     if (!force_update) {
@@ -1175,26 +920,13 @@ void Copter::update_super_simple_bearing(bool force_update)
     super_simple_sin_yaw = sinf(angle_rad);
 }
 
-/**
- * @brief  更新 AHRS 姿态/位置估计。
- * @return 无。
- *
- * @note   该函数在主循环的 FAST_TASK 中运行。
- *         INS 已在更早的任务里更新，因此向 AHRS 传 true，
- *         要求跳过重复的 INS 更新。
- */
 void Copter::read_AHRS(void)
 {
     // we tell AHRS to skip INS update as we have already done it in FAST_TASK.
     ahrs.update(true);
 }
 
-/**
- * @brief  读取气压计并记录控制调参及 IMU/陀螺日志。
- * @return 无。
- *
- * @note   由调度器以 10 Hz 运行。
- */
+// read baro and log control tuning
 void Copter::update_altitude()
 {
     // read in baro altitude
@@ -1215,11 +947,7 @@ void Copter::update_altitude()
 #endif
 }
 
-/**
- * @brief  获取当前模式到当前航点的水平距离。
- * @param[out] distance 距离，单位米。
- * @return 总是 true。
- */
+// vehicle specific waypoint info helpers
 bool Copter::get_wp_distance_m(float &distance) const
 {
     // see GCS_MAVLINK_Copter::send_nav_controller_output()
@@ -1227,11 +955,7 @@ bool Copter::get_wp_distance_m(float &distance) const
     return true;
 }
 
-/**
- * @brief  获取当前模式到当前航点的方位角。
- * @param[out] bearing 方位角，单位度。
- * @return 总是 true。
- */
+// vehicle specific waypoint info helpers
 bool Copter::get_wp_bearing_deg(float &bearing) const
 {
     // see GCS_MAVLINK_Copter::send_nav_controller_output()
@@ -1239,13 +963,7 @@ bool Copter::get_wp_bearing_deg(float &bearing) const
     return true;
 }
 
-/**
- * @brief  获取当前模式相对航线的横向偏差。
- * @param[out] xtrack_error 横向偏差，单位米。
- * @return 总是 true。
- *
- * @note   飞行模式返回的单位是厘米，这里转换成米。
- */
+// vehicle specific waypoint info helpers
 bool Copter::get_wp_crosstrack_error_m(float &xtrack_error) const
 {
     // see GCS_MAVLINK_Copter::send_nav_controller_output()
@@ -1253,13 +971,7 @@ bool Copter::get_wp_crosstrack_error_m(float &xtrack_error) const
     return true;
 }
 
-/**
- * @brief  获取目标地球坐标系角速度，供云台等模块使用。
- * @param[out] rate_ef_targets_rads 地球坐标系目标角速度，单位弧度/秒。
- * @return 总是 true。
- *
- * @note   已落地时返回零向量，避免地面状态给云台错误的姿态速率目标。
- */
+// get the target earth-frame angular velocities in rad/s (Z-axis component used by some gimbals)
 bool Copter::get_rate_ef_targets(Vector3f& rate_ef_targets_rads) const
 {
     // always returns zero vector if landed or disarmed
@@ -1271,14 +983,8 @@ bool Copter::get_rate_ef_targets(Vector3f& rate_ef_targets_rads) const
     return true;
 }
 
-/**
- * @brief  构造 Copter 主对象。
- * @return 无（构造函数）。
- *
- * @details
- * 初始化飞行模式表指针、位置/速度方差滤波器、默认飞行模式、
- * Simple/Super Simple 航向、降落检测滤波器、RC 油门滤波器和参数加载器。
- * 真正的硬件/模式初始化在后续 init 流程中完成。
+/*
+  constructor for main Copter class
  */
 Copter::Copter(void)
     :
@@ -1293,9 +999,8 @@ Copter::Copter(void)
     param_loader(var_info)
 {
 }
-// 全局 Copter 实例，供 HAL 主入口和所有模块使用。
+
 Copter copter;
 AP_Vehicle& vehicle = copter;
 
-// ArduPilot 主入口，启动 HAL 和主循环。
 AP_HAL_MAIN_CALLBACKS(&copter);

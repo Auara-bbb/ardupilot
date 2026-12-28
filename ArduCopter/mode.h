@@ -165,6 +165,12 @@ public:
 
     virtual bool is_landing() const { return false; }
 
+    // provide an override horizontal position target while landing (e.g.
+    // show-mode RTK pad trim); returns true and fills target_ne_m when active.
+    // This lets the generic position controller consume a landing target
+    // without depending on any specific flight-mode class.
+    virtual bool get_landing_target_override(Vector2p &target_ne_m) { return false; }
+
     // mode requires terrain to be present to be functional
     virtual bool requires_terrain_failsafe() const { return false; }
 
@@ -1513,6 +1519,7 @@ public:
 
     bool init(bool ignore_checks) override;
     void exit() override;
+    bool get_landing_target_override(Vector2p &target_ne_m) override;
     void run() override {
         return run(true);
     }

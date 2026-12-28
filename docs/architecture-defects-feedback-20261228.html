@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SeryFC 架构缺陷反馈单（15 条 · 全证据版）</title>
+<style>
+  :root {
+    --bg:#f6f8fb; --card:#fff; --ink:#1e293b; --muted:#64748b;
+    --accent:#2563eb; --accent-soft:#dbeafe; --border:#e2e8f0;
+    --p0:#dc2626; --p0-soft:#fef2f2; --p1:#ea580c; --p1-soft:#fff7ed;
+    --p2:#2563eb; --p2-soft:#eff6ff;
+    --done:#059669; --done-soft:#d1fae5;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif; background:var(--bg); color:var(--ink); line-height:1.7; }
+
+  .hero { background:linear-gradient(135deg,#0f172a 0%,#7f1d1d 55%,#dc2626 100%); color:#fff; padding:44px 6% 34px; }
+  .hero h1 { font-size:26px; }
+  .hero .sub { color:#fecaca; margin-top:8px; font-size:14px; }
+  .hero .meta { display:flex; flex-wrap:wrap; gap:8px; margin-top:16px; }
+  .hero .chip { background:rgba(255,255,255,.12); border:1px solid rgba(255,255,255,.3); padding:3px 12px; border-radius:999px; font-size:12.5px; }
+
+  .toolbar { position:sticky; top:0; z-index:20; background:rgba(255,255,255,.92); backdrop-filter:blur(8px); border-bottom:1px solid var(--border); padding:14px 6%; }
+  .toolbar-row { max-width:1080px; margin:0 auto; display:flex; flex-wrap:wrap; gap:10px; align-items:center; }
+  .filters { display:flex; gap:8px; flex-wrap:wrap; }
+  .fbtn { border:1.5px solid var(--border); background:#fff; color:var(--muted); padding:5px 16px; border-radius:999px; font-size:13px; cursor:pointer; transition:all .15s; }
+  .fbtn:hover { border-color:var(--accent); color:var(--accent); }
+  .fbtn.active { background:var(--accent); border-color:var(--accent); color:#fff; font-weight:600; }
+  .fbtn .cnt { opacity:.75; font-size:11.5px; margin-left:4px; }
+  .search { flex:1; min-width:180px; border:1.5px solid var(--border); border-radius:999px; padding:6px 18px; font-size:13.5px; outline:none; }
+  .search:focus { border-color:var(--accent); }
+  .progress-wrap { max-width:1080px; margin:10px auto 0; display:flex; align-items:center; gap:12px; }
+  .progress-bar { flex:1; height:8px; background:#e2e8f0; border-radius:99px; overflow:hidden; }
+  .progress-fill { height:100%; width:0%; background:linear-gradient(90deg,#059669,#34d399); border-radius:99px; transition:width .4s; }
+  .progress-txt { font-size:12.5px; color:var(--muted); white-space:nowrap; }
+
+  main { max-width:1080px; margin:26px auto 90px; padding:0 6%; }
+
+  .overview { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:22px 26px; margin-bottom:24px; }
+  .overview h2 { font-size:18px; margin-bottom:12px; }
+  .stat-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(120px,1fr)); gap:12px; margin-top:14px; }
+  .stat { border:1px solid var(--border); border-radius:10px; padding:12px; text-align:center; }
+  .stat .v { font-size:22px; font-weight:700; }
+  .stat .k { font-size:12px; color:var(--muted); }
+  .stat.p0 .v{color:var(--p0)} .stat.p1 .v{color:var(--p1)} .stat.p2 .v{color:var(--p2)}
+  .guide { background:var(--accent-soft); border-left:3px solid var(--accent); padding:10px 16px; border-radius:6px; font-size:13.5px; margin-top:14px; }
+
+  .defect { background:var(--card); border:1px solid var(--border); border-radius:14px; margin-bottom:18px; overflow:hidden; transition:box-shadow .15s; }
+  .defect:hover { box-shadow:0 6px 18px rgba(0,0,0,.07); }
+  .defect.done { opacity:.55; }
+  .defect.done .d-title { text-decoration:line-through; }
+  .d-head { display:flex; align-items:center; gap:12px; padding:16px 22px; cursor:pointer; user-select:none; }
+  .d-head:hover { background:#f8fafc; }
+  .sev { flex-shrink:0; min-width:44px; text-align:center; color:#fff; font-size:12.5px; font-weight:700; border-radius:7px; padding:4px 0; }
+  .sev.p0{background:var(--p0)} .sev.p1{background:var(--p1)} .sev.p2{background:var(--p2)}
+  .d-id { flex-shrink:0; font-family:Consolas,monospace; font-size:13px; color:var(--muted); font-weight:700; }
+  .d-title { font-size:15px; font-weight:700; flex:1; }
+  .d-cat { flex-shrink:0; font-size:11.5px; color:var(--muted); border:1px solid var(--border); padding:2px 10px; border-radius:99px; }
+  .chk { flex-shrink:0; width:20px; height:20px; cursor:pointer; accent-color:var(--done); }
+  .d-arrow { flex-shrink:0; color:var(--muted); transition:transform .2s; font-size:12px; }
+  .defect.open .d-arrow { transform:rotate(90deg); }
+  .d-body { display:none; padding:4px 26px 22px; }
+  .defect.open .d-body { display:block; }
+  .d-body h4 { font-size:13px; color:var(--accent); margin:16px 0 8px; text-transform:uppercase; letter-spacing:.5px; }
+  .evi { background:#f8fafc; border:1px dashed var(--border); border-left:3px solid var(--accent); border-radius:8px; padding:10px 14px; margin:8px 0; font-size:13px; }
+  pre { background:#0f172a; color:#e2e8f0; border-radius:10px; padding:14px 16px; font-size:12px; overflow-x:auto; font-family:Consolas,monospace; line-height:1.6; margin:8px 0; position:relative; }
+  pre .copy-btn { position:absolute; top:8px; right:10px; background:#334155; color:#cbd5e1; border:none; border-radius:6px; padding:3px 10px; font-size:11px; cursor:pointer; opacity:0; transition:opacity .15s; }
+  pre:hover .copy-btn { opacity:1; }
+  pre .copy-btn:hover { background:var(--accent); color:#fff; }
+  table { width:100%; border-collapse:collapse; font-size:13px; margin:8px 0; }
+  th,td { border:1px solid var(--border); padding:7px 11px; text-align:left; vertical-align:top; }
+  th { background:#f1f5f9; font-weight:600; }
+  tbody tr:hover { background:#f8fafc; }
+  .impact { background:var(--p0-soft); border-left:3px solid var(--p0); padding:8px 14px; border-radius:6px; font-size:13.5px; margin:8px 0; }
+  .fix { background:var(--done-soft); border-left:3px solid var(--done); padding:8px 14px; border-radius:6px; font-size:13.5px; margin:8px 0; }
+  .flink { color:var(--accent); text-decoration:none; font-family:Consolas,monospace; font-size:12.5px; }
+  .flink:hover { text-decoration:underline; }
+  .good-note { background:var(--done-soft); border:1px solid #a7f3d0; border-radius:10px; padding:16px 22px; margin-top:24px; font-size:13.5px; }
+  .good-note h3 { font-size:15px; color:#065f46; margin-bottom:8px; }
+  .good-note li { margin:5px 0 5px 20px; }
+  footer { text-align:center; color:var(--muted); font-size:12.5px; padding:26px 0 30px; }
+  .hidden { display:none !important; }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <h1>架构缺陷反馈单 · SeryFC 编队表演固件</h1>
+  <div class="sub">每条缺陷均附真实代码证据 + 可复现验证命令 · 勾选状态自动保存，可直接用于整改跟踪</div>
+  <div class="meta">
+    <span class="chip">分支 SeryFC-4.7-show</span>
+    <span class="chip">基线 08d1a80352</span>
+    <span class="chip">2026-12-28</span>
+    <span class="chip">15 条缺陷 = P0×3 + P1×6 + P2×6</span>
+  </div>
+</div>
+
+<div class="toolbar">
+  <div class="toolbar-row">
+    <div class="filters" id="filters">
+      <button class="fbtn active" data-f="all">全部 <span class="cnt">15</span></button>
+      <button class="fbtn" data-f="p0">P0 立即处理 <span class="cnt">3</span></button>
+      <button class="fbtn" data-f="p1">P1 近期重构 <span class="cnt">6</span></button>
+      <button class="fbtn" data-f="p2">P2 长期演进 <span class="cnt">6</span></button>
+      <button class="fbtn" data-f="open">未完成</button>
+      <button class="fbtn" data-f="done">已完成</button>
+    </div>
+    <input class="search" id="search" type="text" placeholder="搜索缺陷标题 / 证据 / 文件名…">
+  </div>
+  <div class="progress-wrap">
+    <div class="progress-bar"><div class="progress-fill" id="pfill"></div></div>
+    <div class="progress-txt" id="ptxt">整改进度 0 / 15</div>
+  </div>
+</div>
+
+<main>
+
+<div class="overview">
+  <h2>缺陷总览</h2>
+  <div class="stat-grid">
+    <div class="stat p0"><div class="v">3</div><div class="k">P0 · 立即处理</div></div>
+    <div class="stat p1"><div class="v">6</div><div class="k">P1 · 近期重构</div></div>
+    <div class="stat p2"><div class="v">6</div><div class="k">P2 · 长期演进</div></div>
+    <div class="stat"><div class="v">21</div><div class="k">核心文件被改</div></div>
+    <div class="stat"><div class="v">+2488</div><div class="k">新增行数</div></div>
+    <div class="stat"><div class="v">4.4万+</div><div class="k">单次提交膨胀行数</div></div>
+  </div>
+  <div class="guide">
+    💡 <b>使用说明</b>：点击卡片展开证据详情；<b>右侧勾选框</b>标记该缺陷已整改（自动保存到浏览器本地，刷新不丢失）；代码块悬停出现<b>复制按钮</b>，验证命令可直接粘贴到仓库根目录的终端执行自查。
+  </div>
+</div>
+
+<!-- ================= P0 ================= -->
+
+<div class="defect" data-id="D-01" data-p="p0">
+  <div class="d-head">
+    <span class="sev p0">P0</span><span class="d-id">D-01</span>
+    <span class="d-title">官方核心库被逐行中文注释污染，git blame 失效</span>
+    <span class="d-cat">可维护性</span>
+    <input type="checkbox" class="chk"><span class="d-arrow">▶</span>
+  </div>
+  <div class="d-body">
+    <h4>证据摘录</h4>
+    <div class="evi">提交 <b>8cffe090ad（修复降落代码）</b>：GCS_FTP.cpp +79 行、GCS_Common.cpp +15 行、mode_guided.cpp、mode.cpp、Copter.cpp 均被逐行注释。</div>
+<pre>+#if !defined(HAL_BUILD_AP_PERIPH) // 如果当前编译目标不是AP_Periph外设固件
++
++    // 检查是否为了节省内存而禁用了FTP功能
+     if (AP_BoardConfig::ftp_disabled()) { // 判断飞控是否禁用了FTP功能
+         GCS_SEND_TEXT(MAV_SEVERITY_INFO, "FTP disabled"); // 向地面站发送FTP已禁用的提示信息
+         return; // 直接退出函数，不处理文件传输请求</pre>
+    <table>
+      <thead><tr><th>文件</th><th>新增注释行</th><th>新增代码行</th><th>注释占比</th></tr></thead>
+      <tbody>
+        <tr><td><a class="flink" href="file:///d:/study/firmware/ardupilot/ArduCopter/mode_guided.cpp">ArduCopter/mode_guided.cpp</a></td><td>+292</td><td>+33</td><td><b>90%</b></td></tr>
+        <tr><td><a class="flink" href="file:///d:/study/firmware/ardupilot/ArduCopter/mode.cpp">ArduCopter/mode.cpp</a></td><td>+242</td><td>+29</td><td><b>89%</b></td></tr>
+      </tbody>
+    </table>
+    <h4>验证方式</h4>
+<pre><button class="copy-btn">复制</button>git diff 08d1a80352..HEAD -- libraries/GCS_MAVLink/GCS_FTP.cpp | head -80
+git diff 08d1a80352..HEAD -- ArduCopter/mode_guided.cpp | grep -c '^+.*//'
+git blame ArduCopter/mode_guided.cpp -L 100,110</pre>
+    <div class="impact">⚠️ 影响：git blame 全部指向本次提交，历史溯源失效；rebase 官方 master 时每行注释都是冲突点；违反 ArduPilot 规范（No random comment around the files）。</div>
+    <div class="fix">✅ 建议：纯注释性改动恢复上游原状，教学内容沉淀到 docs/（已有 5 份中文文档可承接）。</div>
+  </div>
+</div>
+
+<div class="defect" data-id="D-02" data-p="p0">
+  <div class="d-head">
+    <span class="sev p0">P0</span><span class="d-id">D-02</span>
+    <span class="d-title">buildlogs/ 二进制与日志产物入库，提交膨胀 4.4 万行</span>
+    <span class="d-cat">仓库卫生</span>
+    <input type="checkbox" class="chk"><span class="d-arrow">▶</span>
+  </div>
+  <div class="d-body">
+    <h4>证据摘录</h4>
+    <div class="evi">提交 <b>af40677412（增加降落代码）</b> 文件清单节选，全部为一次性产物。</div>
+<pre>buildlogs/rtl-demo/sitl.tar.gz                Bin 0 -> 15339941 bytes   ← 15MB 二进制
+buildlogs/show-validation/symbols.txt         14219 行                   ← 符号表快照
+buildlogs/show-validation/final/verified.log  2126 行                    ← 一次性测试日志
+mav_0_1.parm / mav_2_1.parm                   1417 行 ×2                 ← 参数快照
+（单次提交统计：94 files changed, 44605 insertions）</pre>
+    <h4>验证方式</h4>
+<pre><button class="copy-btn">复制</button>git show --stat af40677412 | tail -5
+git count-objects -vH</pre>
+    <div class="impact">⚠️ 影响：clone / fetch / CI 全部为一次性产物付费，仓库体积不可逆膨胀。</div>
+    <div class="fix">✅ 建议：.gitignore + git rm --cached，历史产物归档到 release 附件。</div>
+  </div>
+</div>
+
+<div class="defect" data-id="D-03" data-p="p0">
+  <div class="d-head">
+    <span class="sev p0">P0</span><span class="d-id">D-03</span>
+    <span class="d-title">SHOW 逻辑散布侵入 6 个官方核心文件</span>
+    <span class="d-cat">架构侵入</span>
+    <input type="checkbox" class="chk"><span class="d-arrow">▶</span>
+  </div>
+  <div class="d-body">
+    <h4>证据摘录 1 · throttle_loop 被插入 SHOW 采样</h4>
+    <div class="evi"><a class="flink" href="file:///d:/study/firmware/ardupilot/ArduCopter/Copter.cpp#L773-L788">ArduCopter/Copter.cpp:773-788</a> — 官方油门后台循环直接调用具体模式成员</div>
+<pre>void Copter::throttle_loop()
+{
+#if MODE_DRONE_SHOW_ENABLED
+    if (!motors->armed()) {
+        mode_drone_show.sample_rtl_pad();   // ← 主油门线程(50Hz)直接调用模式成员
+    }
+#endif</pre>
+    <h4>证据摘录 2 · 侵入面全量清单</h4>
+    <table>
+      <thead><tr><th>侵入点</th><th>位置</th><th>本应的封装方式</th></tr></thead>
+      <tbody>
+        <tr><td>调度器接入 50Hz SHOW 任务与安全检查</td><td>Copter.cpp 调度器表</td><td>库自持调度 / USERHOOK</td></tr>
+        <tr><td>throttle_loop() 调 sample_rtl_pad()</td><td><a class="flink" href="file:///d:/study/firmware/ardupilot/ArduCopter/Copter.cpp#L773-L788">Copter.cpp:773-788</a></td><td>SHOW 模式 run() 自行采样</td></tr>
+        <tr><td>通用模式框架插入 SHOW 分支</td><td><a class="flink" href="file:///d:/study/firmware/ardupilot/ArduCopter/mode.cpp#L890-L905">mode.cpp:890-905</a></td><td>Mode 基类虚函数多态</td></tr>
+        <tr><td>降落模式改动</td><td>mode_land.cpp 120 行</td><td>AP_PrecLand 标准路径</td></tr>
+        <tr><td>RTL 触发</td><td>mode_rtl.cpp +14 行</td><td>flightmode-&gt;exit() 标准路径</td></tr>
+        <tr><td>降落检测改动</td><td>land_detector.cpp +5 行</td><td>第三方 detector 注册</td></tr>
+        <tr><td>解锁检查改动</td><td>AP_Arming_Copter.cpp +4 行</td><td>Arming 检查项注册</td></tr>
+      </tbody>
+    </table>
+    <h4>验证方式</h4>
+<pre><button class="copy-btn">复制</button>git diff --stat 08d1a80352..HEAD -- ArduCopter/
+grep -n "sample_rtl_pad" ArduCopter/Copter.cpp</pre>
+    <div class="impact">⚠️ 影响：升级成本随侵入面线性增长（每次官方大版本合并预计 1-2 天冲突解决）；故障行为分散多文件，评审困难。</div>
+    <div class="fix">✅ 建议：逐项下沉为库回调 / 观察者 / 基类虚函数多态。</div>
+  </div>
+</div>
+
+<!-- ================= P1 ================= -->
+
+<div class="defect" data-id="D-04" data-p="p1">
+  <div class="d-head">
+    <span class="sev p1">P1</span><span class="d-id">D-04</span>
+    <span class="d-title">通用控制路径硬编码具体模式类指针比较，跨模式调用</span>
+    <span class="d-cat">横向耦合</span>
+    <input type="checkbox" class="chk"><span class="d-arrow">▶</span>
+  </div>
+  <div class="d-body">
+    <h4>证据摘录</h4>
+    <div class="evi"><a class="flink" href="file:///d:/study/firmware/ardupilot/ArduCopter/mode.cpp#L890-L905">ArduCopter/mode.cpp:890-905</a> — 官方通用位置控制路径被插入对象地址比较与跨模式方法调用</div>
+<pre>    if (!copter.ap.prec_land_active) {
+        Vector2f accel_ne_zero;
+#if MODE_DRONE_SHOW_ENABLED
+        Vector2p target_ne_m;
+        if ((copter.flightmode == &copter.mode_drone_show || copter.flightmode == &copter.mode_rtl) &&
+            copter.mode_drone_show.get_rtk_landing_target(target_ne_m)) {
+            Vector2f vel_zero;
+            pos_control->input_pos_vel_accel_NE_m(target_ne_m, vel_zero, accel_ne_zero);
+        } else
+#endif
+        {
+            pos_control->input_vel_accel_NE_m(vel_correction_ms, accel_ne_zero);
+        }</pre>
+    <div class="evi">问题要点：① <b>flightmode == &amp;copter.mode_drone_show</b> 用对象地址识别模式（官方惯例是虚函数 is_autopilot()/in_guided_mode() 多态判别）；② 通用框架直接调用 mode_drone_show 成员，框架→具体模式知识倒挂。</div>
+    <h4>验证方式</h4>
+<pre><button class="copy-btn">复制</button>grep -n "copter.flightmode ==" ArduCopter/mode.cpp
+grep -n "get_rtk_landing_target" ArduCopter/*.cpp
+grep -n "start_rtl_landing\|is_landing" ArduCopter/mode_drone_show.h ArduCopter/mode_rtl.cpp</pre>
+    <div class="impact">⚠️ 影响：模式间硬依赖，SHOW 模式无法独立禁用/替换；违背 ArduCopter 模式独立性约定。</div>
+    <div class="fix">✅ 建议：改为 Mode 基类虚接口（如 get_landing_target_override()），SHOW/RTL 各自实现，框架只调虚函数。</div>
+  </div>
+</div>
+
+<div class="defect" data-id="D-05" data-p="p1">
+  <div class="d-head">
+    <span class="sev p1">P1</span><span class="d-id">D-05</span>
+    <span class="d-title">RTK 精准降落锁定在 SHOW 模式内，不可复用</span>
+    <span class="d-cat">可复用性</span>
+    <input type="checkbox" class="chk"><span class="d-arrow">▶</span>
+  </div>
+  <div class="d-body">
+    <h4>证据摘录</h4>
+    <div class="evi"><a class="flink" href="file:///d:/study/firmware/ardupilot/ArduCopter/mode_drone_show.h#L48-L55">mode_drone_show.h:48-55</a> 暴露的降落接口，逻辑实现在 <a class="flink" href="file:///d:/study/firmware/ardupilot/ArduCopter/mode_drone_show.cpp#L1161-L1215">mode_drone_show.cpp:1161-1215</a></div>
+<pre>bool is_landing() const;
+bool start_rtl_landing();
+bool get_rtk_landing_target(Vector2p &target_ne_m);</pre>
+    <div class="evi">对照官方：AP_PrecLand 是独立库，Land/RTL/Guided 均可挂接（mode_land.cpp 可见标准挂接点）——当前等于为 SHOW 模式重新发明了一个降落子系统。</div>
+    <h4>验证方式</h4>
+<pre><button class="copy-btn">复制</button>sed -n '1161,1215p' ArduCopter/mode_drone_show.cpp
+grep -rn "AP_PrecLand" ArduCopter/mode_land.cpp | head</pre>
+    <div class="impact">⚠️ 影响：Land/RTL/Guided 无法复用精准降落；复杂度投入未沉淀为通用资产。</div>
+    <div class="fix">✅ 建议：重构为独立编译单元（AC_DroneShowManager_LandingMonitor），单一接口 get_landing_target()；精度门限参数化（SHOW_RTK_* 参数族）。</div>
+  </div>
+</div>
+
+<div class="defect" data-id="D-06" data-p="p1">
+  <div class="d-head">
+    <span class="sev p1">P1</span><span class="d-id">D-06</span>
+    <span class="d-title">RTK 丢失降级决策分散 4 个文件，无单一所有者</span>
+    <span class="d-cat">可靠性</span>
+    <input type="checkbox" class="chk"><span class="d-arrow">▶</span>
+  </div>
+  <div class="d-body">
+    <h4>证据摘录 · 降级决策代码分布</h4>
+    <table>
+      <thead><tr><th>文件</th><th>内容</th></tr></thead>
+      <tbody>
+        <tr><td><a class="flink" href="file:///d:/study/firmware/ardupilot/ArduCopter/mode_drone_show.cpp#L1161-L1215">mode_drone_show.cpp:1161-1215</a></td><td>RTK 精度门限判定、接受/拒绝降落目标</td></tr>
+        <tr><td><a class="flink" href="file:///d:/study/firmware/ardupilot/ArduCopter/mode.cpp#L890-L905">mode.cpp:896-899</a></td><td>通用路径二次询问 get_rtk_landing_target()</td></tr>
+        <tr><td><a class="flink" href="file:///d:/study/firmware/ardupilot/ArduCopter/Copter.cpp#L773-L788">Copter.cpp:785-787</a></td><td>未解锁时 50Hz 采样 sample_rtl_pad()</td></tr>
+        <tr><td>mode_rtl.cpp（+14 行）</td><td>RTL 侧降落目标读取</td></tr>
+      </tbody>
+    </table>
+    <div class="evi">时序风险：采样在 throttle_loop()（50Hz）执行，GPS/RTK 输出典型 5-10Hz，采样函数体内无样本时间戳新鲜度校验。</div>
+    <h4>验证方式</h4>
+<pre><button class="copy-btn">复制</button>grep -n "rtk\|RTK" ArduCopter/mode_drone_show.cpp | head -20
+grep -n "rtk\|RTK" ArduCopter/mode.cpp ArduCopter/mode_rtl.cpp ArduCopter/Copter.cpp</pre>
+    <div class="impact">⚠️ 影响：故障场景正确性依赖 4 处状态一致；可能基于陈旧定位数据判定降落目标。</div>
+    <div class="fix">✅ 建议：决策收敛到 D-05 的独立 LandingMonitor；采样处增加数据新鲜度（时间戳）校验。</div>
+  </div>
+</div>
+
+<div class="defect" data-id="D-07" data-p="p1">
+  <div class="d-head">
+    <span class="sev p1">P1</span><span class="d-id">D-07</span>
+    <span class="d-title">飞行库内 21 处 SITL 条件编译，socket 混入</span>
+    <span class="d-cat">可移植性</span>
+    <input type="checkbox" class="chk"><span class="d-arrow">▶</span>
+  </div>
+  <div class="d-body">
+    <h4>证据摘录</h4>
+    <div class="evi"><a class="flink" href="file:///d:/study/firmware/ardupilot/libraries/AC_DroneShowManager/AC_DroneShowManager.cpp#L134-L137">AC_DroneShowManager.cpp:134-137</a> — 飞行库内直接打开 SITL RGB 灯光套接字</div>
+<pre>#if CONFIG_HAL_BOARD == HAL_BOARD_SITL
+    // SITL 环境下打开 RGB 灯光通信套接字
+    _open_rgb_led_socket();
+#endif</pre>
+    <div class="evi">AC_DroneShowManager.h:30 在 SITL 条件下直接 include Socket 头文件；库内 SITL 相关命中共 21 处（_Timing.cpp:48,64、_Lights.cpp:651,722、DroneShow_Constants.h:82-89、DroneShowLEDFactory.cpp:36-38 等）。</div>
+    <h4>验证方式</h4>
+<pre><button class="copy-btn">复制</button>grep -rn "HAL_BOARD_SITL\|SITL" libraries/AC_DroneShowManager/ | grep -v Binary | wc -l
+grep -n "socket\|Socket" libraries/AC_DroneShowManager/AC_DroneShowManager.h</pre>
+    <div class="impact">⚠️ 影响：库无法在非 POSIX 目标干净编译；仿真 I/O 与飞行代码边界模糊，宏漏写即把仿真代码带上真机。</div>
+    <div class="fix">✅ 建议：下沉为 AP_HAL 抽象扩展或独立仿真后端（ArduPilot 惯例：平台差异经 HAL）。</div>
+  </div>
+</div>
+
+<div class="defect" data-id="D-08" data-p="p1">
+  <div class="d-head">
+    <span class="sev p1">P1</span><span class="d-id">D-08</span>
+    <span class="d-title">剧本 Loader 一次性 calloc 整文件，无内存预算</span>
+    <span class="d-cat">性能</span>
+    <input type="checkbox" class="chk"><span class="d-arrow">▶</span>
+  </div>
+  <div class="d-body">
+    <h4>证据摘录</h4>
+    <div class="evi"><a class="flink" href="file:///d:/study/firmware/ardupilot/libraries/AC_DroneShowManager/AC_DroneShowManager_Loader.cpp#L181-L193">AC_DroneShowManager_Loader.cpp:181-193</a></div>
+<pre>    show_data = static_cast<uint8_t *>(calloc(stat_data.st_size, sizeof(uint8_t)));
+    // 分配大小 = 文件字节总数，无上限预检、无分段加载
+
+    if (show_data == 0)
+    {
+        hal.console->printf(          // ← 失败仅走 console 打印
+            "Show file too large: %ld bytes\n",
+            static_cast<long int>(stat_data.st_size));
+        return false;
+    }</pre>
+    <div class="evi">补充发现：失败路径走 hal.console->printf 而非 GCS_SEND_TEXT——机载无地面站直连时用户不可见，失败可观测性欠缺。</div>
+    <h4>验证方式</h4>
+<pre><button class="copy-btn">复制</button>sed -n '140,215p' libraries/AC_DroneShowManager/AC_DroneShowManager_Loader.cpp
+grep -n "calloc\|malloc" libraries/AC_DroneShowManager/*.cpp</pre>
+    <div class="impact">⚠️ 影响：RAM 受限飞控上大剧本分配失败且用户不可见；内存峰值不可预估。</div>
+    <div class="fix">✅ 建议：加载前内存预算检查；分段解析；失败统一走 GCS_SEND_TEXT。</div>
+  </div>
+</div>
+
+<div class="defect" data-id="D-09" data-p="p1">
+  <div class="d-head">
+    <span class="sev p1">P1</span><span class="d-id">D-09</span>
+    <span class="d-title">GCS_FTP 通信面修改，无等价性论证与回归证据</span>
+    <span class="d-cat">安全性</span>
+    <input type="checkbox" class="chk"><span class="d-arrow">▶</span>
+  </div>
+  <div class="d-body">
+    <h4>证据摘录</h4>
+    <div class="evi">git diff 显示 GCS_FTP.cpp +79 行改动覆盖 handle_file_transfer_protocol() 主体（消息解码、事务创建路径重排）；docs/ 与 buildlogs/ 中未检索到 FTP 行为等价性说明或 FTP 回归测试记录。</div>
+    <h4>验证方式</h4>
+<pre><button class="copy-btn">复制</button>git diff 08d1a80352..HEAD -- libraries/GCS_MAVLink/GCS_FTP.cpp
+grep -rln "ftp\|FTP" docs/ buildlogs/ | head</pre>
+    <div class="impact">⚠️ 影响：FTP 是地面站直通文件系统的攻击面，协议处理逻辑重排引入的回归无兜底。</div>
+    <div class="fix">✅ 建议：改动主体为注释 → 随 D-01 恢复上游原状；若存在实际逻辑改动，补等价性论证 + FTP 回归测试。</div>
+  </div>
+</div>
+
+<!-- ================= P2 ================= -->
+
+<div class="defect" data-id="D-10" data-p="p2">
+  <div class="d-head">
+    <span class="sev p2">P2</span><span class="d-id">D-10</span>
+    <span class="d-title">烟火子系统无硬件级互锁文档</span>
+    <span class="d-cat">安全性</span>
+    <input type="checkbox" class="chk"><span class="d-arrow">▶</span>
+  </div>
+  <div class="d-body">
+    <h4>证据摘录</h4>
+    <div class="evi">AC_DroneShowManager_Pyro.cpp（126 行）+ DroneShowPyroDevice_* 5 个驱动；仓库内检索"互锁 / interlock / 自检"无命中——涉及真火工品但硬件使能链路与上电自检流程无文档。</div>
+    <h4>验证方式</h4>
+<pre><button class="copy-btn">复制</button>grep -rn "互锁\|interlock\|自检" libraries/AC_DroneShowManager/
+wc -l libraries/AC_DroneShowManager/AC_DroneShowManager_Pyro.cpp</pre>
+    <div class="fix">✅ 建议：文档化硬件使能链路与上电自检流程。</div>
+  </div>
+</div>
+
+<div class="defect" data-id="D-11" data-p="p2">
+  <div class="d-head">
+    <span class="sev p2">P2</span><span class="d-id">D-11</span>
+    <span class="d-title">mode_drone_show.cpp 1429 行、头文件 1018 行过重</span>
+    <span class="d-cat">可维护性</span>
+    <input type="checkbox" class="chk"><span class="d-arrow">▶</span>
+  </div>
+  <div class="d-body">
+    <h4>证据摘录</h4>
+<pre>ArduCopter/mode_drone_show.cpp                        1429 行
+libraries/AC_DroneShowManager/AC_DroneShowManager.h   1018 行</pre>
+    <div class="evi">降落监控（mode_drone_show.cpp:1161-1215）、RTL pad 采样（:1091-1122）、灯光测试等耦合在同一编译单元；头文件过重拖慢全库编译并扩大耦合面。</div>
+    <h4>验证方式</h4>
+<pre><button class="copy-btn">复制</button>wc -l ArduCopter/mode_drone_show.cpp libraries/AC_DroneShowManager/AC_DroneShowManager.h</pre>
+    <div class="fix">✅ 建议：按舞台拆为 mode_drone_show_*.cpp（每文件 ≤600 行）；头文件前向声明瘦身。</div>
+  </div>
+</div>
+
+<div class="defect" data-id="D-12" data-p="p2">
+  <div class="d-head">
+    <span class="sev p2">P2</span><span class="d-id">D-12</span>
+    <span class="d-title">Error 舞台可观测性与恢复路径不完整</span>
+    <span class="d-cat">可靠性</span>
+    <input type="checkbox" class="chk"><span class="d-arrow">▶</span>
+  </div>
+  <div class="d-body">
+    <h4>证据摘录</h4>
+    <div class="evi">DroneShow_Enums.h:8-58 定义 Error 舞台；mode_drone_show.cpp 可见进入路径，但未见恢复矩阵/可观测性设计（日志字段、灯效、GCS 通知的系统化定义）。</div>
+    <h4>验证方式</h4>
+<pre><button class="copy-btn">复制</button>grep -n "STAGE_ERROR\|Stage::Error" ArduCopter/mode_drone_show.cpp
+grep -n "DroneShowModeStage" libraries/AC_DroneShowManager/DroneShow_Enums.h</pre>
+    <div class="fix">✅ 建议：补充 Error 进入条件、可观测性输出与恢复矩阵。</div>
+  </div>
+</div>
+
+<div class="defect" data-id="D-13" data-p="p2">
+  <div class="d-head">
+    <span class="sev p2">P2</span><span class="d-id">D-13</span>
+    <span class="d-title">50Hz SHOW 任务无 WCET 标定</span>
+    <span class="d-cat">性能</span>
+    <input type="checkbox" class="chk"><span class="d-arrow">▶</span>
+  </div>
+  <div class="d-body">
+    <h4>证据摘录</h4>
+    <div class="evi">调度器表 diff 注释自述「表演管理器以50HZ调度，每20ms运行一次」；仓库内无该任务最坏执行时间实测记录。mode_drone_show.cpp:121-202 的 run() 每次主循环（400Hz）都做状态分发，Performing 轨迹计算无分频设计。</div>
+    <h4>验证方式</h4>
+<pre><button class="copy-btn">复制</button>git diff 08d1a80352..HEAD -- ArduCopter/Copter.cpp | grep -A3 "50HZ调度"
+sed -n '121,202p' ArduCopter/mode_drone_show.cpp</pre>
+    <div class="impact">⚠️ 影响：SHOW 任务挤占时序可能影响姿态控制最坏响应。</div>
+    <div class="fix">✅ 建议：实测最坏执行时间并写入调度预算注释。</div>
+  </div>
+</div>
+
+<div class="defect" data-id="D-14" data-p="p2">
+  <div class="d-head">
+    <span class="sev p2">P2</span><span class="d-id">D-14</span>
+    <span class="d-title">提交信息不符合 Subsystem: description 规范</span>
+    <span class="d-cat">规范</span>
+    <input type="checkbox" class="chk"><span class="d-arrow">▶</span>
+  </div>
+  <div class="d-body">
+    <h4>证据摘录</h4>
+<pre>8cffe090ad 修复降落代码      ← 无 Subsystem: 前缀
+af40677412 增加降落代码      ← 无 Subsystem: 前缀</pre>
+    <div class="evi">对照 CI 要求：首行必须含 ":" 子系统前缀（如 Copter:、AC_DroneShowManager:），无 merge commits。</div>
+    <h4>验证方式</h4>
+<pre><button class="copy-btn">复制</button>git log --oneline -5</pre>
+    <div class="fix">✅ 建议：后续提交遵循 Subsystem: description 格式（如「Copter: add RTK pad sampling for show landing」）。</div>
+  </div>
+</div>
+
+<div class="defect" data-id="D-15" data-p="p2">
+  <div class="d-head">
+    <span class="sev p2">P2</span><span class="d-id">D-15</span>
+    <span class="d-title">Windows 原生工具链不可用，依赖 WSL，无 CI</span>
+    <span class="d-cat">构建</span>
+    <input type="checkbox" class="chk"><span class="d-arrow">▶</span>
+  </div>
+  <div class="d-body">
+    <h4>证据摘录</h4>
+    <div class="evi">本次实测 Windows 原生 PowerShell 下 ./waf configure --board sitl 的真实输出：</div>
+<pre>Checking for 'g++' (C++ compiler)        : not found
+Checking for 'clang++' (C++ compiler)    : not found
+could not configure a C++ compiler!</pre>
+    <div class="evi">切换 WSL Ubuntu-24.04 后 configure 通过（g++ 13.3.0）。Tools/gazebo_rtk_test/ 另引入 Gazebo 第三套环境依赖。仓库无本分支的表演回归 CI。</div>
+    <h4>验证方式</h4>
+<pre><button class="copy-btn">复制</button>python ./waf configure --board sitl     # Windows 原生复现失败
+wsl -d Ubuntu-24.04                     # WSL 内可构建</pre>
+    <div class="fix">✅ 建议：GitHub Actions 固化 SITL 构建 + SkybrushRTK* 六项测试回归。</div>
+  </div>
+</div>
+
+<div class="good-note">
+  <h3>✅ 正向亮点（建议保持）</h3>
+  <ul>
+    <li><b>库本体设计合格</b>：AC_DroneShowManager 模块划分清晰（Loader/Lights/Pyro/Telemetry/Timing 独立成文件，LED 工厂 + 8 驱动解耦）</li>
+    <li><b>参数规范</b>：46 个 SHOW_ 参数带完整 @Param 注释</li>
+    <li><b>授权机制</b>：区分 Live/Rehearsal/Lights_Only，无授权禁止电机启动</li>
+    <li><b>测试资产</b>：6 个 SITL 测试（SkybrushRTKLanding/RTKLoss/RTKExitToLand/RTKHomeRTL/RTKHomeOverride）+ show_monitor 脚本 + unittest</li>
+  </ul>
+</div>
+
+<footer>SeryFC 架构缺陷反馈单 · 2026-12-28 · 配套：缺陷反馈单.md / 架构评估报告.md / 评估报告网页版</footer>
+</main>
+
+<script>
+  // 展开/收起
+  document.querySelectorAll('.d-head').forEach(h => {
+    h.addEventListener('click', e => {
+      if (e.target.classList.contains('chk')) return;
+      h.parentElement.classList.toggle('open');
+    });
+  });
+
+  // 复制按钮
+  document.querySelectorAll('.copy-btn').forEach(btn => {
+    btn.addEventListener('click', e => {
+      e.stopPropagation();
+      const code = btn.parentElement.innerText.replace(/^复制/, '').trim();
+      navigator.clipboard.writeText(code).then(() => {
+        btn.textContent = '已复制';
+        setTimeout(() => btn.textContent = '复制', 1200);
+      });
+    });
+  });
+
+  // 勾选状态持久化
+  const KEY = 'seryfc-defects-done';
+  const saved = JSON.parse(localStorage.getItem(KEY) || '{}');
+  document.querySelectorAll('.defect').forEach(card => {
+    const id = card.dataset.id;
+    const chk = card.querySelector('.chk');
+    if (saved[id]) { chk.checked = true; card.classList.add('done'); }
+    chk.addEventListener('change', () => {
+      saved[id] = chk.checked;
+      localStorage.setItem(KEY, JSON.stringify(saved));
+      card.classList.toggle('done', chk.checked);
+      updateProgress();
+      applyFilter();
+    });
+  });
+  function updateProgress() {
+    const all = document.querySelectorAll('.defect').length;
+    const done = document.querySelectorAll('.defect.done').length;
+    document.getElementById('pfill').style.width = (done / all * 100) + '%';
+    document.getElementById('ptxt').textContent = `整改进度 ${done} / ${all}`;
+  }
+  updateProgress();
+
+  // 筛选
+  let curFilter = 'all';
+  document.querySelectorAll('.fbtn').forEach(b => {
+    b.addEventListener('click', () => {
+      document.querySelectorAll('.fbtn').forEach(x => x.classList.remove('active'));
+      b.classList.add('active');
+      curFilter = b.dataset.f;
+      applyFilter();
+    });
+  });
+  function applyFilter() {
+    const q = document.getElementById('search').value.toLowerCase();
+    document.querySelectorAll('.defect').forEach(card => {
+      const p = card.dataset.p, id = card.dataset.id;
+      const done = card.classList.contains('done');
+      let show = true;
+      if (curFilter === 'open') show = !done;
+      else if (curFilter === 'done') show = done;
+      else if (curFilter !== 'all') show = (p === curFilter);
+      if (show && q) {
+        show = card.textContent.toLowerCase().includes(q);
+      }
+      card.classList.toggle('hidden', !show);
+    });
+  }
+  document.getElementById('search').addEventListener('input', applyFilter);
+</script>
+</body>
+</html>

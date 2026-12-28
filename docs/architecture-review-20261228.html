@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SeryFC 编队表演固件 · 架构评估报告</title>
+<style>
+  :root {
+    --bg: #f6f8fb;
+    --card: #ffffff;
+    --ink: #1e293b;
+    --muted: #64748b;
+    --accent: #2563eb;
+    --accent-soft: #dbeafe;
+    --warn: #d97706;
+    --warn-soft: #fef3c7;
+    --bad: #dc2626;
+    --bad-soft: #fee2e2;
+    --good: #059669;
+    --good-soft: #d1fae5;
+    --border: #e2e8f0;
+    --p0: #dc2626; --p0-soft: #fef2f2;
+    --p1: #ea580c; --p1-soft: #fff7ed;
+    --p2: #2563eb; --p2-soft: #eff6ff;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif;
+    background: var(--bg); color: var(--ink); line-height: 1.75;
+  }
+  /* ---------- hero ---------- */
+  .hero {
+    background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 70%, #2563eb 100%);
+    color: #fff; padding: 56px 8% 40px;
+  }
+  .hero h1 { font-size: 30px; font-weight: 700; letter-spacing: .5px; }
+  .hero .sub { color: #cbd5e1; margin-top: 10px; font-size: 14px; }
+  .hero .meta { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+  .hero .chip {
+    background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.25);
+    padding: 4px 14px; border-radius: 999px; font-size: 13px;
+  }
+  .verdict {
+    margin-top: 26px; background: rgba(255,255,255,.08);
+    border-left: 4px solid #fbbf24; padding: 16px 20px; border-radius: 6px;
+    font-size: 15px; max-width: 900px;
+  }
+  .verdict b { color: #fbbf24; }
+  /* ---------- layout ---------- */
+  .wrap { display: flex; max-width: 1280px; margin: 0 auto; gap: 28px; padding: 32px 4% 80px; }
+  nav.toc {
+    width: 190px; flex-shrink: 0; position: sticky; top: 24px; align-self: flex-start;
+    background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 18px 0;
+  }
+  nav.toc a {
+    display: block; padding: 9px 22px; color: var(--muted); text-decoration: none; font-size: 14px;
+    border-left: 3px solid transparent; transition: all .15s;
+  }
+  nav.toc a.active { color: var(--accent); border-left-color: var(--accent); background: var(--accent-soft); font-weight: 600; }
+  nav.toc a:hover { color: var(--accent); }
+  main { flex: 1; min-width: 0; }
+  section { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 30px 34px; margin-bottom: 26px; }
+  section h2 { font-size: 21px; display: flex; align-items: center; gap: 10px; margin-bottom: 20px; }
+  section h2 .num {
+    background: var(--accent); color: #fff; width: 30px; height: 30px; border-radius: 8px;
+    display: inline-flex; align-items: center; justify-content: center; font-size: 15px; flex-shrink: 0;
+  }
+  section h3 { font-size: 16px; margin: 22px 0 10px; color: #0f172a; }
+  p { margin: 8px 0; font-size: 14.5px; }
+  code {
+    background: #f1f5f9; border: 1px solid var(--border); border-radius: 4px;
+    padding: 1px 6px; font-size: 12.5px; font-family: Consolas, monospace; color: #be185d;
+  }
+  ul.plain { padding-left: 22px; font-size: 14.5px; }
+  ul.plain li { margin: 7px 0; }
+  /* ---------- score cards ---------- */
+  .score-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 14px; }
+  .score-card {
+    border: 1px solid var(--border); border-radius: 12px; padding: 16px 14px; text-align: center;
+    transition: transform .15s, box-shadow .15s; cursor: default;
+  }
+  .score-card:hover { transform: translateY(-3px); box-shadow: 0 8px 20px rgba(37,99,235,.12); }
+  .score-card .name { font-size: 14px; font-weight: 600; }
+  .score-card .stars { color: #f59e0b; font-size: 15px; letter-spacing: 2px; margin: 6px 0 4px; }
+  .score-card .stars .off { color: #e2e8f0; }
+  .score-card .brief { font-size: 12px; color: var(--muted); line-height: 1.5; }
+  .score-card.warn  { border-top: 3px solid var(--warn); }
+  .score-card.bad   { border-top: 3px solid var(--bad); }
+  .score-card.good  { border-top: 3px solid var(--good); }
+  /* ---------- metrics ---------- */
+  .metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 14px; margin: 18px 0; }
+  .metric { background: var(--accent-soft); border-radius: 12px; padding: 14px; text-align: center; }
+  .metric .v { font-size: 24px; font-weight: 700; color: var(--accent); }
+  .metric .k { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  /* ---------- radar & diagram ---------- */
+  .viz-row { display: flex; gap: 24px; flex-wrap: wrap; align-items: stretch; }
+  .viz-box { flex: 1 1 340px; border: 1px solid var(--border); border-radius: 12px; padding: 18px; min-width: 0; }
+  .viz-box h4 { font-size: 15px; margin-bottom: 10px; text-align: center; }
+  .viz-box svg { max-width: 100%; height: auto; display: block; margin: 0 auto; }
+  .svg-caption { font-size: 12px; color: var(--muted); text-align: center; margin-top: 8px; }
+  /* dependency svg interactions */
+  .dep-box { transition: filter .15s; cursor: pointer; }
+  .dep-box:hover rect { filter: brightness(1.04); }
+  .dep-box:hover { filter: drop-shadow(0 3px 6px rgba(0,0,0,.18)); }
+  /* ---------- tables ---------- */
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; margin: 14px 0; }
+  th, td { border: 1px solid var(--border); padding: 9px 12px; text-align: left; vertical-align: top; }
+  th { background: #f1f5f9; font-weight: 600; }
+  tbody tr:hover { background: #f8fafc; }
+  tr.warn-row td:first-child { border-left: 3px solid var(--warn); }
+  tr.bad-row td:first-child  { border-left: 3px solid var(--bad); }
+  tr.good-row td:first-child { border-left: 3px solid var(--good); }
+  /* ---------- details ---------- */
+  details {
+    border: 1px solid var(--border); border-radius: 10px; margin: 12px 0; overflow: hidden;
+  }
+  details summary {
+    cursor: pointer; padding: 13px 18px; font-weight: 600; font-size: 14.5px;
+    background: #f8fafc; list-style: none; display: flex; align-items: center; gap: 10px;
+    transition: background .15s;
+  }
+  details summary::-webkit-details-marker { display: none; }
+  details summary::before { content: "▸"; color: var(--accent); transition: transform .2s; }
+  details[open] summary::before { transform: rotate(90deg); }
+  details summary:hover { background: var(--accent-soft); }
+  details .body { padding: 14px 22px 18px; }
+  /* ---------- priority list ---------- */
+  .p-item { display: flex; gap: 14px; margin: 12px 0; align-items: flex-start; }
+  .p-tag {
+    flex-shrink: 0; width: 40px; height: 26px; border-radius: 7px; color: #fff;
+    display: flex; align-items: center; justify-content: center; font-size: 12.5px; font-weight: 700;
+  }
+  .p0 .p-tag { background: var(--p0); } .p1 .p-tag { background: var(--p1); } .p2 .p-tag { background: var(--p2); }
+  .p-item .txt { font-size: 14px; }
+  .p-item .txt b { display: block; }
+  .p-item .txt span { color: var(--muted); font-size: 13px; }
+  /* ---------- misc ---------- */
+  .note { background: var(--warn-soft); border-left: 3px solid var(--warn); padding: 10px 16px; border-radius: 6px; font-size: 13.5px; margin: 12px 0; }
+  .good-note { background: var(--good-soft); border-left: 3px solid var(--good); padding: 10px 16px; border-radius: 6px; font-size: 13.5px; margin: 12px 0; }
+  pre {
+    background: #0f172a; color: #e2e8f0; border-radius: 10px; padding: 16px 18px;
+    font-size: 12.5px; overflow-x: auto; font-family: Consolas, monospace; line-height: 1.6;
+  }
+  .pending { display: inline-block; background: var(--warn-soft); color: var(--warn); border: 1px dashed var(--warn); padding: 3px 12px; border-radius: 999px; font-size: 13px; }
+  footer { text-align: center; color: var(--muted); font-size: 12.5px; padding: 26px 0 40px; }
+  @media (max-width: 900px) { nav.toc { display: none; } }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <h1>SeryFC（Skybrush 编队表演固件）架构评估</h1>
+  <div class="sub">质量属性 × 结构形式 × 效果 × 实施 四维评估 · ATAM 场景分析 · SITL 仿真验证</div>
+  <div class="meta">
+    <span class="chip">分支 SeryFC-4.7-show</span>
+    <span class="chip">基线 08d1a80352</span>
+    <span class="chip">评估日期 2026-12-28</span>
+    <span class="chip">验证 WSL SITL + SkybrushRTK* 测试</span>
+  </div>
+  <div class="verdict">
+    <b>总体判断</b>：库本体 <code style="background:rgba(255,255,255,.15);color:#fff">AC_DroneShowManager</code> 的模块划分与工厂模式设计合格；
+    但<b style="color:inherit">与 ArduCopter 核心的接壤层严重失控</b>——逐行注释污染、跨模式透传接口、核心文件散布式侵入，
+    使该分支正在偏离「可长期跟进官方主线」的形态。最大短板：<b>可维护性</b>。
+  </div>
+</div>
+
+<div class="wrap">
+<nav class="toc" id="toc">
+  <a href="#s0" class="active">① 总览与评分</a>
+  <a href="#s1">② 评估对象与规模</a>
+  <a href="#s2">③ 质量属性评估</a>
+  <a href="#s3">④ 结构形式（依赖图）</a>
+  <a href="#s4">⑤ 效果评估</a>
+  <a href="#s5">⑥ 实施评估</a>
+  <a href="#s6">⑦ ATAM 分析</a>
+  <a href="#s7">⑧ 整改清单 P0/P1/P2</a>
+  <a href="#s8">⑨ SITL 验证记录</a>
+</nav>
+
+<main>
+
+<!-- ============ 0 总览 ============ -->
+<section id="s0">
+  <h2><span class="num">①</span>总览与评分</h2>
+  <div class="viz-row">
+    <div class="viz-box">
+      <h4>七维质量属性评分（5 分制）</h4>
+      <div class="score-grid">
+        <div class="score-card good"><div class="name">功能性</div><div class="stars">★★★★<span class="off">★</span></div><div class="brief">全生命周期完整，降落能力错位</div></div>
+        <div class="score-card good"><div class="name">性能</div><div class="stars">★★★★<span class="off">★</span></div><div class="brief">50Hz 侵入可控；Loader 内存峰值</div></div>
+        <div class="score-card warn"><div class="name">可靠性</div><div class="stars">★★★<span class="off">★★</span></div><div class="brief">降级路径散落 4 处，测试不足</div></div>
+        <div class="score-card bad"><div class="name">可维护性</div><div class="stars">★★<span class="off">★★★</span></div><div class="brief">注释污染核心库，blame 失效</div></div>
+        <div class="score-card warn"><div class="name">安全性</div><div class="stars">★★★<span class="off">★★</span></div><div class="brief">授权机制好；GCS_FTP 改动无论证</div></div>
+        <div class="score-card warn"><div class="name">成本效益</div><div class="stars">★★★<span class="off">★★</span></div><div class="brief">47MB+ 产物入库；升级成本陡峭</div></div>
+        <div class="score-card bad"><div class="name">可移植性</div><div class="stars">★★<span class="off">★★★</span></div><div class="brief">21 处 SITL 混入飞行库</div></div>
+      </div>
+    </div>
+    <div class="viz-box">
+      <h4>能力雷达图</h4>
+      <svg viewBox="0 0 400 400" width="380" role="img" aria-label="七维评分雷达图">
+        <!-- grid rings -->
+        <polygon points="200,50 317.3,106.5 346.2,233.4 265.1,335.1 134.9,335.1 53.8,233.4 82.7,106.5" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+        <polygon points="200,80 293.8,125.2 337.0,226.7 252.1,308.1 147.9,308.1 63.0,226.7 106.2,125.2" fill="none" stroke="#e2e8f0"/>
+        <polygon points="200,110 270.4,143.9 327.7,220.0 239.1,281.1 160.9,281.1 72.3,220.0 129.6,143.9" fill="none" stroke="#e2e8f0"/>
+        <polygon points="200,140 246.9,162.6 318.5,213.3 226.0,254.1 174.0,254.1 81.5,213.3 153.1,162.6" fill="none" stroke="#e2e8f0"/>
+        <polygon points="200,170 223.5,181.3 309.2,206.7 212.9,227.0 187.1,227.0 90.8,206.7 176.5,181.3" fill="none" stroke="#e2e8f0"/>
+        <!-- axes -->
+        <g stroke="#e2e8f0" stroke-width="1">
+          <line x1="200" y1="200" x2="200" y2="50"/><line x1="200" y1="200" x2="317.3" y2="106.5"/>
+          <line x1="200" y1="200" x2="346.2" y2="233.4"/><line x1="200" y1="200" x2="265.1" y2="335.1"/>
+          <line x1="200" y1="200" x2="134.9" y2="335.1"/><line x1="200" y1="200" x2="53.8" y2="233.4"/>
+          <line x1="200" y1="200" x2="82.7" y2="106.5"/>
+        </g>
+        <!-- data polygon -->
+        <polygon points="200,80 293.8,125.2 287.7,220.0 226.0,254.1 161.0,281.1 112.3,220.0 153.1,162.6"
+                 fill="rgba(37,99,235,.18)" stroke="#2563eb" stroke-width="2.5"/>
+        <g fill="#2563eb">
+          <circle cx="200" cy="80" r="4"/><circle cx="293.8" cy="125.2" r="4"/><circle cx="287.7" cy="220" r="4"/>
+          <circle cx="226" cy="254.1" r="4"/><circle cx="161" cy="281.1" r="4"/><circle cx="112.3" cy="220" r="4"/>
+          <circle cx="153.1" cy="162.6" r="4"/>
+        </g>
+        <!-- labels -->
+        <g font-size="13" fill="#475569" text-anchor="middle" font-weight="600">
+          <text x="200" y="38">功能性 4</text>
+          <text x="330" y="100">性能 4</text>
+          <text x="358" y="245">可靠性 3</text>
+          <text x="268" y="356">可维护性 2</text>
+          <text x="125" y="356">安全性 3</text>
+          <text x="42" y="245">成本效益 3</text>
+          <text x="72" y="100">可移植性 2</text>
+        </g>
+      </svg>
+      <div class="svg-caption">可维护性与可移植性是两块明显洼地</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 1 对象与规模 ============ -->
+<section id="s1">
+  <h2><span class="num">②</span>评估对象与改动规模</h2>
+  <p>相对官方基线 <code>08d1a80352</code>，核心代码改动（不含 buildlogs/docs/Tools）：</p>
+  <div class="metrics">
+    <div class="metric"><div class="v">21</div><div class="k">核心文件被改</div></div>
+    <div class="metric"><div class="v">+2488</div><div class="k">新增行数</div></div>
+    <div class="metric"><div class="v">-1308</div><div class="k">删除行数</div></div>
+    <div class="metric"><div class="v">1429</div><div class="k">mode_drone_show.cpp 行数</div></div>
+    <div class="metric"><div class="v">58</div><div class="k">ShowManager 库文件数</div></div>
+    <div class="metric"><div class="v">46</div><div class="k">SHOW_ 参数个数</div></div>
+    <div class="metric"><div class="v">21</div><div class="k">库内 SITL 条件编译处</div></div>
+    <div class="metric"><div class="v">6</div><div class="k">SITL 自动化测试</div></div>
+  </div>
+  <table>
+    <thead><tr><th>改动热点</th><th>规模</th><th>性质</th></tr></thead>
+    <tbody>
+      <tr class="bad-row"><td><code>ArduCopter/Copter.cpp</code></td><td>491 行</td><td>调度器接入 + guided 透传接口 + RTL 降落采样</td></tr>
+      <tr class="bad-row"><td><code>ArduCopter/mode.cpp</code></td><td>472 行</td><td><b>+242 行注释 / 仅 +29 行代码</b> —— 注释污染为主</td></tr>
+      <tr class="bad-row"><td><code>ArduCopter/mode_guided.cpp</code></td><td>583 行</td><td><b>+292 行注释 / 仅 +33 行代码</b> —— 注释污染为主</td></tr>
+      <tr class="warn-row"><td><code>ArduCopter/mode_drone_show.cpp</code></td><td>686 行</td><td>表演模式主体（单文件已达 1429 行）</td></tr>
+      <tr class="good-row"><td><code>libraries/AC_DroneShowManager/</code></td><td>8 文件改动</td><td>Loader +557、Manager +346（库本体设计合格）</td></tr>
+      <tr class="bad-row"><td><code>libraries/GCS_MAVLink/</code></td><td>94 行</td><td>GCS_FTP +79、GCS_Common +15（官方通信库被改）</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ============ 2 质量属性 ============ -->
+<section id="s2">
+  <h2><span class="num">③</span>质量属性评估（点击展开详情）</h2>
+
+  <details>
+    <summary>功能性 ★★★★ — 全生命周期完整，降落能力错位</summary>
+    <div class="body">
+      <div class="good-note">✅ 状态机（<code>DroneShow_Enums.h:8-58</code>）覆盖 Off → Init → WaitForStartTime → Takeoff → Performing → Landing → RTL → Error 全流程；授权区分 Live/Rehearsal/Lights_Only。</div>
+      <ul class="plain">
+        <li><b>缺陷 1 · 降落能力错位</b>：RTK 精准降落逻辑封装在表演模式内部（<code>mode_drone_show.cpp:1161-1215</code>），Land/RTL/Guided 等模式无法复用。官方同类能力是独立的 <code>AP_PrecLand</code> 库，任何模式都可挂接——当前等于重新发明了一个只服务 SHOW 模式的降落子系统。</li>
+        <li><b>缺陷 2 · 功能与主线漂移</b>：SHOW 模式绕开标准导航栈直接驱动 Guided（详见 ④）。</li>
+      </ul>
+    </div>
+  </details>
+
+  <details>
+    <summary>性能 ★★★★ — 50Hz 侵入可控，Loader 内存峰值风险</summary>
+    <div class="body">
+      <ul class="plain">
+        <li>表演管理器 50Hz（20ms）由主调度器驱动；<code>run()</code> 实际运行在 400Hz 主循环频率（<code>mode_drone_show.cpp:121-202</code>）。</li>
+        <li><b>Loader 内存峰值</b>：<code>AC_DroneShowManager_Loader.cpp:115-193</code> 用 <code>calloc</code> 将整个 <code>.skyb</code> 剧本一次性读入内存再解析，无流式处理。大型剧本下内存占用不可预估，H7 以下飞控有分配失败风险，且失败路径只发一条 GCS 消息，无「剧本过大 / 内存不足」分级处理。</li>
+        <li><b>调度预算未见论证</b>：50Hz 任务的时间片预算与最坏执行时间（WCET）没有文档化；Performing 阶段轨迹计算无分频设计。</li>
+      </ul>
+    </div>
+  </details>
+
+  <details>
+    <summary>可靠性 ★★★ — 有 RTK 门限与降级路径，但逻辑分散</summary>
+    <div class="body">
+      <div class="good-note">✅ 分层防护：RTK 精度门限检查、授权撤销停电机、<code>fence_and_show_specific_safety_features_check</code> 周期安全检查、围栏参数。</div>
+      <ul class="plain">
+        <li><b>降级路径分散</b>：RTK 丢失时的决策逻辑同时存在于 <code>mode_drone_show.cpp</code>、<code>Copter.cpp</code>、<code>mode.cpp</code>、<code>mode_rtl.cpp</code> 四处，无单一所有者。故障正确性依赖多处状态一致——典型可靠性反模式。</li>
+        <li><b>Error 舞台行为不完整</b>：进入 Error 后的可观测性（日志/灯效/GCS 通知）与恢复路径无系统化设计。</li>
+        <li><b>传感器信任问题</b>：降落监控直接判断 RTK 精度值，但采样链路在 50Hz 油门线程中执行（<code>Copter.cpp:764-787</code>），与 GPS 更新率（5-10Hz）不匹配，存在陈旧数据判定风险，未见样本时间戳一致性防护。</li>
+      </ul>
+    </div>
+  </details>
+
+  <details>
+    <summary>可维护性 ★★ — 最大短板：核心库注释污染</summary>
+    <div class="body">
+      <div class="note">⚠️ 「修复降落代码」提交（<code>8cffe090ad</code>）的主体内容是给 <code>GCS_FTP.cpp</code>（+79 行）、<code>mode_guided.cpp</code>（+292 注释 / +33 代码）、<code>mode.cpp</code>（+242 注释 / +29 代码）添加逐行中文教学注释——直接违反 ArduPilot 贡献规范。</div>
+      <ul class="plain">
+        <li><code>git blame</code> 全部指向本次提交，历史溯源失效。</li>
+        <li>后续 rebase 官方 master 时，每行注释都是一个冲突点。</li>
+        <li>注释与代码语义重复，属于<b>负维护资产</b>。</li>
+        <li>单文件膨胀：<code>mode_drone_show.cpp</code> 1429 行、<code>AC_DroneShowManager.h</code> 1018 行；降落监控、RTL pad 采样、灯光测试本应是独立编译单元。</li>
+        <li>✅ 正面项：库本体职责划分清晰（LED 工厂 + 8 个驱动解耦），参数定义带完整 <code>@Param</code> 注释，符合规范。</li>
+      </ul>
+    </div>
+  </details>
+
+  <details>
+    <summary>安全性 ★★★ — 授权机制是亮点，GCS_FTP 改动无论证</summary>
+    <div class="body">
+      <ul class="plain">
+        <li><b>GCS_FTP 修改无安全论证</b>：FTP 是地面站直通文件系统的攻击面，对该文件的修改必须附行为等价性论证与回归证据——仓库中未见。</li>
+        <li><b>授权机制是亮点</b>：无授权时禁止电机启动；但 <code>_Authorization.cpp</code> 仅 21 行，撤销/超时逻辑需补充单元测试。</li>
+        <li><b>烟火子系统</b>：涉及真火工品，未见硬件级互锁（独立使能通道、上电自检）的文档化说明。</li>
+      </ul>
+    </div>
+  </details>
+
+  <details>
+    <summary>成本效益 ★★★ — 仓库卫生灾难 + 升级成本陡峭</summary>
+    <div class="body">
+      <div class="note">⚠️ <code>buildlogs/</code>（含 15MB <code>sitl.tar.gz</code>、10 万行级日志、1417 行 ×2 参数快照）全部提交进 git，单次提交膨胀 4.4 万行——clone/fetch/CI 都在为此付费。</div>
+      <ul class="plain">
+        <li>核心侵入面每增加一处，未来跟进官方 master 的人工 rebase 成本线性增长（当前 6 个核心文件，预计每版本 1-2 天冲突解决）。</li>
+        <li>✅ 测试资产是正向收益：6 个 SITL 测试 + show_monitor 监控脚本 + unittest，值得持续投入。</li>
+      </ul>
+    </div>
+  </details>
+
+  <details>
+    <summary>可移植性 ★★ — SITL 代码混入飞行库</summary>
+    <div class="body">
+      <ul class="plain">
+        <li><code>AC_DroneShowManager</code> 中 21 处 <code>HAL_BOARD_SITL</code> 条件编译（<code>AC_DroneShowManager.cpp:134-135</code> RGB 灯光 Socket、<code>_Timing.cpp:48,64</code> 等）。ArduPilot 惯例是平台差异经 HAL 抽象；库内直接 socket 编程使该库无法在非 POSIX 目标上干净编译。</li>
+        <li>构建环境脆弱：Windows 原生无 g++，依赖 WSL Ubuntu-24.04；Gazebo 联仿又引入第三套环境依赖——CI 化是唯一可持续路径。</li>
+      </ul>
+    </div>
+  </details>
+</section>
+
+<!-- ============ 3 结构形式 ============ -->
+<section id="s3">
+  <h2><span class="num">④</span>结构形式评估（高内聚 / 低耦合）</h2>
+
+  <div class="viz-box" style="max-width:980px;margin:0 auto;">
+    <h4>组件依赖图（红色 = 被侵入的官方核心文件，虚线 = 通信面改动）</h4>
+    <svg viewBox="0 0 900 470" width="940" role="img" aria-label="组件依赖图">
+      <defs>
+        <marker id="arrow" markerWidth="9" markerHeight="9" refX="8" refY="3" orient="auto">
+          <path d="M0,0 L8,3 L0,6 Z" fill="#64748b"/>
+        </marker>
+        <marker id="arrowR" markerWidth="9" markerHeight="9" refX="8" refY="3" orient="auto">
+          <path d="M0,0 L8,3 L0,6 Z" fill="#dc2626"/>
+        </marker>
+      </defs>
+      <!-- arrows -->
+      <g fill="none" stroke="#64748b" stroke-width="1.6">
+        <path d="M200,60 C 270,90 300,150 340,190" marker-end="url(#arrow)"/>
+        <path d="M200,125 C 270,150 300,175 340,200" marker-end="url(#arrow)"/>
+        <path d="M340,240 C 300,250 240,210 205,192" marker-end="url(#arrowR)" stroke="#dc2626" stroke-dasharray="0"/>
+        <path d="M340,250 C 290,268 245,258 205,252" marker-end="url(#arrow)"/>
+        <path d="M340,215 C 290,250 240,300 205,315" marker-end="url(#arrow)"/>
+        <path d="M540,200 L 640,178" marker-end="url(#arrow)"/>
+        <path d="M752,235 L 752,378" marker-end="url(#arrow)" stroke-dasharray="6 4"/>
+      </g>
+      <!-- arrow labels -->
+      <g font-size="11.5" fill="#475569" text-anchor="middle">
+        <text x="262" y="106">50Hz 调度 + 采样调用</text>
+        <text x="258" y="158">SHOW 分支</text>
+        <text x="268" y="207" fill="#dc2626" font-weight="700">guided 目标透传</text>
+        <text x="262" y="266">复用降落</text>
+        <text x="262" y="308">触发 RTL</text>
+        <text x="590" y="180">状态机驱动</text>
+        <text x="806" y="310">FTP 剧本传输</text>
+      </g>
+      <!-- core files column -->
+      <g class="dep-box">
+        <rect x="20" y="34" width="180" height="46" rx="9" fill="#fee2e2" stroke="#dc2626" stroke-width="1.5"/>
+        <text x="110" y="53" text-anchor="middle" font-size="13.5" font-weight="700" fill="#991b1b">Copter.cpp</text>
+        <text x="110" y="70" text-anchor="middle" font-size="10.5" fill="#b45309">调度器 + 油门循环（491 行改动）</text>
+      </g>
+      <g class="dep-box">
+        <rect x="20" y="102" width="180" height="44" rx="9" fill="#fee2e2" stroke="#dc2626" stroke-width="1.5"/>
+        <text x="110" y="121" text-anchor="middle" font-size="13.5" font-weight="700" fill="#991b1b">mode.cpp</text>
+        <text x="110" y="138" text-anchor="middle" font-size="10.5" fill="#b45309">通用模式框架（+242 注释/+29 代码）</text>
+      </g>
+      <g class="dep-box">
+        <rect x="20" y="168" width="180" height="44" rx="9" fill="#fee2e2" stroke="#dc2626" stroke-width="1.5"/>
+        <text x="110" y="187" text-anchor="middle" font-size="13.5" font-weight="700" fill="#991b1b">mode_guided.cpp</text>
+        <text x="110" y="204" text-anchor="middle" font-size="10.5" fill="#b45309">（+292 注释/+33 代码）</text>
+      </g>
+      <g class="dep-box">
+        <rect x="20" y="230" width="180" height="40" rx="9" fill="#fff7ed" stroke="#ea580c" stroke-width="1.2"/>
+        <text x="110" y="249" text-anchor="middle" font-size="13" font-weight="600" fill="#9a3412">mode_land.cpp</text>
+        <text x="110" y="264" text-anchor="middle" font-size="10" fill="#b45309">120 行改动</text>
+      </g>
+      <g class="dep-box">
+        <rect x="20" y="292" width="180" height="40" rx="9" fill="#fff7ed" stroke="#ea580c" stroke-width="1.2"/>
+        <text x="110" y="311" text-anchor="middle" font-size="13" font-weight="600" fill="#9a3412">mode_rtl.cpp</text>
+        <text x="110" y="326" text-anchor="middle" font-size="10" fill="#b45309">+14 行 RTL 触发</text>
+      </g>
+      <g class="dep-box">
+        <rect x="20" y="354" width="180" height="40" rx="9" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.2"/>
+        <text x="110" y="373" text-anchor="middle" font-size="13" font-weight="600" fill="#334155">land_detector.cpp</text>
+        <text x="110" y="388" text-anchor="middle" font-size="10" fill="#64748b">+5 行</text>
+      </g>
+      <g class="dep-box">
+        <rect x="640" y="378" width="220" height="52" rx="9" fill="#fee2e2" stroke="#dc2626" stroke-width="1.5"/>
+        <text x="750" y="399" text-anchor="middle" font-size="13.5" font-weight="700" fill="#991b1b">GCS_MAVLink 库</text>
+        <text x="750" y="417" text-anchor="middle" font-size="10.5" fill="#b45309">GCS_FTP +79 / GCS_Common +15（官方库）</text>
+      </g>
+      <!-- center: mode_drone_show -->
+      <g class="dep-box">
+        <rect x="340" y="160" width="200" height="100" rx="11" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+        <text x="440" y="188" text-anchor="middle" font-size="15" font-weight="800" fill="#92400e">mode_drone_show.cpp</text>
+        <text x="440" y="210" text-anchor="middle" font-size="11.5" fill="#b45309">1429 行 · 状态机 + 降落监控</text>
+        <text x="440" y="228" text-anchor="middle" font-size="11.5" fill="#b45309">+ RTL pad 采样 + 灯光测试</text>
+        <text x="440" y="246" text-anchor="middle" font-size="11" fill="#dc2626" font-weight="600">⚠ 职责过重，待拆分</text>
+      </g>
+      <!-- right: manager lib -->
+      <g class="dep-box">
+        <rect x="640" y="118" width="220" height="118" rx="11" fill="#d1fae5" stroke="#059669" stroke-width="2"/>
+        <text x="750" y="147" text-anchor="middle" font-size="15" font-weight="800" fill="#065f46">AC_DroneShowManager</text>
+        <text x="750" y="168" text-anchor="middle" font-size="11.5" fill="#047857">58 文件 / 4800+ 行 · 库本体</text>
+        <text x="750" y="186" text-anchor="middle" font-size="11" fill="#047857">Loader · Lights · Pyro · Telemetry</text>
+        <text x="750" y="204" text-anchor="middle" font-size="11" fill="#047857">授权 · 围栏 · 46 参数（工厂模式）</text>
+        <text x="750" y="222" text-anchor="middle" font-size="11" fill="#059669" font-weight="600">✅ 模块划分合格（21 处 SITL 例外）</text>
+      </g>
+    </svg>
+    <div class="svg-caption">悬停节点高亮 · 红色箭头为违背架构约定的横向耦合</div>
+  </div>
+
+  <h3>侵入面清单：本应可封装为库回调或观察者</h3>
+  <table>
+    <thead><tr><th>侵入点</th><th>位置</th><th>本应的封装方式</th></tr></thead>
+    <tbody>
+      <tr class="bad-row"><td>调度器接入安全检查</td><td><code>Copter.cpp</code> 调度器表</td><td>已有 <code>USERHOOK</code> 或库自持调度</td></tr>
+      <tr class="bad-row"><td><code>throttle_loop()</code> 调 <code>sample_rtl_pad()</code></td><td><code>Copter.cpp:764-787</code></td><td>由 SHOW 模式 <code>run()</code> 自行采样</td></tr>
+      <tr class="bad-row"><td>通用模式逻辑插入 SHOW 分支</td><td><code>mode.cpp:891-901</code></td><td>Mode 基类虚函数多态</td></tr>
+      <tr class="warn-row"><td>降落检测改动</td><td><code>land_detector.cpp</code>（5 行）</td><td>应作为第三方 detector 注册</td></tr>
+      <tr class="warn-row"><td>RTL 触发</td><td><code>mode_rtl.cpp</code>（+14 行）</td><td>经 <code>flightmode-&gt;exit()</code> 标准路径</td></tr>
+      <tr class="warn-row"><td>guided 目标透传 wrapper</td><td><code>Copter.cpp</code> 新增函数族</td><td>继承/组合 <code>ModeGuided</code>（参照官方 <code>ModeGuidedNoGPS</code>）</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ============ 4 效果 ============ -->
+<section id="s4">
+  <h2><span class="num">⑤</span>效果评估（架构是否解决问题）</h2>
+  <div class="good-note">✅ 核心痛点已解决：多机「按 GPS 时间统一起飞 → 按剧本轨迹飞行 → 按剧本降落」链路畅通，仓库内有 verified.log（2126 行）、regression.log（2220 行）等 SITL 验证记录。</div>
+  <div class="good-note">✅ 提效点：Skybrush <code>.skyb</code> 剧本直接加载而非转译为 mission item；<code>ConfigHash</code> 校验多机剧本一致性，是合理工程设计。</div>
+  <div class="note">⚠️ 未解决/新造的问题：SHOW 专建 RTK 降落子系统未沉淀为可复用能力（对比官方 <code>AP_PrecLand</code>）——复杂度投入没有转化为通用资产，架构「剩余价值」低于同等投入的官方方案。</div>
+</section>
+
+<!-- ============ 5 实施 ============ -->
+<section id="s5">
+  <h2><span class="num">⑥</span>实施评估（落地性）</h2>
+  <ul class="plain">
+    <li><b>人力成本可控</b>：库本体 4800+ 行 + 模式 1400 行 + 6 个 SITL 测试，规模合理。</li>
+    <li><b>但持续成本高</b>：每处核心侵入都是后续版本的持续 rebase 成本。</li>
+    <li><b>接手成本</b>：注释污染与二进制产物入库，意味着下一位工程师要先做一次清理 commit 才能正常协作。</li>
+  </ul>
+</section>
+
+<!-- ============ 6 ATAM ============ -->
+<section id="s6">
+  <h2><span class="num">⑦</span>ATAM 场景化分析</h2>
+  <table>
+    <thead><tr><th>类型</th><th>场景</th><th>风险描述</th></tr></thead>
+    <tbody>
+      <tr class="warn-row"><td><b>敏感点</b></td><td>RTK 精度门限（<code>mode_drone_show.cpp:1161</code>）</td><td>过松 → 偏移降落；过紧 → RTK 抖动频繁降级。<b>当前硬编码、无参数化</b>，调参需改代码</td></tr>
+      <tr class="warn-row"><td><b>敏感点</b></td><td>Loader 的 <code>calloc</code> 大小</td><td>与剧本规模线性相关，RAM 是硬约束，无优雅失败分级</td></tr>
+      <tr class="warn-row"><td><b>权衡点</b></td><td>50Hz SHOW 调度 vs 400Hz 主循环预算</td><td>SHOW 任务挤占时序会影响姿态控制最坏响应；未做 WCET 标定</td></tr>
+      <tr class="bad-row"><td><b>权衡点</b></td><td>逐行注释（教学价值）vs git 历史/合流成本</td><td>短期教学收益 ≪ 长期维护损失，应移入 <code>docs/</code></td></tr>
+      <tr class="warn-row"><td><b>风险点</b></td><td>SITL socket 逻辑在飞行库内</td><td>条件编译保护下当前无害，但宏漏写即把仿真 I/O 带上真机</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ============ 7 整改清单 ============ -->
+<section id="s7">
+  <h2><span class="num">⑧</span>整改清单（按优先级）</h2>
+
+  <h3 style="color:var(--p0)">P0 · 立即执行（成本极低收益极高）</h3>
+  <div class="p-item p0"><div class="p-tag">P0-1</div><div class="txt"><b>清除核心库逐行注释</b><span>GCS_FTP.cpp / GCS_Common.cpp / mode_guided.cpp / mode.cpp / Copter.cpp 的纯注释性改动恢复上游原状，教学内容沉淀到 docs/。</span></div></div>
+  <div class="p-item p0"><div class="p-tag">P0-2</div><div class="txt"><b>移除 buildlogs/ 二进制与日志产物</b><span>加 .gitignore、git rm --cached，历史产物归档到 release 附件。</span></div></div>
+  <div class="p-item p0"><div class="p-tag">P0-3</div><div class="txt"><b>提交信息规范化</b><span>遵循 Subsystem: description，如「Copter: add RTK pad sampling for show landing」。</span></div></div>
+
+  <h3 style="color:var(--p1)">P1 · 近期重构（降低升级成本）</h3>
+  <div class="p-item p1"><div class="p-tag">P1-4</div><div class="txt"><b>降落监控下沉</b><span>RTK 降落目标判定重构为独立编译单元（如 AC_DroneShowManager_LandingMonitor），对模式层暴露 get_landing_target() 单一接口；精度门限参数化（SHOW_RTK_* 参数族）。</span></div></div>
+  <div class="p-item p1"><div class="p-tag">P1-5</div><div class="txt"><b>消除模式间透传</b><span>Copter.cpp 中的 guided 目标 wrapper 改为经 AP_Mission / 导航栈标准路径，或让 SHOW 模式直接继承/组合 ModeGuided。</span></div></div>
+  <div class="p-item p1"><div class="p-tag">P1-6</div><div class="txt"><b>拆分 mode_drone_show.cpp</b><span>按舞台（takeoff/performing/landing）拆为独立文件，每文件 ≤600 行。</span></div></div>
+  <div class="p-item p1"><div class="p-tag">P1-7</div><div class="txt"><b>SITL I/O 移出飞行库</b><span>RGB 灯光 socket 改为 AP_HAL 抽象或编译期注入。</span></div></div>
+
+  <h3 style="color:var(--p2)">P2 · 长期演进</h3>
+  <div class="p-item p2"><div class="p-tag">P2-8</div><div class="txt"><b>Loader 流式化</b><span>分段解析 .skyb，加入内存预算检查 → 分级失败路径。</span></div></div>
+  <div class="p-item p2"><div class="p-tag">P2-9</div><div class="txt"><b>CI 化</b><span>WSL / GitHub Actions 跑 SkybrushRTK* 六项测试 + C++ 单测，替代手工 buildlogs 归档。</span></div></div>
+  <div class="p-item p2"><div class="p-tag">P2-10</div><div class="txt"><b>Pyro 互锁文档化</b><span>明确硬件级使能链路与自检流程。</span></div></div>
+</section>
+
+<!-- ============ 8 验证记录 ============ -->
+<section id="s8">
+  <h2><span class="num">⑨</span>SITL 验证记录</h2>
+  <p>构建环境：WSL Ubuntu-24.04 · g++ 13.3.0 · <code>./waf configure --board sitl</code>（configure 59.5s 通过）</p>
+  <pre>./waf configure --board sitl   ✅ g++ 13.3.0 / unit tests enabled
+python3 ./waf copter            <span class="pending">编译进行中…</span>
+autotest: SkybrushRTKLanding / RTKLoss / RTKExitToLand / RTKHomeRTL / RTKHomeOverride   <span class="pending">待执行</span></pre>
+  <p style="font-size:13px;color:var(--muted)">测试结果将在构建与仿真完成后回填本节。</p>
+</section>
+
+<footer>SeryFC 架构评估报告 · 生成于 2026-12-28 · 配套 Markdown 版：docs/architecture-review-20261228.zh-CN.md</footer>
+</main>
+</div>
+
+<script>
+  // 目录高亮
+  const links = document.querySelectorAll('nav.toc a');
+  const sections = [...links].map(a => document.querySelector(a.getAttribute('href')));
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        links.forEach(l => l.classList.toggle('active', l.getAttribute('href') === '#' + e.target.id));
+      }
+    });
+  }, { rootMargin: '-15% 0px -70% 0px' });
+  sections.forEach(s => s && io.observe(s));
+</script>
+</body>
+</html>

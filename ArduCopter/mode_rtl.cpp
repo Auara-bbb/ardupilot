@@ -113,6 +113,18 @@ void ModeRTL::exit()
 #endif
 }
 
+// RTK pad trim target comes from the show mode's landing monitor; the
+// show-mode implementation gates it on landing phase and RTK health, so this
+// is a no-op unless an RTK landing is actually in progress.
+bool ModeRTL::get_landing_target_override(Vector2p &target_ne_m)
+{
+#if MODE_DRONE_SHOW_ENABLED
+    return copter.mode_drone_show.get_rtk_landing_target(target_ne_m);
+#else
+    return false;
+#endif
+}
+
 // re-start RTL with terrain following disabled
 void ModeRTL::restart_without_terrain()
 {

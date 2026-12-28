@@ -174,3 +174,10 @@ env.bak/
 venv.bak/
 autotest_result_*_junit.xml
 .python-version
+
+# One-off build/test artifacts - archive to CI artifacts or release
+# attachments instead of the repository (see defect D-02)
+/buildlogs/
+/docs/skybrush-landing/*.png
+/mav_0_1.parm
+/mav_2_1.parm

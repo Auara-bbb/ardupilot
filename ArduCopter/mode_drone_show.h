@@ -53,6 +53,7 @@ public:
     void cancel_rtl_landing();
     void finish_rtk_landing();
     bool get_rtk_landing_target(Vector2p &target_ne_m);
+    bool get_landing_target_override(Vector2p &target_ne_m) override { return get_rtk_landing_target(target_ne_m); }
 
     static const struct AP_Param::GroupInfo var_info[];
 

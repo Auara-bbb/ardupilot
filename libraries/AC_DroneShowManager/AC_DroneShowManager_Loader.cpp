@@ -186,6 +186,10 @@ bool AC_DroneShowManager::_load_show_file_from_storage()
 
     if (show_data == 0) // 判断动态内存分配是否失败
     {
+        // Report on GCS as well so the failure is visible without a console connection
+        GCS_SEND_TEXT(MAV_SEVERITY_ERROR,
+                      "SHOW: File too large to load: %ld bytes",
+                      static_cast<long int>(stat_data.st_size));
         hal.console->printf( // 输出申请内存失败时的文件大小
             "Show file too large: %ld bytes\n",
             static_cast<long int>(stat_data.st_size));// 将文件大小转换成长整型
