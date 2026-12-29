@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>无人机表演流程 · 逐行代码走读</title>
+<style>
+:root {
+  --bg: #f6f7f5; --card: #ffffff; --border: #d9ddd5;
+  --text: #1f2937; --muted: #6b7280;
+  --brand: #15803d; --brand-soft: #e7f4ec;
+  --accent: #b45309; --accent-soft: #fdf3e7;
+  --code-bg: #0f172a; --code-text: #e2e8f0; --code-lineno: #64748b;
+  --code-hl: #14532d; --code-hl-bg: #1d3328;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font-family: "Microsoft YaHei", system-ui, sans-serif; line-height: 1.7; }
+main { max-width: 1080px; margin: 0 auto; padding: 24px 20px 60px; }
+header.page { border-bottom: 3px solid var(--brand); padding-bottom: 12px; margin-bottom: 24px; }
+header.page h1 { margin: 0; font-size: 26px; }
+header.page .meta { color: var(--muted); font-size: 13px; margin-top: 6px; }
+section.card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 20px 24px; margin-bottom: 20px; }
+section.card h2 { margin: 0 0 6px; font-size: 19px; color: var(--brand); }
+section.card .tagline { color: var(--muted); font-size: 13px; margin-bottom: 14px; }
+h3.block { font-size: 15px; margin: 18px 0 8px; border-left: 4px solid var(--brand); padding-left: 8px; }
+.file-anchor { display: inline-block; background: var(--brand-soft); color: var(--brand); border-radius: 999px; padding: 1px 10px; font-size: 12px; font-family: Consolas, monospace; margin-right: 6px; }
+table.kv { border-collapse: collapse; width: 100%; font-size: 13px; margin: 10px 0; }
+table.kv th, table.kv td { border: 1px solid var(--border); padding: 6px 10px; text-align: left; vertical-align: top; }
+table.kv th { background: var(--brand-soft); color: var(--brand); font-weight: 600; }
+/* 逐行代码表：行号 | 代码 | 解读 */
+table.code-line { border-collapse: collapse; width: 100%; margin: 8px 0 14px; font-size: 13px; }
+table.code-line th { background: var(--code-bg); color: var(--code-text); border: 1px solid #1e293b; padding: 5px 8px; font-weight: 500; }
+table.code-line td { border: 1px solid var(--border); padding: 3px 8px; vertical-align: top; }
+td.ln { width: 52px; text-align: right; color: var(--code-lineno); font-family: Consolas, monospace; background: var(--code-bg); white-space: nowrap; }
+td.cd { font-family: Consolas, "Courier New", monospace; white-space: pre; background: var(--code-bg); color: var(--code-text); overflow-x: auto; }
+td.cd .kw { color: #93c5fd; } td.cd .fn { color: #86efac; } td.cd .cm { color: #94a3b8; font-style: italic; } td.cd .num { color: #fbbf24; }
+td.ex { color: var(--text); width: 34%; }
+tr.hl td.cd { background: var(--code-hl-bg); color: #d9f99d; }
+.note { background: var(--brand-soft); border-left: 4px solid var(--brand); padding: 8px 12px; font-size: 13px; margin: 10px 0; border-radius: 0 8px 8px 0; }
+.warn { background: var(--accent-soft); border-left: 4px solid var(--accent); padding: 8px 12px; font-size: 13px; margin: 10px 0; border-radius: 0 8px 8px 0; }
+.beginner { background: #eef2ff; border: 1px dashed #6366f1; padding: 10px 14px; font-size: 13px; margin: 12px 0; border-radius: 8px; }
+.beginner b { color: #4338ca; }
+.svg-box { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 8px 4px; margin: 12px 0; }
+.svg-box svg text { font-family: "Microsoft YaHei", system-ui, sans-serif; }
+.svg-box .t-title { fill: var(--text); font-size: 13px; font-weight: 600; }
+.svg-box .t-sub { fill: var(--muted); font-size: 11px; }
+.b1 { fill: #e7f4ec; stroke: #15803d; } .b2 { fill: #eef2ff; stroke: #4f46e5; } .b3 { fill: #fdf3e7; stroke: #b45309; }
+.bar-timeline { display: flex; gap: 4px; margin: 12px 0; font-size: 12px; }
+.bar-timeline .bar { border-radius: 6px; padding: 8px 6px; text-align: center; color: #1f2937; min-width: 0; }
+.glossary { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; margin: 12px 0; }
+.glossary .g { border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; font-size: 13px; background: var(--card); }
+.glossary .g b { display: block; color: var(--brand); margin-bottom: 4px; }
+a { color: var(--brand); }
+footer { text-align: center; color: var(--muted); font-size: 12px; margin-top: 30px; }
+</style>
+</head>
+<body>
+<main>
+
+<header class="page">
+  <h1>无人机表演流程 · 逐行代码走读</h1>
+  <div class="meta">视角：我是那台烧录了 SeryFC 固件的无人机 · 从上电到落地，每一秒我在执行哪一行代码 ·
+    配套：<a href="架构缺陷修复反馈.html">缺陷修复反馈</a> / <a href="架构缺陷.md">缺陷单</a></div>
+</header>
+
+<!-- ================= A. 小白预备课 ================= -->
+<section class="card">
+  <h2>§A 开始之前：四个必须先懂的黑话</h2>
+  <div class="tagline">后面每一节都会用到这四个概念，先用大白话把它们说透。</div>
+  <div class="glossary">
+    <div class="g"><b>飞行模式（Flight Mode）</b>同一套固件里装着很多"驾驶习惯"：Stabilize 手动、RTL 返航、Guided 指点飞行……任一时刻只激活一个。SHOW 就是其中一种模式——它像一个"全自动演出驾驶员"，由代码代替飞手决定去哪、多快、灯什么颜色。</div>
+    <div class="g"><b>调度器（Scheduler）</b>把 CPU 时间切成一个个 2.5ms 的格子，按"课程表"轮流执行几百个任务：姿态控制 400Hz（最重要）、表演管理 50Hz……就像学校的课表，铃声一到就换课。§0 的任务表就是这张课表。</div>
+    <div class="g"><b>状态机（State Machine）</b>整个演出被切成一幕幕"舞台"（Init → 等待 → 起飞 → 表演 → 降落）。每个时刻我"只在一幕里"，只回答一个问题：这一幕该干什么？切换幕的动作叫"转场"。§1 的 switch 就是翻剧本的动作。</div>
+    <div class="g"><b>库层 vs 载具层</b>ArduPilot 规矩：通用逻辑放 libraries/（任何飞控都能用），机型相关放 ArduCopter/。SHOW 的大部分大脑在库层（AC_DroneShowManager），Copter 这边只提供"手脚"（GPS/电机/位置估计）。这就是为什么重构要把降落判定下沉进库——规则属于"表演"本身，不属于"某一台无人机"。</div>
+  </div>
+  <div class="beginner"><b>一句话总览</b>：烧录后我上电 → 跑课程表 → 你切到 SHOW 模式 → 我按剧本分幕执行 → 幕与幕之间靠通知钩子同步灯光/降落监控 → 任何一幕出错就进 Error 红闪等待救援。下面每一节就是把这些环节放大细看。</div>
+</section>
+
+<!-- ================= 0. 调度节拍 ================= -->
+<section class="card">
+  <h2>§0 上电之后：我的"心跳"是怎么排的</h2>
+  <div class="tagline">还没进入任何舞台前，先记住三张时间表。这是理解一切的前提。</div>
+  <div class="beginner"><b>Hz 是什么？</b>400Hz = 每秒执行 400 次（每 2.5 毫秒一次），50Hz = 每秒 50 次（每 20 毫秒一次）。为什么姿态环要 400Hz？因为姿态一旦失控几十毫秒就会摔机；而灯光、降落采样 50Hz 足够（人眼看灯 20ms 间隔已流畅，GPS 5-10Hz 更新再快也采样不到新数据）。<b>频率越高 = 越保命，越低 = 越省电省算力</b>。</div>
+
+  <h3 class="block">调度器任务表 —— <span class="file-anchor">ArduCopter/Copter.cpp:113</span></h3>
+  <table class="code-line">
+    <tr><th>行</th><th>代码</th><th>解读</th></tr>
+    <tr><td class="ln">113</td><td class="cd">const AP_Scheduler::Task Copter::scheduler_tasks[] = {</td><td class="ex">全机任务表：AP_Scheduler 按"期望频率 + 预算(us)"轮询调度</td></tr>
+    <tr class="hl"><td class="ln">247</td><td class="cd">SCHED_TASK_CLASS(AC_DroneShowManager, ..., update, 50, 100, 155),</td><td class="ex">表演管理器 50Hz 任务：预算仅 100 微秒。LandingMonitor 的 RTK 采样就在这里面跑（重构后 Copter.cpp 里不再有 SHOW 专用代码）</td></tr>
+  </table>
+
+  <h3 class="block">三张时间表</h3>
+  <table class="kv">
+    <tr><th>节拍</th><th>执行者</th><th>职责</th></tr>
+    <tr><td><b>400Hz</b></td><td>当前飞行模式 run()（含 SHOW 的舞台分发）</td><td>姿态环 400Hz、位置环 50Hz、舞台状态机每 tick 分发</td></tr>
+    <tr><td><b>50Hz</b></td><td>AC_DroneShowManager::update()（Copter.cpp:247 注册）</td><td>灯光/烟火/参数轮询 + <b>LandingMonitor RTK 采样</b></td></tr>
+    <tr><td><b>事件驱动</b></td><td>set_stage / 授权变化 / 开始时间变化</td><td>舞台切换瞬间的一次性动作（notify_* 钩子）</td></tr>
+  </table>
+
+  <h3 class="block">一个 20ms 的时间格子里发生什么（50Hz 一拍）</h3>
+  <div class="bar-timeline">
+    <div class="bar" style="flex: 5; background: #e7f4ec;"><b>LandingMonitor</b><br>RTK 采样喂窗<br><span style="color:#15803d">最先执行</span></div>
+    <div class="bar" style="flex: 7; background: #eef2ff;">灯光更新<br>读取舞台/授权<br>决定颜色图案</div>
+    <div class="bar" style="flex: 4; background: #fdf3e7;">烟火通道<br>状态轮询</div>
+    <div class="bar" style="flex: 6; background: #f1f5f9;">日志/参数<br>散列写入</div>
+  </div>
+  <div class="beginner"><b>类比</b>：把 20ms 想成"半分钟"。降落数据采集是"课前预习"（不预习后面全白算），灯光是"穿衣服"，烟火是"检查道具"。预算 100 微秒 = 这节课只有 0.5% 的时间，必须快进快出。</div>
+
+  <h3 class="block">管理器 50Hz 入口 —— <span class="file-anchor">libraries/AC_DroneShowManager/AC_DroneShowManager.cpp:602</span></h3>
+  <table class="code-line">
+    <tr><th>行</th><th>代码</th><th>解读</th></tr>
+    <tr><td class="ln">602</td><td class="cd">void AC_DroneShowManager::update()</td><td class="ex">每个调度周期（20ms）进入一次</td></tr>
+    <tr><td class="ln">608</td><td class="cd">_landing_monitor.update();</td><td class="ex"><b>降落监控采样</b>：地面未解锁时给 RTK 采样窗口喂 GPS fix（见 §6）。放在 main_cycle 交替之前，保证严格 50Hz</td></tr>
+  </table>
+</section>
+
+<!-- ================= 1. 状态机分发 ================= -->
+<section class="card">
+  <h2>§1 我的大脑：run() 状态机分发</h2>
+  <div class="tagline">每一秒只回答一个问题：现在是什么舞台？这个舞台的 run() 该干什么？</div>
+
+  <div class="beginner"><b>为什么用 switch 而不是 if/else 链？</b>switch + 枚举让"所有可能的幕"在编译期就固定下来——你想加一幕，编译器会逼你在每一处 switch 补上它，漏一处就报错。这是 ArduPilot 保证"不漏状态"的经典手法，比散落全代码的 if 判断安全得多。</div>
+
+  <h3 class="block">舞台分发器 —— <span class="file-anchor">ArduCopter/mode_drone_show.cpp:125</span></h3>
+  <table class="code-line">
+    <tr><th>行</th><th>代码</th><th>解读</th></tr>
+    <tr><td class="ln">125</td><td class="cd">void ModeDroneShow::run()</td><td class="ex">400Hz 被调用的总入口</td></tr>
+    <tr><td class="ln">130</td><td class="cd">check_changes_in_parameters();</td><td class="ex">先查授权/开始时间有没有被地面站改（209 行起，静态变量对比前后值）</td></tr>
+    <tr><td class="ln">136</td><td class="cd">switch (_stage) {</td><td class="ex"><b>核心分发</b>：_stage 决定一切行为</td></tr>
+    <tr><td class="ln">141</td><td class="cd">initialization_run();</td><td class="ex">初始化舞台 → 判断在地面还是空中（takeoff.cpp:82）</td></tr>
+    <tr><td class="ln">147</td><td class="cd">wait_for_start_time_run();</td><td class="ex">等待开始时间（§2，最忙的地面阶段）</td></tr>
+    <tr><td class="ln">153</td><td class="cd">takeoff_run();</td><td class="ex">起飞（§3）</td></tr>
+    <tr><td class="ln">159</td><td class="cd">performing_run();</td><td class="ex">表演（§4，编舞主体）</td></tr>
+    <tr><td class="ln">165</td><td class="cd">landing_run();</td><td class="ex">降落收尾（§5）</td></tr>
+    <tr><td class="ln">170</td><td class="cd">rtl_run();</td><td class="ex">返航收尾（异常中止或编舞结尾动作）</td></tr>
+    <tr><td class="ln">175</td><td class="cd">loiter_run();</td><td class="ex">空中悬停（重进模式/悬停收尾）</td></tr>
+    <tr><td class="ln">180</td><td class="cd">landed_run();</td><td class="ex">已落地（§5，强制上锁+守等下一场）</td></tr>
+    <tr><td class="ln">185</td><td class="cd">error_run();</td><td class="ex">错误（§8，强制上锁+红闪）</td></tr>
+    <tr><td class="ln">190</td><td class="cd">light_testing_run();</td><td class="ex">地面灯光测试</td></tr>
+  </table>
+
+  <h3 class="block">舞台切换的统一出口 —— <span class="file-anchor">mode_drone_show.cpp:372</span></h3>
+  <table class="code-line">
+    <tr><th>行</th><th>代码</th><th>解读</th></tr>
+    <tr><td class="ln">372</td><td class="cd">void ModeDroneShow::_set_stage(DroneShowModeStage value)</td><td class="ex">所有舞台切换必须走这里（唯一出口）</td></tr>
+    <tr><td class="ln">374</td><td class="cd">_stage = value; _last_stage_change_at = AP_HAL::millis();</td><td class="ex">记录舞台与切换时刻（超时判断依赖它）</td></tr>
+    <tr><td class="ln">377</td><td class="cd">_altitude_locked_above_takeoff_altitude = (_stage == Performing);</td><td class="ex">表演阶段初始锁"不低于起飞高度"，防止慢轨迹下沉</td></tr>
+    <tr class="hl"><td class="ln">379</td><td class="cd">copter.g2.drone_show_manager.notify_drone_show_mode_entered_stage(_stage);</td><td class="ex"><b>通知库层</b>：manager 同步舞台（灯光源切换、LandingMonitor 重置都在这个钩子里发生，AC_DroneShowManager.cpp:472）</td></tr>
+  </table>
+</section>
+
+<!-- ================= 2. 等待开始时间 ================= -->
+<section class="card">
+  <h2>§2 地面倒计时：等待开始时间舞台</h2>
+  <div class="tagline">起飞前 10 秒，我按秒排好了每件事。函数 <span class="file-anchor">mode_drone_show_takeoff.cpp:118-275</span></div>
+
+  <h3 class="block">倒计时全景图</h3>
+  <div class="svg-box">
+    <svg viewBox="0 0 720 150" width="100%" height="auto">
+      <defs>
+        <marker id="tah" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto">
+          <path d="M1 1 L7 4 L1 7 Z" fill="#6b7280"/>
+        </marker>
+      </defs>
+      <line x1="50" y1="86" x2="660" y2="86" stroke="#d9ddd5" stroke-width="4" stroke-linecap="round" marker-end="url(#tah)"/>
+      <circle cx="180" cy="86" r="7" fill="#b45309"/>
+      <circle cx="330" cy="86" r="7" fill="#b45309"/>
+      <circle cx="560" cy="86" r="7" fill="#15803d"/>
+      <text x="180" y="112" text-anchor="middle" font-size="12" fill="#1f2937" font-weight="600">T-10s</text>
+      <text x="180" y="128" text-anchor="middle" font-size="11" fill="#6b7280">校气压计 + 设 Home(AGL归零)</text>
+      <text x="330" y="112" text-anchor="middle" font-size="12" fill="#1f2937" font-weight="600">T-8s</text>
+      <text x="330" y="128" text-anchor="middle" font-size="11" fill="#6b7280">解锁电机(提前量=熄火延迟×0.8)</text>
+      <text x="560" y="112" text-anchor="middle" font-size="12" fill="#1f2937" font-weight="600">T-0</text>
+      <text x="560" y="128" text-anchor="middle" font-size="11" fill="#6b7280">takeoff_start() 起飞</text>
+      <text x="50" y="70" text-anchor="start" font-size="11" fill="#6b7280">T-30s</text>
+      <text x="660" y="70" text-anchor="end" font-size="11" fill="#6b7280">时间 →</text>
+      <text x="420" y="30" text-anchor="middle" font-size="13" font-weight="600" fill="#1f2937">等待开始时间舞台：越靠近 T-0，做的事越关键</text>
+      <text x="420" y="48" text-anchor="middle" font-size="11" fill="#6b7280">随时可被"集体返航"打断 → 直接转降落（安全优先）</text>
+    </svg>
+  </div>
+
+  <table class="kv">
+    <tr><th>倒计时</th><th>动作</th><th>代码位置（takeoff.cpp 内）</th></tr>
+    <tr><td>随时</td><td>集体返航触发 → 立即放弃起飞转降落</td><td>wait_for_start_time_run 头部 is_collective_rth_triggered() 分支</td></tr>
+    <tr><td>&gt;10s</td><td>姿态环积分清零、电机 GROUND_IDLE</td><td>attitude_control->reset_* / pos_control->NED_standby_reset()</td></tr>
+    <tr><td><b>10s</b></td><td>校准气压计 + 设 Home（AGL 归零）</td><td>_preflight_calibration_done / _home_position_set 两个一次性标志</td></tr>
+    <tr><td><b>8s</b></td><td>尝试解锁电机（提前启动）</td><td>time_until_takeoff_sec &lt;= get_motor_start_lead_time_sec()</td></tr>
+    <tr><td>8s→0s</td><td>解锁自动重置 AGL=0；表演被推迟则到点自动熄火</td><td>stop_motors_if_started()（632 行，DISARM_DELAY 保护）</td></tr>
+    <tr><td><b>0s</b></td><td>电机已转 + Home 已设 → takeoff_start()</td><td>time_until_takeoff_sec &lt;= 0 &amp;&amp; _motors_started &amp;&amp; _home_position_set</td></tr>
+  </table>
+
+  <h3 class="block">倒计时核心片段（逐行）</h3>
+  <table class="code-line">
+    <tr><th>行</th><th>代码</th><th>解读</th></tr>
+    <tr><td class="ln">124</td><td class="cd">float time_until_takeoff_sec = show_manager.get_time_until_takeoff_sec();</td><td class="ex">还剩多少秒到计划起飞：正=没到，负=已过（表演时钟减去轨迹内起飞偏移）</td></tr>
+    <tr><td class="ln">125</td><td class="cd">float time_since_takeoff_sec = -time_until_takeoff_sec;</td><td class="ex">同一时刻的相反表示，给"超时放弃"判断用</td></tr>
+    <tr><td class="ln">126</td><td class="cd">const float latest_takeoff_attempt_... = 5.0f;</td><td class="ex">起飞时刻后最多容忍 5 秒内仍尝试起飞，超了就放弃</td></tr>
+    <tr><td class="ln">130</td><td class="cd">if (show_manager.is_collective_rth_triggered()) {</td><td class="ex"><b>最高优先级</b>：集体返航指令一旦出现，编舞直接让位</td></tr>
+    <tr><td class="ln">133</td><td class="cd">landing_start(); return;</td><td class="ex">转降落舞台（立即返回，本轮不再执行后面逻辑）</td></tr>
+    <tr><td class="ln">184</td><td class="cd">AP::baro().update_calibration();</td><td class="ex">等价于地面站发 PREFLIGHT_CALIBRATION 命令，取当前气压为基准（T-10s 一次性执行）</td></tr>
+    <tr><td class="ln">192</td><td class="cd">gcs().send_text(..., "Could not set home position, giving up");</td><td class="ex">Home 重设失败会升级为 Error（不再无声放弃）；成功则 _home_position_set=true</td></tr>
+    <tr class="hl"><td class="ln">234</td><td class="cd">if (time_until_takeoff_sec &lt;= get_motor_start_lead_time_sec() &amp;&amp; !_motors_started) {</td><td class="ex"><b>T-8s 解锁窗口</b>：提前量=自动熄火延迟的 80%，保证 ArduCopter 不会先把我熄火</td></tr>
+    <tr><td class="ln">244</td><td class="cd">_motors_started = true;</td><td class="ex">解锁成功标记（之后表演推迟到点会 stop_motors_if_started 自动熄火）</td></tr>
+    <tr class="hl"><td class="ln">253</td><td class="cd">if (time_until_takeoff_sec &lt;= 0 &amp;&amp; _motors_started &amp;&amp; _home_position_set) {</td><td class="ex">三条件齐备才允许 takeoff_start —— 缺一就继续等</td></tr>
+    <tr><td class="ln">255</td><td class="cd">takeoff_start();</td><td class="ex">进入起飞舞台（§3）</td></tr>
+  </table>
+
+  <div class="note"><b>RTK 采样并行进行</b>：这 10 秒里 manager 的 50Hz 任务正在收集 RTK 起飞点样本（若 SHOW_OPTIONS bit4/5 开启）。锁定的动作发生在两个时点：解锁瞬间锁 RTL 停机坪（AP_Arming_Copter → manager.lock_rtk_rtl_pad()）、起飞瞬间锁环形轨迹降落点（takeoff_start → capture_rtk_takeoff_pad）。</div>
+</section>
+
+<!-- ================= 3. 起飞 ================= -->
+<section class="card">
+  <h2>§3 起飞舞台</h2>
+  <div class="tagline">takeoff_start（<span class="file-anchor">takeoff.cpp:278</span>）一次性准备 → takeoff_run（<span class="file-anchor">takeoff.cpp:376</span>）逐 tick 爬升</div>
+
+  <h3 class="block">takeoff_start 关键片段（278-374 行）</h3>
+  <table class="code-line">
+    <tr><th>行</th><th>代码</th><th>解读</th></tr>
+    <tr><td class="ln">287</td><td class="cd">if (!copter.current_loc.initialised()) { ... error_start(); return; }</td><td class="ex">位置未知（EKF 没准备好）→ 直接 Error，绝不盲飞（消息在 289 行）</td></tr>
+    <tr><td class="ln">300</td><td class="cd">if (!show_manager.notify_takeoff_attempt()) { ... error_start(); return; }</td><td class="ex">manager 最终否决权：原点/朝向没配置好就不许飞</td></tr>
+    <tr class="hl"><td class="ln">321</td><td class="cd">Location rtk_pad;</td><td class="ex">环形轨迹降落目标（本架次起飞点）的容器</td></tr>
+    <tr class="hl"><td class="ln">322</td><td class="cd">const bool rtk_pad_valid = show_manager.capture_rtk_takeoff_pad(rtk_pad);</td><td class="ex">取走采样窗口的平均起飞点（LandingMonitor.cpp:220；不足 5 个稳定样本则 false）</td></tr>
+    <tr class="hl"><td class="ln">323</td><td class="cd">show_manager.notify_takeoff_started(rtk_pad_valid ? &amp;rtk_pad : nullptr);</td><td class="ex">manager 收到降落目标后，会把圆形轨迹的着陆点改写为该点（D-05 重构核心路径）</td></tr>
+    <tr><td class="ln">324</td><td class="cd">_set_stage(DroneShow_Takeoff);</td><td class="ex">正式进入起飞舞台</td></tr>
+    <tr><td class="ln">332</td><td class="cd">target_alt = current_alt + show_manager.get_takeoff_altitude_cm();</td><td class="ex">目标高度 = 当前 + SHOW_TAKEOFF_ALT 参数（地面站发 takeoff 命令时也用它）</td></tr>
+    <tr><td class="ln">341</td><td class="cd">auto_takeoff.start_m(target_alt * 0.01f, false);</td><td class="ex">复用官方 ModeGuided 的 auto_takeoff 控制器，不做私有爬升逻辑</td></tr>
+    <tr><td class="ln">345-365</td><td class="cd">attitude_control->reset_yaw_target_and_rate(); ... auto_yaw.set_yaw_angle_and_rate_rad(get_default_yaw_rad(), 0); ... set_fixed_yaw_rad(...)</td><td class="ex">偏航锁到解锁方位角；两连调是为了让 AutoYaw 内部立刻收敛（上游 4.5 的实现细节）</td></tr>
+    <tr><td class="ln">368</td><td class="cd">copter.set_auto_armed(true);</td><td class="ex">伪装"用户推了油门"——auto_takeoff 没这个不工作</td></tr>
+    <tr><td class="ln">371</td><td class="cd">copter.set_land_complete(false);</td><td class="ex">清落地检测，爬升开始</td></tr>
+  </table>
+
+  <h3 class="block">起飞完成的判定 —— <span class="file-anchor">takeoff.cpp:459-559</span></h3>
+  <table class="kv">
+    <tr><th>条件</th><th>含义</th></tr>
+    <tr><td>altitude &ge; 0.7 &times; SHOW_TAKEOFF_ALT</td><td>实际高度爬到起飞目标的 70%</td></tr>
+    <tr><td>desired_alt &ge; altitude</td><td><b>且</b>编舞轨迹此刻的目标高度已追上我 —— 防止轨迹起得很慢时我提前"脱轨"切进表演</td></tr>
+    <tr><td>非表演起飞（测试起飞）</td><td>改用 reached_wp_destination() &amp;&amp; takeoff_timed_out()（&gt;10s），完成后转 Loiter</td></tr>
+  </table>
+</section>
+
+<!-- ================= 4. 表演 ================= -->
+<section class="card">
+  <h2>§4 表演舞台：编舞主体</h2>
+  <div class="tagline">performing_run（<span class="file-anchor">mode_drone_show_performing.cpp:36-104</span>）+ 指令下发（<span class="file-anchor">performing.cpp:113-216</span>）</div>
+
+  <h3 class="block">每周期做什么 —— performing_run 逐行</h3>
+  <table class="code-line">
+    <tr><th>行</th><th>代码</th><th>解读</th></tr>
+    <tr><td class="ln">45</td><td class="cd">uint32_t target_dt = show_manager-&gt;get_controller_update_delta_msec();</td><td class="ex">指令节拍由 manager 配置决定（默认 50Hz=20ms）</td></tr>
+    <tr class="hl"><td class="ln">48</td><td class="cd">if (now - _last_guided_command_attempted_at_ms &gt;= target_dt) {</td><td class="ex">到拍才发新指令，不到拍只执行控制环</td></tr>
+    <tr><td class="ln">50</td><td class="cd">if (!send_guided_mode_command_during_performance()) {</td><td class="ex">发送失败（轨迹读不出/目标被拒）→ 记 GCS 错误并标记退出表演</td></tr>
+    <tr><td class="ln">66</td><td class="cd">copter.mode_guided.run();</td><td class="ex"><b>复用官方引导模式控制环</b>：位置/姿态控制全在里面（组合 ModeGuided，无旁路）</td></tr>
+    <tr><td class="ln">69-76</td><td class="cd">if (!show_manager-&gt;is_motor_output_disabled() &amp;&amp; !motors-&gt;armed()) { ... "Motors disarmed during show" ... error_start(); }</td><td class="ex">表演中电机意外上锁（通常=碰撞）→ GCS 严重警告 + 写日志 + Error</td></tr>
+    <tr><td class="ln">80</td><td class="cd">} else if (performing_completed()) {</td><td class="ex">轨迹播完了 → 按收尾参数三选一（§5）</td></tr>
+    <tr><td class="ln">82-97</td><td class="cd">case PostAction_RTL: rtl_start(); break; / Loiter / Land</td><td class="ex">SHOW_ACTION 参数决定：返航 / 悬停 / 降落（Land 时带 track_takeoff 修正标志）</td></tr>
+  </table>
+
+  <h3 class="block">编舞指令怎么变成飞行目标 —— send_guided_mode_command_during_performance 核心段</h3>
+  <table class="code-line">
+    <tr><th>行</th><th>代码</th><th>解读</th></tr>
+    <tr><td class="ln">125</td><td class="cd">if (show_manager-&gt;get_current_guided_mode_command_to_send(command, ...)) {</td><td class="ex">向 manager 要"此刻该在哪"：按表演时钟从 .skyc 轨迹插值出 pos/vel/acc/yaw</td></tr>
+    <tr><td class="ln">127</td><td class="cd">if (command.reached_end) { ... }</td><td class="ex">轨迹到末尾就不发新指令，等收尾切换</td></tr>
+    <tr class="hl"><td class="ln">144</td><td class="cd">const Vector3p pos_ned_m{ command.pos.x * 0.01f, command.pos.y * 0.01f, -command.pos.z * 0.01f };</td><td class="ex">厘米→米；Z 取负：编舞坐标系"向上为正"转 NED"向下为正"</td></tr>
+    <tr><td class="ln">150/156</td><td class="cd">const Vector3f vel_ned_ms{ ... }; const Vector3f acc_ned_mss{ ... };</td><td class="ex">速度/加速度同样换算（前馈，让跟踪更跟手）</td></tr>
+    <tr class="hl"><td class="ln">164</td><td class="cd">const bool accepted = copter.mode_guided.set_pos_vel_accel_NED_m(pos_ned_m, vel_ned_ms, acc_ned_mss, true, radians(command.yaw_cd * 0.01f), true, radians(command.yaw_rate_cds * 0.01f));</td><td class="ex"><b>整场演出的关键一行</b>：位置+速度+加速度+偏航+偏航速率一次性写入 ModeGuided 公开接口 → AC_WPNav/AC_PosControl 标准导航栈。被拒则返回 false 触发降级</td></tr>
+    <tr><td class="ln">187</td><td class="cd">show_manager-&gt;notify_guided_mode_command_sent(command);</td><td class="ex">通知 manager 指令已消化（禁止电机输出时也走，保持节拍一致）</td></tr>
+    <tr><td class="ln">192</td><td class="cd">if (command.unlock_altitude) { _altitude_locked_above_takeoff_altitude = false; }</td><td class="ex">轨迹爬过起飞高度后解锁"最低高度保护"</td></tr>
+    <tr><td class="ln">205</td><td class="cd">if (show_manager-&gt;get_current_relative_position_NED_origin(pos)) {</td><td class="ex">兜底：读不到轨迹时发"原地保持"目标（210 行），防控制环空转报错</td></tr>
+  </table>
+
+  <h3 class="block">一条编舞指令的完整旅程（数据流图）</h3>
+  <div class="svg-box">
+    <svg viewBox="0 0 720 170" width="100%" height="auto">
+      <defs>
+        <marker id="fah" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto">
+          <path d="M1 1 L7 4 L1 7 Z" fill="#15803d"/>
+        </marker>
+      </defs>
+      <text x="360" y="24" text-anchor="middle" font-size="13" font-weight="600" fill="#1f2937">从"轨迹上的一个点"到"电机转多少"：每一层只做一件事</text>
+      <g class=""><rect x="28" y="46" width="120" height="52" rx="10" fill="#eef2ff" stroke="#4f46e5"/>
+        <text x="88" y="68" text-anchor="middle" font-size="12" font-weight="600" fill="#1f2937">.skyc 轨迹</text>
+        <text x="88" y="85" text-anchor="middle" font-size="11" fill="#6b7280">地面设计好的舞步</text></g>
+      <g><rect x="180" y="46" width="128" height="52" rx="10" fill="#eef2ff" stroke="#4f46e5"/>
+        <text x="244" y="68" text-anchor="middle" font-size="12" font-weight="600" fill="#1f2937">Manager 插值</text>
+        <text x="244" y="85" text-anchor="middle" font-size="11" fill="#6b7280">表演时钟 → 此刻目标</text></g>
+      <g><rect x="340" y="46" width="128" height="52" rx="10" fill="#e7f4ec" stroke="#15803d"/>
+        <text x="404" y="68" text-anchor="middle" font-size="12" font-weight="600" fill="#1f2937">performing_run</text>
+        <text x="404" y="85" text-anchor="middle" font-size="11" fill="#6b7280">cm→m 换算+下发</text></g>
+      <g><rect x="500" y="46" width="92" height="52" rx="10" fill="#e7f4ec" stroke="#15803d"/>
+        <text x="546" y="68" text-anchor="middle" font-size="12" font-weight="600" fill="#1f2937">mode_guided</text>
+        <text x="546" y="85" text-anchor="middle" font-size="11" fill="#6b7280">官方引导模式</text></g>
+      <g><rect x="616" y="46" width="92" height="52" rx="10" fill="#fdf3e7" stroke="#b45309"/>
+        <text x="662" y="68" text-anchor="middle" font-size="12" font-weight="600" fill="#1f2937">导航栈</text>
+        <text x="662" y="85" text-anchor="middle" font-size="11" fill="#6b7280">WPNav/PosControl</text></g>
+      <path d="M148 72 H180" fill="none" stroke="#15803d" stroke-width="2" marker-end="url(#fah)"/>
+      <path d="M308 72 H340" fill="none" stroke="#15803d" stroke-width="2" marker-end="url(#fah)"/>
+      <path d="M468 72 H500" fill="none" stroke="#15803d" stroke-width="2" marker-end="url(#fah)"/>
+      <path d="M592 72 H616" fill="none" stroke="#15803d" stroke-width="2" marker-end="url(#fah)"/>
+      <text x="546" y="120" text-anchor="middle" font-size="11" fill="#6b7280">↓ 再往下：姿态环 400Hz → 电机</text>
+      <text x="360" y="148" text-anchor="middle" font-size="11" fill="#15803d">关键约定：每层走公开接口，没有旁路 —— 这就是重构后 guided 路径治理的成果</text>
+    </svg>
+  </div>
+  <div class="beginner"><b>为什么 Z 轴要取负号？</b>地面设计软件习惯"向上为正"（高度越高数字越大），而航空惯用的 NED 坐标系是"向下为正"。所以 144 行代码里 <code style="font-family:Consolas,monospace">-command.pos.z</code> 这一个小负号，承担的是两套世界观的翻译。坐标换算错一个符号，无人机就会朝反方向飞——这类"隐形约定"是看懂飞控代码最重要的功课。</div>
+
+  <div class="note"><b>表演时钟</b>：get_elapsed_time_since_start_sec() 的零点 = 编舞起飞时刻（时间同步模式决定来源）。轨迹每个采样点带绝对时刻，我永远"追时钟"，且集体返航/暂停都会改写这个时钟 —— 这就是整群无人机能同步到几百毫秒内的机制。</div>
+</section>
+
+<!-- ================= 5. 收尾 ================= -->
+<section class="card">
+  <h2>§5 收尾：RTL / 悬停 / 降落 / 已落地</h2>
+  <div class="tagline">文件 <span class="file-anchor">mode_drone_show_landing.cpp</span>（186 行收齐 6 个舞台）</div>
+
+  <h3 class="block">降落入口 —— landing_start（landing.cpp:18-35）逐行</h3>
+  <table class="code-line">
+    <tr><th>行</th><th>代码</th><th>解读</th></tr>
+    <tr class="hl"><td class="ln">23</td><td class="cd">show_manager.start_show_landing(track_takeoff);</td><td class="ex">通知 LandingMonitor：进入 Align（track_takeoff=true 时修正到本架次起飞点）或 Idle（不修正）。所有 RTK 决策都在监控单元内，模式层只发通知</td></tr>
+    <tr><td class="ln">24</td><td class="cd">_set_stage(DroneShow_Landing);</td><td class="ex">切舞台（会同步通知 manager 灯光源）</td></tr>
+    <tr><td class="ln">27</td><td class="cd">copter.mode_land.init(true);</td><td class="ex">复用官方 LAND 模式控制器</td></tr>
+    <tr><td class="ln">29</td><td class="cd">if (show_manager.get_landing_target(target_ne_m)) {</td><td class="ex">试取一次 RTK 目标，成功则播 "Show: RTK landing target accepted"</td></tr>
+  </table>
+
+  <h3 class="block">其他收尾舞台</h3>
+  <table class="kv">
+    <tr><th>舞台</th><th>核心代码</th><th>要点</th></tr>
+    <tr><td>RTL（landing.cpp:67-102）</td><td>mode_rtl.init(true) / mode_rtl.run(false)</td><td>run(false)=落地不自动熄火；rtl_completed() 等电机 GROUND_IDLE 才转 Landed</td></tr>
+    <tr><td>Loiter（landing.cpp:104-120）</td><td>mode_loiter.init(true) / run()</td><td>空中重进模式时的安全位置保持</td></tr>
+    <tr><td>Landed（landing.cpp:122-156）</td><td>arming().disarm(SCRIPTING)</td><td>每个 tick 强制上锁；若开始时间被重设到 10s~12h 之后，自动 initialization_start() 开下一场</td></tr>
+    <tr><td>Error（landing.cpp:158-173）</td><td>disarm(SCRIPTING)</td><td>强制上锁防远程解锁；红闪灯效；退出需操作员切模式</td></tr>
+  </table>
+</section>
+
+<!-- ================= 6. RTK 降落监控 ================= -->
+<section class="card">
+  <h2>§6 RTK 精准降落监控（独立编译单元）</h2>
+  <div class="tagline">文件 <span class="file-anchor">libraries/AC_DroneShowManager/AC_DroneShowManager_LandingMonitor.cpp</span> —— 模式层只见 get_landing_target() 一个接口</div>
+
+  <h3 class="block">相位机</h3>
+  <div class="svg-box">
+    <svg viewBox="0 0 720 190" width="100%" height="auto">
+      <defs>
+        <marker id="pah" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto">
+          <path d="M1 1 L7 4 L1 7 Z" fill="#15803d"/>
+        </marker>
+        <marker id="pae" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto">
+          <path d="M1 1 L7 4 L1 7 Z" fill="#b45309"/>
+        </marker>
+      </defs>
+      <text x="360" y="24" text-anchor="middle" font-size="13" font-weight="600" fill="#1f2937">RTK 降落修正的"心脏"：像住院流程一样步步把关</text>
+      <g><rect x="30" y="56" width="112" height="46" rx="10" fill="#f1f5f9" stroke="#d9ddd5"/>
+        <text x="86" y="84" text-anchor="middle" font-size="12" font-weight="600" fill="#1f2937">Idle 待命</text></g>
+      <g><rect x="180" y="56" width="112" height="46" rx="10" fill="#e7f4ec" stroke="#15803d"/>
+        <text x="236" y="84" text-anchor="middle" font-size="12" font-weight="600" fill="#1f2937">Locked 锁定</text></g>
+      <g><rect x="330" y="56" width="112" height="46" rx="10" fill="#e7f4ec" stroke="#15803d"/>
+        <text x="386" y="84" text-anchor="middle" font-size="12" font-weight="600" fill="#1f2937">Align 对准</text></g>
+      <g><rect x="480" y="56" width="112" height="46" rx="10" fill="#e7f4ec" stroke="#15803d"/>
+        <text x="536" y="84" text-anchor="middle" font-size="12" font-weight="600" fill="#1f2937">Descend 修正中</text></g>
+      <g><rect x="612" y="56" width="94" height="46" rx="10" fill="#fdf3e7" stroke="#b45309"/>
+        <text x="659" y="84" text-anchor="middle" font-size="12" font-weight="600" fill="#1f2937">Final 触地</text></g>
+      <path d="M142 79 H180" fill="none" stroke="#15803d" stroke-width="2" marker-end="url(#pah)"/>
+      <path d="M292 79 H330" fill="none" stroke="#15803d" stroke-width="2" marker-end="url(#pah)"/>
+      <path d="M442 79 H480" fill="none" stroke="#15803d" stroke-width="2" marker-end="url(#pah)"/>
+      <path d="M592 79 H612" fill="none" stroke="#15803d" stroke-width="2" marker-end="url(#pah)"/>
+      <g><rect x="300" y="132" width="132" height="42" rx="10" fill="#fdf3e7" stroke="#b45309"/>
+        <text x="366" y="158" text-anchor="middle" font-size="12" font-weight="600" fill="#1f2937">Degraded 降级</text></g>
+      <path d="M386 102 V132" fill="none" stroke="#b45309" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#pae)"/>
+      <text x="398" y="124" text-anchor="start" font-size="11" fill="#b45309">八连门限任一失败</text>
+      <text x="86" y="126" text-anchor="middle" font-size="11" fill="#6b7280">解锁瞬间锁坪</text>
+      <text x="236" y="126" text-anchor="middle" font-size="11" fill="#6b7280">RTL 降落开始</text>
+      <text x="386" y="110" text-anchor="middle" font-size="11" fill="#15803d">目标被接受</text>
+      <text x="536" y="126" text-anchor="middle" font-size="11" fill="#6b7280">接近地面停修正</text>
+      <text x="360" y="180" text-anchor="middle" font-size="11" fill="#15803d">落地 → finish_landing() 上报偏移 → 回到 Idle。Degraded 后退回标准降落，只警告一次</text>
+    </svg>
+  </div>
+  <div class="beginner"><b>类比</b>：把它想成"住院流程"。Locked=办好住院（信息已采集），Align=医生第一次核对方案，Descend=正式治疗（持续微调），Final=术前最后确认（停手），Degraded=指标异常→放弃微创改常规手术。每一关都是"安全优先于精度"——不合格就退出，绝不硬来。</div>
+  <table class="kv">
+    <tr><th>转移</th><th>触发</th></tr>
+    <tr><td>Idle → Locked</td><td>解锁瞬间 lock_rtl_pad() 成功（LandingMonitor.cpp:236：bit5 开 + Home 未锁 + 5 样本稳定）</td></tr>
+    <tr><td>Locked → Align</td><td>RTL 降落开始 start_rtl_landing()（:265：目的地=未锁 Home 且距离 ≤ SHOW_RTK_CORRMAX）</td></tr>
+    <tr><td>Align → Descend</td><td>get_landing_target() 首次接受目标（:292）</td></tr>
+    <tr><td>Descend → Final</td><td>land_complete_maybe（接近地面，停止修正）</td></tr>
+    <tr><td>→ Degraded</td><td>任一门限不满足 → 退回标准降落，只警告一次</td></tr>
+  </table>
+
+  <h3 class="block">判定函数 get_landing_target —— <span class="file-anchor">LandingMonitor.cpp:292-339</span> 逐行</h3>
+  <table class="code-line">
+    <tr><th>行</th><th>代码</th><th>解读</th></tr>
+    <tr><td class="ln">294</td><td class="cd">if (!refresh_vehicle_state()) { return false; }</td><td class="ex">取飞行器状态快照（mode_drone_show.cpp:42 的虚函数钩子填充）；拿不到=监控休眠</td></tr>
+    <tr><td class="ln">298</td><td class="cd">if (_phase != Phase::Align &amp;&amp; _phase != Phase::Descend) { return false; }</td><td class="ex">只有这两个相位才提供目标</td></tr>
+    <tr><td class="ln">302</td><td class="cd">if (_vehicle_state.land_complete_maybe || _vehicle_state.land_complete) { _phase = Phase::Final; return false; }</td><td class="ex">快落地了 → Final，停修正</td></tr>
+    <tr><td class="ln">307</td><td class="cd">const Location &amp;pad = current_pad();</td><td class="ex">当前修正目标：RTL 跟踪用解锁时锁的停机坪，否则用本架次起飞点</td></tr>
+    <tr><td class="ln">314</td><td class="cd">const bool eligible = _tracking_rtl ? ( _rtl_pad_valid &amp;&amp; _vehicle_state.rtl_is_landing &amp;&amp; ... ) : ( stage==Landing &amp;&amp; landing_returns_to_takeoff() );</td><td class="ex">两条资格链：RTL 链（停机坪有效+确实在降+bit5+Home 未锁+距离门限）/ 环形轨迹链（SHOW 降落中+轨迹已修正）</td></tr>
+    <tr class="hl"><td class="ln">322</td><td class="cd">if (!eligible || _vehicle_state.land_repo_active || _vehicle_state.precland_enabled || !_vehicle_state.pos_offset_NED_m.xy().is_zero() || !rtk_position_ok() || AP::gps().primary_sensor() != receiver || !pad.get_vector_xy_from_origin_NE_m(target_ne_m) || !((target_ne_m - estimate).tofloat().length() &lt;= rtk_max_correction)) {</td><td class="ex"><b>八连门限</b>：资格 / 飞手抢杆 / 精准降落优先 / 手动修正偏移 / RTK 健康（FIXED+新鲜度 SHOW_RTK_MAXAGE+精度 SHOW_RTK_HACC）/ GPS 实例没换过 / 能取出 NE 目标 / 离坪太远</td></tr>
+    <tr><td class="ln">329</td><td class="cd">_phase = Phase::Degraded;</td><td class="ex">任一门限失败 → 降级相位</td></tr>
+    <tr><td class="ln">330</td><td class="cd">GCS_SEND_TEXT(MAV_SEVERITY_WARNING, "RTK trim off: standard landing");</td><td class="ex">只发一次（降级后相位不再匹配，不会刷屏）</td></tr>
+    <tr><td class="ln">337</td><td class="cd">_phase = Phase::Descend; return true;</td><td class="ex">全部通过：进入 Descend，通用控制路径用 target_ne_m 微调下降目标（335 行先播一次 "RTL: RTK landing target accepted"）</td></tr>
+  </table>
+
+  <h3 class="block">采样窗口喂食 —— update（LandingMonitor.cpp:93-111）逐行</h3>
+  <table class="code-line">
+    <tr><th>行</th><th>代码</th><th>解读</th></tr>
+    <tr><td class="ln">101</td><td class="cd">if (!_vehicle_state.armed &amp;&amp; _manager-&gt;use_rtk_home_rtl()) { sample_rtk_takeoff(nullptr); }</td><td class="ex">未解锁 + bit5 开 → 喂 RTL 停机坪窗口（取代原 Copter.cpp throttle_loop 侵入）</td></tr>
+    <tr><td class="ln">107</td><td class="cd">if (stage == WaitForStartTime &amp;&amp; _manager-&gt;use_rtk_landing()) { sample_rtk_takeoff(nullptr); }</td><td class="ex">等开始时间 + bit4 开 → 喂环形轨迹起飞点窗口</td></tr>
+    <tr><td class="ln">140 起</td><td class="cd">sample_rtk_takeoff()：land_complete 检查 → rtk_position_ok() → 地速 ≤ SHOW_RTK_SPEED → GPS 实例/fix 年龄 &gt; SHOW_RTK_MAXAGE 清窗 → 新 fix 才入库（last_fix_ms != fix_ms）→ 满 5 样本取整平均（离散度 ≤ SHOW_RTK_SPREAD）</td><td class="ex">50Hz 调用、5Hz GPS：靠 fix 时间戳去重，每个 fix 只入库一次；任何不稳定都整体清零，绝不保留旧样本</td></tr>
+  </table>
+
+  <h3 class="block">SHOW_RTK_* 参数族（精度门限参数化，索引 47-51）</h3>
+  <table class="kv">
+    <tr><th>参数</th><th>含义</th><th>默认</th><th>使用点</th></tr>
+    <tr><td>SHOW_RTK_HACC</td><td>最大水平定位精度</td><td>0.05 m</td><td>rtk_position_ok()（:114）</td></tr>
+    <tr><td>SHOW_RTK_SPEED</td><td>采样允许的最大地速</td><td>0.10 m/s</td><td>sample_rtk_takeoff()（:140）</td></tr>
+    <tr><td>SHOW_RTK_SPREAD</td><td>窗口样本最大离散度</td><td>0.05 m</td><td>sample_rtk_takeoff() 平均前检查</td></tr>
+    <tr><td>SHOW_RTK_CORRMAX</td><td>降落修正最大偏移</td><td>0.25 m</td><td>start_rtl_landing / get_landing_target</td></tr>
+    <tr><td>SHOW_RTK_MAXAGE</td><td>GPS fix 最大新鲜度</td><td>500 ms</td><td>rtk_position_ok / 采样断档清窗</td></tr>
+  </table>
+</section>
+
+<!-- ================= 7. 灯光 ================= -->
+<section class="card">
+  <h2>§7 灯光系统：我的"表情"</h2>
+  <div class="tagline">一条 50Hz 状态链决定我此刻的颜色与图案 —— <span class="file-anchor">libraries/AC_DroneShowManager/AC_DroneShowManager_Lights.cpp</span></div>
+
+  <table class="kv">
+    <tr><th>状态</th><th>灯效</th><th>代码位置</th></tr>
+    <tr><td>SHOW 未授权（地面）</td><td>呼吸蓝（无开始时间则暗）</td><td>_rgb_led_input 授权分支</td></tr>
+    <tr><td>SHOW 已授权（地面）</td><td>呼吸绿 → 接近开场闪绿（GPS 同步）</td><td>同上</td></tr>
+    <tr><td>预检失败（地面）</td><td>慢呼吸黄</td><td>_preflight_check_failures 分支</td></tr>
+    <tr><td>表演中</td><td><b>轨迹编程色</b>（.skyc 里每个点的 RGB）</td><td>get_desired_color_of_rgb_light()</td></tr>
+    <tr><td>降落中</td><td>橙色常亮（可见性优先）</td><td>IS_LANDING(mode) 分支</td></tr>
+    <tr><td>Error</td><td><b>红色闪烁</b>（空中带 failsafe 标记）</td><td>DroneShow_Error 分支（:445 空中 / :512 地面）</td></tr>
+  </table>
+
+  <h3 class="block">颜色出机路径 —— <span class="file-anchor">Lights.cpp:650-656</span> 逐行</h3>
+  <table class="code-line">
+    <tr><th>行</th><th>代码</th><th>解读</th></tr>
+    <tr><td class="ln">651</td><td class="cd">if (_rgb_status_stream) {</td><td class="ex">抽象状态流（D-07 重构后核心库零条件编译）</td></tr>
+    <tr class="hl"><td class="ln">654</td><td class="cd">_rgb_status_stream-&gt;send(mavlink_system.sysid, color.red, color.green, color.blue);</td><td class="ex">SITL 下经 DroneShowRGBStatusStream_SITL UDP 后端发给可视化进程；真机上 create() 返回 nullptr，此行为空操作</td></tr>
+    <tr><td class="ln">655</td><td class="cd">}</td><td class="ex">失败静默（尽力而为流，绝不影响飞行）</td></tr>
+  </table>
+</section>
+
+<!-- ================= 8. Error 矩阵 ================= -->
+<section class="card">
+  <h2>§8 例外路径：Error 触发矩阵</h2>
+  <div class="tagline">进入 Error 的唯一入口是 error_start()（landing.cpp:158）。8 个触发、每个都有 GCS + 日志 + 红闪 + 强制 disarm。</div>
+  <table class="kv">
+    <tr><th>#</th><th>触发（调用点）</th><th>GCS 消息</th><th>日志码</th></tr>
+    <tr><td>1</td><td>初始化失败（takeoff.cpp:75）</td><td>Show init failed in show manager</td><td>NAV / FAILED_TO_INITIALISE</td></tr>
+    <tr><td>2</td><td>等待阶段设 Home 失败（takeoff.cpp:192）</td><td>Could not set home position, giving up</td><td>NAV / FAILED_TO_INITIALISE</td></tr>
+    <tr><td>3</td><td>电机启动窗口超时（takeoff.cpp:247）</td><td>Failed to start motors, giving up</td><td>NAV / FAILED_TO_INITIALISE</td></tr>
+    <tr><td>4</td><td>起飞前位置未知（takeoff.cpp:289）</td><td>Failed to take off, no known location</td><td>NAV / FAILED_TO_INITIALISE</td></tr>
+    <tr><td>5</td><td>起飞被 manager 否决（takeoff.cpp:300）</td><td>Takeoff cancelled by show manager</td><td>NAV / FAILED_TO_INITIALISE</td></tr>
+    <tr><td>6</td><td>读不到起飞高度（takeoff.cpp:312）</td><td>Failed to get current altitude above home</td><td>NAV / FAILED_TO_SET_DESTINATION</td></tr>
+    <tr><td>7</td><td>起飞中电机上锁（takeoff.cpp:412）</td><td>Motors disarmed during takeoff</td><td>NAV / FAILED_TO_INITIALISE</td></tr>
+    <tr><td>8</td><td>表演中电机上锁（performing.cpp:73）</td><td>Motors disarmed during show</td><td>NAV / FAILED_TO_INITIALISE</td></tr>
+  </table>
+  <div class="warn"><b>设计结论</b>：8 个触发全部是"终止飞行 + 求援"语义，恢复动作统一（强制 disarm + 操作员切出 SHOW 重进），灯效统一红闪 —— 所以不需要逐触发定制灯效/恢复。</div>
+</section>
+
+<!-- ================= 9. W-01 核实与 CI ================= -->
+<section class="card">
+  <h2>§9 附记：W-01 误报核实（2026-12-29）</h2>
+  <div class="tagline">外部工具报告 mode_auto.cpp 三处 P0 问题 —— 核实为误报，详见 <a href="架构缺陷修复反馈.md">架构缺陷修复反馈.md §7</a></div>
+  <table class="kv">
+    <tr><th>W-01 声称</th><th>核实结论</th></tr>
+    <tr><td>第 3 行 <code>ENABLED</code> 未定义</td><td>全库标准写法（105 处同模式），AP_Common 中定义</td></tr>
+    <tr><td>第 88/331 行 <code>NAV_GUIDED</code> 未定义</td><td>编译期 build_options 注入，守卫合法</td></tr>
+    <tr><td>第 23 行 <code>Copter::ModeAuto</code> 不兼容</td><td>只存在于被污染的旧版工作区文件（4.3 时代写法）；HEAD 已恢复 4.7 正确版本</td></tr>
+  </table>
+  <div class="warn"><b>教训</b>：W-01 的根源是另一工具把 4.7 的 mode_auto.cpp 整体替换成了旧版代码。看 diff（<code>ModeAuto::init</code> vs <code>Copter::ModeAuto::init</code>）识别"文件被降级"，比逐条分析报告更可靠。<b>CI 验证</b>：恢复后推送触发 SeryFC SHOW Firmware workflow（SITL 构建 + Skybrush 8 项测试 + unit test）。</div>
+</section>
+
+<footer>无人机表演流程 · 2026-12-29 · 基于 SeryFC-4.7-show 分支 · 配套：架构缺陷修复反馈.html / 架构缺陷.md / 架构评审报告</footer>
+</main>
+</body>
+</html>
