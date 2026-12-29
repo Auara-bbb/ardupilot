@@ -600,14 +600,6 @@ void Copter::rc_loop()
 // ---------------------------
 void Copter::throttle_loop()
 {
-#if MODE_DRONE_SHOW_ENABLED
-    // sample the RTK take-off pad while disarmed on the ground; the pad is
-    // locked as the RTL target at arming time (see lock_rtl_pad())
-    if (!motors->armed()) {
-        mode_drone_show.sample_rtl_pad();
-    }
-#endif
-
     // update throttle_low_comp value (controls priority of throttle vs attitude control)
     update_throttle_mix();
 

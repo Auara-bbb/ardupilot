@@ -42,10 +42,8 @@ static DroneShowPyroDeviceFactory _pyro_device_factory_singleton;
 /// @brief 构造无人机表演管理器并初始化内部状态
 AC_DroneShowManager::AC_DroneShowManager() :
     hard_fence(),
-#if CONFIG_HAL_BOARD == HAL_BOARD_SITL
-    _sock_rgb(true),
-    _sock_rgb_open(false),
-#endif
+    _landing_monitor(*this),
+    _rgb_status_stream(nullptr),
     _init_ok(false),
     _show_data(0),
     _projected_wall_clock_time_at_takeoff_sec(NAN),
@@ -85,6 +83,7 @@ AC_DroneShowManager::AC_DroneShowManager() :
 /// @brief 析构表演管理器并释放 libskybrush 内部对象
 AC_DroneShowManager::~AC_DroneShowManager()
 {
+    delete _rgb_status_stream;
     sb_show_metadata_destroy(&_show_metadata);
     sb_show_controller_destroy(&_show_controller);
     SB_DECREF_STATIC(&_main_show_scene);
@@ -131,10 +130,8 @@ void AC_DroneShowManager::init(const AC_WPNav* wp_nav)
     _update_show_metadata_params();
     // 计算当前表演配置的哈希，用于判断配置是否变化
     _update_show_config_hash();
-#if CONFIG_HAL_BOARD == HAL_BOARD_SITL
-    // SITL 环境下打开 RGB 灯光通信套接字
-    _open_rgb_led_socket();
-#endif
+    // 创建当前编译目标的 RGB 状态流（例如 SITL 可视化）；无该能力的目标返回空指针
+    _rgb_status_stream = DroneShowRGBStatusStream::create();
     // 根据配置创建或更新烟火设备实例
     _update_pyro_device_instance();
     // 根据配置创建或更新 RGB 灯光设备实例
@@ -489,9 +486,9 @@ void AC_DroneShowManager::notify_drone_show_mode_entered_stage(DroneShowModeStag
         write_screenplay_log_messages();
     }
 
-    // 进入等待开始时间阶段时，根据 SHOW_OPTIONS 选择灯光输入源：
-    // 要么使用地面站像素网格，要么使用灯光程序
+    // 进入等待开始时间阶段时，重置降落监控的采样窗口与起飞点
     if (stage == DroneShow_WaitForStartTime) {
+        _landing_monitor.reset_for_show_start();
         _rgb_led_input.set_type(
             _has_option(DroneShowOption_PixelGridTestOnGround)
                 ? LightInputSource_PixelGrid
@@ -512,6 +509,8 @@ void AC_DroneShowManager::notify_drone_show_mode_entered_stage(DroneShowModeStag
 /// @brief 通知管理器：表演飞行模式已经退出
 void AC_DroneShowManager::notify_drone_show_mode_exited()
 {
+    // 清除降落监控的本次架次状态（RTK 起飞点等），RTL 停机坪仍保留备用
+    _landing_monitor.reset_on_mode_exit();
     _update_pyro_device_instance();
     _update_rgb_led_instance();
     _clear_start_time_if_set_by_switch();
@@ -603,6 +602,10 @@ bool AC_DroneShowManager::set_scheduled_start_time_in_gps_time_of_week(
 void AC_DroneShowManager::update()
 {
     static bool main_cycle = true;
+
+    // 每个调度周期（50 Hz）都先更新降落监控；它在地面未解锁时为 RTK
+    // 停机坪采样窗口喂数据，并校验 GPS 数据的新鲜度
+    _landing_monitor.update();
 
     if (main_cycle) {
         // 主周期：执行所有状态检查和控制更新

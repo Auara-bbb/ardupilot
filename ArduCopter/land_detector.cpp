@@ -222,7 +222,7 @@ void Copter::set_land_complete(bool b)
     ap.land_complete = b;
 #if MODE_DRONE_SHOW_ENABLED
     if (b) {
-        mode_drone_show.finish_rtk_landing();
+        copter.g2.drone_show_manager.finish_rtk_landing();
     }
 #endif
 

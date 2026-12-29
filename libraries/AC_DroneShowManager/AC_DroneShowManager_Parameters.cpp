@@ -301,7 +301,7 @@ const AP_Param::GroupInfo AC_DroneShowManager::var_info[] = {
 
     // @Param: OPTIONS
     // @DisplayName: Show flight mode options
-    // @Description: Bit 4 adjusts circular trajectories using RTK-fixed takeoff samples and tracks that target during show LAND within 0.25 m while RTK is reliable. It takes precedence over bit 1. Reload the show before repeating a corrected flight. Bit 5 independently enables RTK trim within 0.25 m on RTL to unlocked Home, including flights outside SHOW. Requires stable RTK at arming.
+    // @Description: Bit 4 adjusts circular trajectories using RTK-fixed takeoff samples and tracks that target during show LAND within SHOW_RTK_CORRMAX while RTK is reliable. It takes precedence over bit 1. Reload the show before repeating a corrected flight. Bit 5 independently enables RTK trim on RTL to unlocked Home, including flights outside SHOW. Requires stable RTK at arming.
     // @Bitmask: 0:Disable failsafe lights,1:Correct circular landing position,2:Prevent motor output for testing,3:Pixel grid test on ground,4:Correct circular landing using RTK,5:RTK trim on return to Home
     // @User: Advanced
     AP_GROUPINFO("OPTIONS", 37, AC_DroneShowManager, _params.show_options, 0),
@@ -372,7 +372,52 @@ const AP_Param::GroupInfo AC_DroneShowManager::var_info[] = {
     // @User: Standard
     AP_GROUPINFO_FLAGS("CFG_HASH_LO", 46, AC_DroneShowManager, _params.config_hash_lo, 0, AP_PARAM_FLAG_INTERNAL_USE_ONLY),
 
-    // Currently used max parameter ID: 46; update this if you add more parameters.
+    // @Param: RTK_HACC
+    // @DisplayName: RTK maximum horizontal accuracy
+    // @Description: Maximum horizontal position accuracy (hacc) of the GPS fix for it to be used for RTK pad sampling or landing target trimming
+    // @Units: m
+    // @Range: 0.01 1
+    // @Increment: 0.01
+    // @User: Advanced
+    AP_GROUPINFO("RTK_HACC", 47, AC_DroneShowManager, _params.rtk_max_hacc_m, 0.05f),
+
+    // @Param: RTK_SPEED
+    // @DisplayName: RTK maximum sampling ground speed
+    // @Description: Maximum ground speed while sampling the RTK take-off pad; faster movement resets the sampling window
+    // @Units: m/s
+    // @Range: 0 2
+    // @Increment: 0.01
+    // @User: Advanced
+    AP_GROUPINFO("RTK_SPEED", 48, AC_DroneShowManager, _params.rtk_max_speed_ms, 0.10f),
+
+    // @Param: RTK_SPREAD
+    // @DisplayName: RTK maximum sample spread
+    // @Description: Maximum horizontal distance between any sample of the RTK take-off pad window and the averaged pad
+    // @Units: m
+    // @Range: 0.01 1
+    // @Increment: 0.01
+    // @User: Advanced
+    AP_GROUPINFO("RTK_SPREAD", 49, AC_DroneShowManager, _params.rtk_max_spread_m, 0.05f),
+
+    // @Param: RTK_CORRMAX
+    // @DisplayName: RTK maximum landing correction
+    // @Description: Maximum horizontal distance between the vehicle and the RTK pad below which the landing target trim stays active during the descent
+    // @Units: m
+    // @Range: 0.05 5
+    // @Increment: 0.05
+    // @User: Advanced
+    AP_GROUPINFO("RTK_CORRMAX", 50, AC_DroneShowManager, _params.rtk_max_correction_m, 0.25f),
+
+    // @Param: RTK_MAXAGE
+    // @DisplayName: RTK maximum fix age
+    // @Description: Maximum age of the GPS fix used for RTK pad sampling and landing target trimming; older fixes invalidate the sampling window
+    // @Units: ms
+    // @Range: 50 2000
+    // @Increment: 50
+    // @User: Advanced
+    AP_GROUPINFO("RTK_MAXAGE", 51, AC_DroneShowManager, _params.rtk_max_age_ms, 500),
+
+    // Currently used max parameter ID: 51; update this if you add more parameters.
     // Note that the max parameter ID may appear in the middle of the above list.
 
     AP_GROUPEND

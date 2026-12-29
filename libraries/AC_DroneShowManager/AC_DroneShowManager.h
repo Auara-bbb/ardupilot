@@ -27,9 +27,8 @@ class DroneShowLED;
 class DroneShowPyroDeviceFactory;
 class DroneShowPyroDevice;
 
-#if CONFIG_HAL_BOARD == HAL_BOARD_SITL
-#  include <AP_HAL/utility/Socket_native.h>
-#endif
+#include "AC_DroneShowManager_LandingMonitor.h"
+#include "DroneShowRGBStatusStream.h"
 
 /// @class  AC_DroneShowManager
 /// @brief  Class managing the trajectory and light program of a drone show
@@ -576,6 +575,43 @@ public:
                _landing_uses_main_target;
     }
 
+    /* --- Landing monitor interface; all RTK landing target decisions live in
+     * AC_DroneShowManager_LandingMonitor and the mode layer only sees these
+     * methods (see get_landing_target() as the single read interface) --- */
+
+    // Returns true and fills target_ne_m when the currently running descent
+    // should be trimmed onto the RTK pad.
+    bool get_landing_target(Vector2p &target_ne_m);
+
+    // Samples the RTK take-off pad now (at takeoff start) and stores it as
+    // the landing target of a circular show trajectory.
+    bool capture_rtk_takeoff_pad(Location &pad) WARN_IF_UNUSED;
+
+    // Returns whether a sampled RTK take-off pad is available for this flight
+    bool rtk_takeoff_pad_valid() const;
+
+    // Locks the RTK pad as the RTL target of this flight; called from the
+    // arming hook before the motors actually start
+    void lock_rtk_rtl_pad();
+
+    // Notifies the monitor that the show mode entered its landing stage
+    void start_show_landing(bool track_takeoff);
+
+    // Notifies the monitor that an RTL landing towards the destination started
+    void start_rtl_landing(const Location &destination);
+
+    // Notifies the monitor that an RTL landing was aborted
+    void cancel_rtl_landing();
+
+    // Notifies the monitor that the vehicle has landed; reports the offset
+    void finish_rtk_landing();
+
+    // Fills the vehicle state snapshot used by the landing monitor. Returns
+    // false for vehicle classes that do not provide one, in which case the
+    // landing monitor stays inactive.
+    virtual bool get_landing_vehicle_state(
+        AC_DroneShowManager_LandingMonitor::VehicleState &state) const;
+
     // Handler for the MAVLink CMD_USER1 message that allows the user to reload _or_ clear the show
     bool reload_or_clear_show(bool do_clear) WARN_IF_UNUSED;
 
@@ -693,6 +729,9 @@ public:
     static constexpr float DEFAULT_MOTOR_SPOOL_UP_TIME_SEC = 0.5f;
 
 private:
+    // The landing monitor reads the SHOW_RTK_* thresholds from _params
+    friend class AC_DroneShowManager_LandingMonitor;
+
     // Structure holding all the parameters settable by the user
     struct {
         // Start time in GPS time of week (seconds), as set by the user in a parameter.
@@ -819,16 +858,32 @@ private:
         // get_show_config_hash(). Read-only; set when the hash changes.
         AP_Int32 config_hash_hi;
         AP_Int32 config_hash_lo;
+
+        // Maximum allowed horizontal position accuracy (hacc) of the GPS fix
+        // for it to be used for RTK pad sampling or landing target trimming
+        AP_Float rtk_max_hacc_m;
+
+        // Maximum ground speed while sampling the RTK take-off pad
+        AP_Float rtk_max_speed_ms;
+
+        // Maximum spread between the samples of the RTK take-off pad window
+        AP_Float rtk_max_spread_m;
+
+        // Maximum horizontal distance between the vehicle and the RTK pad
+        // below which the landing target trim stays active
+        AP_Float rtk_max_correction_m;
+
+        // Maximum age of the GPS fix used for RTK pad sampling
+        AP_Int16 rtk_max_age_ms;
     } _params;
 
-#if CONFIG_HAL_BOARD == HAL_BOARD_SITL
-    // Socket that we use to transmit the current status of the RGB led to an
-    // external process for visualization purposes
-    SocketAPM_native _sock_rgb;
+    // Independent monitor that owns all RTK landing target decisions; the
+    // mode layer reaches it only through the public wrapper methods above
+    AC_DroneShowManager_LandingMonitor _landing_monitor;
 
-    // Stores whether the RGB LED socket is open
-    bool _sock_rgb_open;
-#endif
+    // Optional RGB status stream for the current compilation target (used by
+    // the SITL visualization); null on targets that have no status stream
+    DroneShowRGBStatusStream* _rgb_status_stream;
 
     // Whether the drone show manager was initialized successfully
     bool _init_ok;
@@ -1286,8 +1341,4 @@ private:
     // regularly from update(), typically faster than the regular LED update
     // routine.
     void _repeat_last_rgb_led_command();
-
-#if CONFIG_HAL_BOARD == HAL_BOARD_SITL
-    bool _open_rgb_led_socket();
-#endif
 };

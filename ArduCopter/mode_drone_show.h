@@ -18,6 +18,8 @@ public:
     virtual bool get_current_location(Location& loc) const override;
     virtual bool get_current_relative_position_NED_origin(Vector3f& vec) const override;
     virtual void _request_switch_to_show_mode() override;
+    virtual bool get_landing_vehicle_state(
+        AC_DroneShowManager_LandingMonitor::VehicleState& state) const override;
 
 };
 
@@ -47,13 +49,11 @@ public:
 
     bool is_landing() const override;
     bool is_taking_off() const override;
-    void sample_rtl_pad();
-    void lock_rtl_pad();
-    void start_rtl_landing(const Location &destination);
-    void cancel_rtl_landing();
-    void finish_rtk_landing();
-    bool get_rtk_landing_target(Vector2p &target_ne_m);
-    bool get_landing_target_override(Vector2p &target_ne_m) override { return get_rtk_landing_target(target_ne_m); }
+
+    // Single landing-target interface of the mode layer; all RTK landing
+    // decisions live in AC_DroneShowManager_LandingMonitor and are reached
+    // only through the manager.
+    bool get_landing_target_override(Vector2p &target_ne_m) override;
 
     static const struct AP_Param::GroupInfo var_info[];
 
@@ -97,35 +97,6 @@ private:
     // Stores whether we have set the home position to the takeoff position
     // before takeoff.
     bool _home_position_set;
-
-    // Sample once per GPS fix, even though the show loop runs much faster.
-    struct RTKWindow {
-        static constexpr uint8_t SIZE = 5;
-        static constexpr uint32_t MAX_AGE_MS = 500;
-        Location samples[SIZE];
-        uint32_t last_fix_ms;
-        uint8_t receiver;
-        uint8_t count;
-        uint8_t next;
-    } _rtk_window{};
-    bool sample_rtk_takeoff(Location *target);
-    bool rtk_position_ok() const;
-    Location _rtk_takeoff;
-    bool _rtk_takeoff_valid = false;
-    static constexpr float MAX_CORRECTION_M = 0.25f;
-    enum class LandingPhase : uint8_t {
-        Idle,
-        Locked,
-        Align,
-        Descend,
-        Final,
-        Degraded,
-    };
-    LandingPhase _landing_phase = LandingPhase::Idle;
-    Location _rtl_pad;
-    uint8_t _rtl_receiver = 0;
-    bool _rtl_pad_valid = false;
-    bool _tracking_rtl = false;
 
     // Stores which stage to step to after the takeoff has completed. This
     // distinguishes "test takeoff" instructed from the GCS with a takeoff command

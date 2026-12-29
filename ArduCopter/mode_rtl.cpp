@@ -108,18 +108,18 @@ void ModeRTL::exit()
 {
 #if MODE_DRONE_SHOW_ENABLED
     if (_state == SubMode::LAND) {
-        copter.mode_drone_show.cancel_rtl_landing();
+        copter.g2.drone_show_manager.cancel_rtl_landing();
     }
 #endif
 }
 
-// RTK pad trim target comes from the show mode's landing monitor; the
-// show-mode implementation gates it on landing phase and RTK health, so this
-// is a no-op unless an RTK landing is actually in progress.
+// RTK pad trim target comes from the show manager's landing monitor; the
+// monitor gates it on landing phase and RTK health, so this is a no-op unless
+// an RTK landing is actually in progress.
 bool ModeRTL::get_landing_target_override(Vector2p &target_ne_m)
 {
 #if MODE_DRONE_SHOW_ENABLED
-    return copter.mode_drone_show.get_rtk_landing_target(target_ne_m);
+    return copter.g2.drone_show_manager.get_landing_target(target_ne_m);
 #else
     return false;
 #endif
@@ -404,8 +404,12 @@ void ModeRTL::land_start()
 {
     _state = SubMode::LAND;
 #if MODE_DRONE_SHOW_ENABLED
-    if (copter.flightmode == &copter.mode_rtl || copter.flightmode == &copter.mode_drone_show) {
-        copter.mode_drone_show.start_rtl_landing(rtl_path.return_target);
+    // Notify the show manager's landing monitor when this landing runs
+    // underneath a mode that is actually landing (real RTL, or the show
+    // mode's RTL stage); identified through the is_landing() virtual instead
+    // of comparing flight-mode object addresses.
+    if (copter.flightmode->is_landing()) {
+        copter.g2.drone_show_manager.start_rtl_landing(rtl_path.return_target);
     }
 #endif
     _state_complete = false;

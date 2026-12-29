@@ -51,7 +51,7 @@ jobs:
             python3 -c "from MAVProxy.modules.lib import mp_util, mp_elevation; from pymavlink import mavutil"
           } 2>&1 | tee buildlogs/dependencies.log
 
-      - name: Run Skybrush SHOW test
+      - name: Run Skybrush SHOW tests
         shell: bash
         run: |
           set -eo pipefail
@@ -59,7 +59,9 @@ jobs:
           export BUILDLOGS="$GITHUB_WORKSPACE/buildlogs"
           python3 -u Tools/autotest/autotest.py --speedup=5 \
             test.Copter.SkybrushShow test.Copter.SkybrushOptions test.Copter.SkybrushEKF \
-            test.Copter.SkybrushRTKLanding \
+            test.Copter.SkybrushRTKLanding test.Copter.SkybrushRTKLoss \
+            test.Copter.SkybrushRTKExitToLand test.Copter.SkybrushRTKHomeRTL \
+            test.Copter.SkybrushRTKHomeOverride \
             2>&1 | tee "$BUILDLOGS/show.log"
 
       - name: Upload test logs
@@ -70,6 +72,23 @@ jobs:
           path: buildlogs/
           if-no-files-found: warn
           retention-days: 14
+
+  # SHOW 监视器单元测试（无需构建固件）
+  unit-test:
+    name: SHOW Monitor Unittest
+    runs-on: ubuntu-22.04
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v6
+
+      - name: Run show_monitor unittest
+        shell: bash
+        run: |
+          set -eo pipefail
+          python3 -m pip install --quiet --progress-bar off pytest
+          python3 -m pytest Tools/autotest/unittest/show_monitor_unittest.py -v
 
   # SeryFC 硬件固件编译
   build-firmware:

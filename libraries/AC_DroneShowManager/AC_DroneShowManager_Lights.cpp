@@ -648,18 +648,11 @@ void AC_DroneShowManager::_update_lights()
         }
     }
 
-#if CONFIG_HAL_BOARD == HAL_BOARD_SITL
-    if (_sock_rgb_open) {
-        uint8_t data[4];
-
-        data[0] = mavlink_system.sysid;
-        data[1] = color.red;
-        data[2] = color.green;
-        data[3] = color.blue;
-
-        _sock_rgb.send(data, sizeof(data));
+    // Forward the color to the optional status stream of the current
+    // compilation target (SITL visualization); null on other targets
+    if (_rgb_status_stream) {
+        _rgb_status_stream->send(mavlink_system.sysid, color.red, color.green, color.blue);
     }
-#endif
 
 #undef IS_LANDING
 #undef IS_LANDED
@@ -718,28 +711,6 @@ void AC_DroneShowManager::_update_rgb_led_instance()
         _rgb_led->set_min_brightness(_params.led_specs[0].min_brightness);
     }
 }
-
-#if CONFIG_HAL_BOARD == HAL_BOARD_SITL
-
-bool AC_DroneShowManager::_open_rgb_led_socket()
-{
-#if defined(RGB_SOCKET_PORT)
-    if (_sock_rgb_open) {
-        return true;
-    }
-
-    if (!_sock_rgb.connect("127.0.0.1", RGB_SOCKET_PORT)) {
-        return false;
-    }
-
-    _sock_rgb.set_blocking(false);
-    _sock_rgb_open = true;
-#endif
-
-    return true;
-}
-
-#endif
 
 void AC_DroneShowManager::_repeat_last_rgb_led_command()
 {

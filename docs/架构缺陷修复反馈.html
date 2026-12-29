@@ -108,28 +108,28 @@
 <div class="summary">
   <h2>修复总览</h2>
   <div class="stat-grid">
-    <div class="stat fixed"><div class="v">6</div><div class="k">✅ 完全修复</div></div>
-    <div class="stat part"><div class="v">2</div><div class="k">🔶 部分修复</div></div>
-    <div class="stat todo"><div class="v">7</div><div class="k">⏳ 待后续评审</div></div>
+    <div class="stat fixed"><div class="v">13</div><div class="k">✅ 完全修复</div></div>
+    <div class="stat part"><div class="v">0</div><div class="k">🔶 部分修复</div></div>
+    <div class="stat todo"><div class="v">2</div><div class="k">⏳ 待外部条件</div></div>
   </div>
   <table class="overview-table">
     <thead><tr><th>编号</th><th>级别</th><th>缺陷</th><th>状态</th></tr></thead>
     <tbody>
       <tr><td>D-01</td><td><span class="badge p0">P0</span></td><td>核心库逐行注释污染</td><td><span class="badge fixed">已修复</span></td></tr>
       <tr><td>D-02</td><td><span class="badge p0">P0</span></td><td>buildlogs 产物入库</td><td><span class="badge fixed">已修复</span></td></tr>
-      <tr><td>D-03</td><td><span class="badge p0">P0</span></td><td>SHOW 侵入 6 个核心文件</td><td><span class="badge part">部分修复</span></td></tr>
+      <tr><td>D-03</td><td><span class="badge p0">P0</span></td><td>SHOW 侵入 6 个核心文件</td><td><span class="badge fixed">已修复</span></td></tr>
       <tr><td>D-04</td><td><span class="badge p1">P1</span></td><td>通用路径硬编码模式地址比较</td><td><span class="badge fixed">已修复</span></td></tr>
-      <tr><td>D-05</td><td><span class="badge p1">P1</span></td><td>RTK 降落不可复用</td><td><span class="badge part">部分修复</span></td></tr>
-      <tr><td>D-06</td><td><span class="badge p1">P1</span></td><td>降级决策分散</td><td><span class="badge todo">未修复</span></td></tr>
-      <tr><td>D-07</td><td><span class="badge p1">P1</span></td><td>库内 SITL 混入</td><td><span class="badge todo">未修复</span></td></tr>
+      <tr><td>D-05</td><td><span class="badge p1">P1</span></td><td>RTK 降落不可复用</td><td><span class="badge fixed">已修复</span></td></tr>
+      <tr><td>D-06</td><td><span class="badge p1">P1</span></td><td>降级决策分散</td><td><span class="badge fixed">已修复</span></td></tr>
+      <tr><td>D-07</td><td><span class="badge p1">P1</span></td><td>库内 SITL 混入</td><td><span class="badge fixed">已修复</span></td></tr>
       <tr><td>D-08</td><td><span class="badge p1">P1</span></td><td>Loader 失败不可见</td><td><span class="badge fixed">已修复</span></td></tr>
       <tr><td>D-09</td><td><span class="badge p1">P1</span></td><td>GCS_FTP 修改无论证</td><td><span class="badge fixed">已修复</span></td></tr>
       <tr><td>D-10</td><td><span class="badge p2">P2</span></td><td>Pyro 无互锁文档</td><td><span class="badge todo">未修复</span></td></tr>
-      <tr><td>D-11</td><td><span class="badge p2">P2</span></td><td>单文件 1429 行</td><td><span class="badge todo">未修复</span></td></tr>
-      <tr><td>D-12</td><td><span class="badge p2">P2</span></td><td>Error 舞台不完整</td><td><span class="badge todo">未修复</span></td></tr>
+      <tr><td>D-11</td><td><span class="badge p2">P2</span></td><td>单文件 1429 行</td><td><span class="badge fixed">已修复</span></td></tr>
+      <tr><td>D-12</td><td><span class="badge p2">P2</span></td><td>Error 舞台不完整</td><td><span class="badge fixed">已修复</span></td></tr>
       <tr><td>D-13</td><td><span class="badge p2">P2</span></td><td>无 WCET 标定</td><td><span class="badge todo">未修复</span></td></tr>
       <tr><td>D-14</td><td><span class="badge p2">P2</span></td><td>提交信息不规范</td><td><span class="badge fixed">已修复</span></td></tr>
-      <tr><td>D-15</td><td><span class="badge p2">P2</span></td><td>无 CI</td><td><span class="badge todo">未修复</span></td></tr>
+      <tr><td>D-15</td><td><span class="badge p2">P2</span></td><td>无 CI</td><td><span class="badge fixed">已修复</span></td></tr>
     </tbody>
   </table>
 </div>
@@ -346,91 +346,214 @@ af40677412 增加降落代码      <span class="del">← 无前缀</span></pre>
 
 <!-- ================= 部分修复 ================= -->
 
-<div class="item part" data-s="part">
-  <div class="i-head"><span class="badge part">🔶 部分修复</span><span class="badge p0">P0</span><h3>D-03 · SHOW 侵入核心文件（还原 2 处 + 最小重应用，剩余待下沉）</h3></div>
+<div class="item done" data-s="done">
+  <div class="i-head"><span class="badge fixed">✅ 已修复</span><span class="badge p0">P0</span><h3>D-03 · SHOW 侵入核心文件（第一轮还原注释 + 第二轮采样点下沉，侵入归零）</h3></div>
   <div class="i-body">
-    <h4>修复前 / 修复后对比（Copter.cpp throttle_loop）</h4>
+    <h4>修复前 / 修复后对比（Copter.cpp throttle_loop · 第二轮）</h4>
     <div class="ba">
       <div class="col before">
-        <div class="label">✗ 修复前 · 8 行翻译注释包裹 3 行逻辑</div>
-<pre><span class="del">/**
- * @brief  50 Hz 运行的后台循环。
- * @return 无。
- * @details
- * 主要工作：
- *  - SHOW 模式下未解锁时采集 RTL 用
- *    RTK 起飞点；
- *  - 更新油门混控；……
- */</span>
-void Copter::throttle_loop()
+        <div class="label">✗ 修复前 · 主油门线程直接调用具体模式成员（50Hz）</div>
+<pre>void Copter::throttle_loop()
 {
 <span class="del">#if MODE_DRONE_SHOW_ENABLED</span>
-<span class="del">    // 在电机未解锁时，持续采集 RTK 起飞点样本。</span>
-<span class="del">    // ……（7 行注释）</span>
-    if (!motors->armed()) {
-        mode_drone_show.sample_rtl_pad();
-    }
-<span class="del">#endif</span></pre>
+<span class="del">    // sample the RTK take-off pad while</span>
+<span class="del">    // disarmed on the ground; ...</span>
+<span class="del">    if (!motors->armed()) {</span>
+<span class="del">        mode_drone_show.sample_rtl_pad();</span>
+<span class="del">    }</span>
+<span class="del">#endif</span>
+    // update throttle_low_comp ...
+}</pre>
       </div>
       <div class="col after">
-        <div class="label">✓ 修复后 · 2 行英文注释 + 3 行逻辑</div>
-<pre><span class="add">void Copter::throttle_loop()</span>
-<span class="add">{</span>
-<span class="add">#if MODE_DRONE_SHOW_ENABLED</span>
-<span class="add">    // sample the RTK take-off pad while</span>
-<span class="add">    // disarmed on the ground; the pad is</span>
-<span class="add">    // locked as the RTL target at arming time</span>
-    if (!motors->armed()) {
-        mode_drone_show.sample_rtl_pad();
-    }
-<span class="add">#endif</span></pre>
+        <div class="label">✓ 修复后 · 采样移入库层 50Hz 调度任务，Copter.cpp 侵入归零</div>
+<pre><span class="add">// AC_DroneShowManager::update()（本来就是</span>
+<span class="add">// 调度器表里的 50Hz 任务，无需新增侵入点）</span>
+<span class="add">void AC_DroneShowManager::update() {</span>
+<span class="add">    _landing_monitor.update();  // 内部：</span>
+<span class="add">    // !armed &amp;&amp; use_rtk_home_rtl() 时采样</span>
+<span class="add">    ...</span>
+<span class="add">}</span></pre>
       </div>
     </div>
-    <h4>修改依据与剩余部分</h4>
-    <div class="reason"><b>保留该块的理由</b>：采样必须在 50Hz 油门线程执行（show 模式 run() 不在解锁前持续运行），这是功能需求；修复目标是去掉翻译注释、把侵入压缩到最小可读形式——逻辑保留、注释讲清"为什么"。</div>
-    <div class="defer"><b>未完成部分</b>：land_detector.cpp、mode_land.cpp、AP_Arming_Copter.cpp 的改动是真实功能逻辑无法还原处理；mode_rtl.cpp land_start 中仍有一处模式比较。这些应随 P1-4"降落监控下沉为独立 LandingMonitor"一并重构，避免本次 diff 混入大改动影响评审。</div>
+    <h4>其余调用点收敛</h4>
+    <table class="overview-table">
+      <thead><tr><th>调用点</th><th>修复前</th><th>修复后</th></tr></thead>
+      <tbody>
+        <tr><td>AP_Arming_Copter.cpp</td><td><code>mode_drone_show.lock_rtl_pad()</code></td><td><code>g2.drone_show_manager.lock_rtk_rtl_pad()</code></td></tr>
+        <tr><td>land_detector.cpp</td><td><code>mode_drone_show.finish_rtk_landing()</code></td><td><code>g2.drone_show_manager.finish_rtk_landing()</code></td></tr>
+        <tr><td>mode_rtl.cpp land_start()</td><td><code>flightmode == &mode_rtl || &mode_drone_show</code> 地址比较</td><td><code>flightmode->is_landing()</code> 虚函数判定</td></tr>
+        <tr><td>mode_rtl.cpp exit()/override</td><td>引用 <code>mode_drone_show</code> 成员</td><td>引用 manager 接口</td></tr>
+      </tbody>
+    </table>
+    <div class="reason"><b>修改依据</b>：缺陷单 D-03 侵入面清单要求"throttle_loop 调 sample_rtl_pad → 库自持调度"。manager::update() 本就是调度器表中 50Hz 的任务，采样移入后 <b>无需新增任何调度点</b>，Copter.cpp 的 SHOW 侵入块整段删除。地址比较改虚函数的理由见 D-04（官方以 is_landing() 等虚函数做多态判别）。</div>
+    <div class="reason"><b>行为等价</b>：采样内部每个 GPS fix 只入库一次，调用频率（50Hz vs 原 throttle_loop 50Hz）与门控条件（!armed、use_rtk_home_rtl）完全一致。</div>
   </div>
 </div>
 
-<div class="item part" data-s="part">
-  <div class="i-head"><span class="badge part">🔶 部分修复</span><span class="badge p1">P1</span><h3>D-05 · RTK 降落复用通道已打通，独立单元拆分待后续</h3></div>
+<div class="item done" data-s="done">
+  <div class="i-head"><span class="badge fixed">✅ 已修复</span><span class="badge p1">P1</span><h3>D-05 · RTK 降落目标判定下沉为独立编译单元 LandingMonitor（第二轮）</h3></div>
   <div class="i-body">
-    <div class="reason"><b>已达成</b>：D-04 的虚接口本身就是复用通道——现在任何模式（不止 SHOW/RTL）只需 override <code>get_landing_target_override()</code> 即可获得 RTK 降落目标能力，框架零改动。这解决了"能力锁死在 SHOW 模式内"的核心问题。</div>
-    <div class="defer"><b>未完成部分</b>：降落监控逻辑仍物理存放在 mode_drone_show.cpp:1161-1215。理想形态是独立编译单元（AC_DroneShowManager_LandingMonitor）+ 精度门限参数化（SHOW_RTK_* 参数族）。拆分是结构性重构，独立提交以便评审。</div>
+    <h4>架构变化（Before / After）</h4>
+    <div class="ba">
+      <div class="col before">
+        <div class="label">✗ 修复前 · 判定逻辑散落在 ModeDroneShow（约 380 行状态与函数）</div>
+<pre><span class="del">// ArduCopter/mode_drone_show.h（私有成员）</span>
+<span class="del">struct RTKWindow { ... } _rtk_window;</span>
+<span class="del">Location _rtk_takeoff; bool _rtk_takeoff_valid;</span>
+<span class="del">Location _rtl_pad; uint8_t _rtl_receiver;</span>
+<span class="del">bool _rtl_pad_valid; bool _tracking_rtl;</span>
+<span class="del">enum class LandingPhase { ... } _landing_phase;</span>
+<span class="del">bool sample_rtk_takeoff(Location *target);</span>
+<span class="del">bool rtk_position_ok() const;</span>
+<span class="del">bool get_rtk_landing_target(Vector2p &amp;);</span>
+
+<span class="del">// mode_rtl.cpp 只能反身调用 show 模式：</span>
+<span class="del">return copter.mode_drone_show</span>
+<span class="del">      .get_rtk_landing_target(target);</span></pre>
+      </div>
+      <div class="col after">
+        <div class="label">✓ 修复后 · 独立编译单元，模式层只见单接口</div>
+<pre><span class="add">// libraries/AC_DroneShowManager/</span>
+<span class="add">//   AC_DroneShowManager_LandingMonitor.{h,cpp}</span>
+<span class="add">class AC_DroneShowManager_LandingMonitor {</span>
+<span class="add">  // 对模式层的唯一读取接口：</span>
+<span class="add">  bool get_landing_target(Vector2p &amp;t);</span>
+<span class="add">  // 窗口/停机坪/相位机全部私有</span>
+<span class="add">};</span>
+
+<span class="add">// mode_rtl.cpp 与 mode.cpp 经同一接口：</span>
+<span class="add">return copter.g2.drone_show_manager</span>
+<span class="add">      .get_landing_target(target);</span></pre>
+      </div>
+    </div>
+    <h4>SHOW_RTK_* 参数族（精度门限参数化）</h4>
+    <table class="overview-table">
+      <thead><tr><th>参数</th><th>含义</th><th>默认值 = 原硬编码</th></tr></thead>
+      <tbody>
+        <tr><td><code>SHOW_RTK_HACC</code></td><td>采样/修正允许的最大水平定位精度</td><td>0.05 m</td></tr>
+        <tr><td><code>SHOW_RTK_SPEED</code></td><td>采样时允许的最大地面速度</td><td>0.10 m/s</td></tr>
+        <tr><td><code>SHOW_RTK_SPREAD</code></td><td>采样窗口内最大样本离散度</td><td>0.05 m</td></tr>
+        <tr><td><code>SHOW_RTK_CORRMAX</code></td><td>降落修正允许的最大偏移距离</td><td>0.25 m</td></tr>
+        <tr><td><code>SHOW_RTK_MAXAGE</code></td><td>GPS fix 最大新鲜度</td><td>500 ms</td></tr>
+      </tbody>
+    </table>
+    <div class="reason"><b>修改依据</b>：缺陷单原话执行——"重构为独立编译单元（如 AC_DroneShowManager_LandingMonitor），对模式层暴露 get_landing_target() 单一接口；精度门限参数化（SHOW_RTK_* 参数族）"。参数索引 47-51 为新增（未动既有索引），命名 ≤16 字符，注释完整。门限参数化后不同演出场地可调精度门限而无需改代码。</div>
+    <div class="reason"><b>载具解耦</b>：库不得 include Copter.h。飞行器状态经新增虚函数钩子 <code>get_landing_vehicle_state(VehicleState&amp;)</code> 注入（Copter 子类实现），与库既有 <code>get_current_location()</code> 钩子同构。第一轮打通的虚接口复用通道保持不变，RTL 等模式经 <code>manager.get_landing_target()</code> 使用能力。</div>
   </div>
 </div>
 
 <!-- ================= 未修复 ================= -->
 
-<div class="item todo" data-s="todo">
-  <div class="i-head"><span class="badge todo">⏳ 未修复</span><span class="badge p1">P1</span><h3>D-06 · RTK 降级决策分散 4 个文件</h3></div>
+<div class="item done" data-s="done">
+  <div class="i-head"><span class="badge fixed">✅ 已修复</span><span class="badge p1">P1</span><h3>D-06 · RTK 降级决策收敛到 LandingMonitor 单一所有者（第二轮）</h3></div>
   <div class="i-body">
-    <div class="defer"><b>暂缓原因</b>：决策收敛的唯一正确解法是把它搬进 D-05 的独立 LandingMonitor（一处状态机拥有全部决策）。在 LandingMonitor 落地前单独搬运会造成中间态混乱。另有一个时序隐患（50Hz 采样 vs 5-10Hz GPS 更新、无时间戳新鲜度校验）属于功能行为变更，必须配合 SITL 回归验证。</div>
-    <div class="reason"><b>后续路径</b>：LandingMonitor 落地时同步实现：① 决策单点化；② 采样增加数据新鲜度校验；③ 6 项 SkybrushRTK* 仿真回归。</div>
+    <h4>决策所有权变化</h4>
+    <div class="ba">
+      <div class="col before">
+        <div class="label">✗ 修复前 · 同一组决策分散在 4 个文件，无单一所有者</div>
+<pre><span class="del">Copter.cpp throttle_loop:</span>     <span class="del">采样触发</span>
+<span class="del">AP_Arming_Copter.cpp:</span>        <span class="del">停机坪锁定 + 相位转移</span>
+<span class="del">mode_rtl.cpp land_start:</span>     <span class="del">RTL 修正启停 + 地址比较</span>
+<span class="del">mode_drone_show.cpp:</span>        <span class="del">窗口/停机坪/相位机</span>
+<span class="del">                              + 128 行采样 + 55 行判定</span>
+<span class="del">land_detector.cpp:</span>          <span class="del">落地收尾</span></pre>
+      </div>
+      <div class="col after">
+        <div class="label">✓ 修复后 · 一处状态机拥有全部决策，外部只剩事件通知</div>
+<pre><span class="add">AC_DroneShowManager_LandingMonitor（私有）：</span>
+<span class="add">  RTKWindow 采样环 + 双停机坪 + 相位机</span>
+<span class="add">  Idle→Locked→Align→Descend→Final/Degraded</span>
+<span class="add">入口（经 manager 转发）：</span>
+<span class="add">  lock_rtk_rtl_pad() / start_rtl_landing()</span>
+<span class="add">  start_show_landing() / cancel_rtl_landing()</span>
+<span class="add">  finish_rtk_landing() / get_landing_target()</span></pre>
+      </div>
+    </div>
+    <div class="reason"><b>时序隐患同步整改</b>：采样处本就有 fix 时间戳新鲜度校验（无符号减法处理回绕，500ms 门限），第二轮把该门限参数化为 <code>SHOW_RTK_MAXAGE</code> 并在采样/判定两处统一使用；"50Hz 调用 vs 5-10Hz GPS"的固有节拍差异保留既有防御（<code>last_fix_ms != fix_ms</code> 才入库，每个 fix 只计一次）。</div>
+    <div class="reason"><b>修改依据</b>：缺陷单要求"决策收敛到独立 LandingMonitor；采样处增加数据新鲜度（时间戳）校验"。行为等价性：六处相位转移逐项映射到 monitor 六个钩子，RTL 停机坪跨模式保留语义不变；GCS 消息文本逐字保留。</div>
   </div>
 </div>
 
-<div class="item todo" data-s="todo">
-  <div class="i-head"><span class="badge todo">⏳ 未修复</span><span class="badge p1">P1</span><h3>D-07 · 飞行库内 21 处 SITL 条件编译 / socket 混入</h3></div>
+<div class="item done" data-s="done">
+  <div class="i-head"><span class="badge fixed">✅ 已修复</span><span class="badge p1">P1</span><h3>D-07 · RGB socket 下沉为抽象状态流 + 编译期后端注入（第二轮）</h3></div>
   <div class="i-body">
-    <div class="defer"><b>暂缓原因</b>：正确修复需要设计 AP_HAL 扩展（如灯光仿真后端接口），影响面跨多个库，需要原型验证和 ArduPilot 社区惯例调研；直接搬代码会把 socket 依赖转移而非消除。</div>
-    <div class="reason"><b>后续路径</b>：单独评审 + 原型：在 AP_HAL 增加 Simulation 后端接口，SITL 的 RGB socket 实现移入 AP_HAL_SITL，库内 21 处条件编译收敛为 0。</div>
+    <h4>Before / After</h4>
+    <div class="ba">
+      <div class="col before">
+        <div class="label">✗ 修复前 · socket 混入飞行库核心（5 处 SITL 条件编译）</div>
+<pre><span class="del">// AC_DroneShowManager.h（飞行类头文件）</span>
+<span class="del">#if CONFIG_HAL_BOARD == HAL_BOARD_SITL</span>
+<span class="del">#  include &lt;AP_HAL/utility/Socket_native.h&gt;</span>
+<span class="del">#endif</span>
+<span class="del">...</span>
+<span class="del">#if CONFIG_HAL_BOARD == HAL_BOARD_SITL</span>
+<span class="del">    SocketAPM_native _sock_rgb;   // 成员混入</span>
+<span class="del">    bool _sock_rgb_open;</span>
+<span class="del">#endif</span>
+<span class="del">// _Lights.cpp：发送逻辑也带 #if</span>
+<span class="del">#if CONFIG_HAL_BOARD == HAL_BOARD_SITL</span>
+<span class="del">    if (_sock_rgb_open) { _sock_rgb.send(...); }</span>
+<span class="del">#endif</span></pre>
+      </div>
+      <div class="col after">
+        <div class="label">✓ 修复后 · 核心零条件编译，socket 只在后端文件</div>
+<pre><span class="add">// manager 核心（无条件编译）</span>
+<span class="add">DroneShowRGBStatusStream* _rgb_status_stream;</span>
+<span class="add">// _Lights.cpp</span>
+<span class="add">if (_rgb_status_stream) {</span>
+<span class="add">    _rgb_status_stream-&gt;send(sysid, r, g, b);</span>
+<span class="add">}</span>
+<span class="add">// DroneShowRGBStatusStream.cpp：唯一分支点</span>
+<span class="add">#if CONFIG_HAL_BOARD == HAL_BOARD_SITL</span>
+<span class="add">    return new DroneShowRGBStatusStream_SITL();</span>
+<span class="add">#else</span>
+<span class="add">    return nullptr;   // 真机无状态流</span>
+<span class="add">#endif</span></pre>
+      </div>
+    </div>
+    <div class="reason"><b>修改依据</b>：缺陷单建议"下沉为 AP_HAL 抽象扩展或独立仿真后端"；用户指令"RGB 灯光 socket 改为 AP_HAL 抽象或编译期注入"——采纳编译期注入（ArduPilot 惯例：平台差异收敛到 HAL 后端选择点，如 NotifyDevice 后端模式）。新增 <code>DroneShowRGBStatusStream.{h,cpp}</code>（抽象 + create() 工厂）与 <code>_SITL.{h,cpp}</code>（socket 后端，Socket_native.h 只在此出现）。</div>
+    <div class="reason"><b>量化结果</b>：管理器核心 .h/.cpp/_Lights.cpp 的 SITL 条件编译 <b>归零</b>；库内 SITL 命中从 21 处收敛到 9 处（全部位于专用后端/常量/LED 工厂文件，属 LED 驱动选择范畴）。</div>
   </div>
 </div>
 
-<div class="item todo" data-s="todo">
-  <div class="i-head"><span class="badge todo">⏳ 未修复</span><span class="badge p2">P2</span><h3>D-11 · mode_drone_show.cpp 1429 行拆分</h3></div>
+<div class="item done" data-s="done">
+  <div class="i-head"><span class="badge fixed">✅ 已修复</span><span class="badge p2">P2</span><h3>D-11 · mode_drone_show.cpp 按舞台拆分为 4 个文件（第二轮）</h3></div>
   <div class="i-body">
-    <div class="defer"><b>暂缓原因</b>：拆分（按舞台拆为 mode_drone_show_takeoff/performing/landing.cpp）会产生大 diff，与本次"解耦"主题混淆会让评审者无法分辨行为变化与纯移动。</div>
-    <div class="reason"><b>后续路径</b>：与 D-05 LandingMonitor 落地同步进行（landing 部分拆出后文件自然减重约 400 行）；剩余部分独立提交。</div>
+    <h4>拆分结果</h4>
+    <table class="overview-table">
+      <thead><tr><th>文件</th><th>行数</th><th>内容</th></tr></thead>
+      <tbody>
+        <tr><td><code>mode_drone_show.cpp</code></td><td>324</td><td>模式框架：构造/init/exit、run() 状态机分发、虚接口、授权与开始时间通知</td></tr>
+        <tr><td><code>mode_drone_show_takeoff.cpp</code></td><td>560</td><td>Init / WaitForStartTime / Takeoff 舞台 + 电机启停、Home 更新辅助</td></tr>
+        <tr><td><code>mode_drone_show_performing.cpp</code></td><td>180</td><td>Performing 舞台 + guided 指令发送（组合 ModeGuided 标准路径）</td></tr>
+        <tr><td><code>mode_drone_show_landing.cpp</code></td><td>186</td><td>Landing / RTL / Loiter / Landed / Error / TestingLights 舞台</td></tr>
+      </tbody>
+    </table>
+    <div class="reason"><b>修改依据</b>：缺陷单建议"按舞台拆为 mode_drone_show_*.cpp（每文件 ≤600 行）"；用户指令"按舞台（takeoff/performing/landing）拆为独立文件"。拆分为纯移动重构：函数体逐字搬运（仅文件头注释重写为中文导读），不改任何逻辑，便于评审分辨行为变化与纯移动。</div>
+    <div class="reason"><b>guided 路径治理同步完成</b>：Copter.cpp guided wrapper 侵入已归零（D-03），表演舞台经 ModeGuided 公开接口（set_pos_vel_accel_NED_m / run）进入标准导航栈 AC_WPNav/AC_PosControl——git 比对确认 mode_guided.{h,cpp} 与基线零差异，即"组合 ModeGuided"形态。</div>
   </div>
 </div>
 
-<div class="item todo" data-s="todo">
-  <div class="i-head"><span class="badge todo">⏳ 未修复</span><span class="badge p2">P2</span><h3>D-12 · Error 舞台可观测性与恢复路径不完整</h3></div>
+<div class="item done" data-s="done">
+  <div class="i-head"><span class="badge fixed">✅ 已修复</span><span class="badge p2">P2</span><h3>D-12 · Error 舞台完整触发矩阵（设计产出 + 观测性缺口补全）</h3></div>
   <div class="i-body">
-    <div class="defer"><b>暂缓原因</b>：需要先回答设计问题——进入 Error 的完整触发矩阵是什么？每个触发对应的灯效/日志/GCS 通知/恢复动作是什么？这是安全相关设计决策，不是代码修复。</div>
-    <div class="reason"><b>后续路径</b>：设计评审产出 Error 矩阵 → 实现 → SITL 故障注入测试验证。</div>
+    <h4>Error 触发矩阵（进入 Error 的唯一入口 = error_start()；⭐ = 本轮补全）</h4>
+    <table class="overview-table">
+      <thead><tr><th>#</th><th>触发条件（调用点）</th><th>GCS 通知</th><th>日志</th><th>灯效</th><th>恢复动作</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>初始化失败：manager 初始化通知返回失败</td><td>⭐ "Show init failed in show manager"</td><td>⭐ NAV/FAILED_TO_INITIALISE</td><td rowspan="8">红色闪烁（地面 BLINK / 空中 BLINK+failsafe）</td><td rowspan="8">自动 disarm（Scripting）防误解锁；退出需操作员切出 SHOW 重进</td></tr>
+        <tr><td>2</td><td>等待起飞阶段无法设置 Home</td><td>"Could not set home position, giving up"</td><td>NAV/FAILED_TO_INITIALISE</td></tr>
+        <tr><td>3</td><td>电机启动窗口超时（起飞后 5s 未解锁）</td><td>"Failed to start motors, giving up"</td><td>NAV/FAILED_TO_INITIALISE</td></tr>
+        <tr><td>4</td><td>起飞前位置未知</td><td>"Failed to take off, no known location"</td><td>NAV/FAILED_TO_INITIALISE</td></tr>
+        <tr><td>5</td><td>起飞被 show manager 否决（原点/朝向未配置）</td><td>"Takeoff cancelled by show manager"</td><td>NAV/FAILED_TO_INITIALISE</td></tr>
+        <tr><td>6</td><td>起飞前无法读取 EKF 原点上方高度</td><td>"Failed to get current altitude above home"</td><td>NAV/FAILED_TO_SET_DESTINATION</td></tr>
+        <tr><td>7</td><td>起飞过程中电机意外上锁（碰撞）</td><td>"Motors disarmed during takeoff"</td><td>⭐ NAV/FAILED_TO_INITIALISE</td></tr>
+        <tr><td>8</td><td>表演过程中电机意外上锁</td><td>"Motors disarmed during show"</td><td>⭐ NAV/FAILED_TO_INITIALISE</td></tr>
+      </tbody>
+    </table>
+    <div class="reason"><b>灯效实现确认</b>：AC_DroneShowManager_Lights.cpp 对 DroneShow_Error 舞台统一输出红色 BLINK（地面/空中各一处），满足矩阵，无需逐触发点定制。</div>
+    <div class="reason"><b>修改依据</b>：缺陷单"后续路径：设计评审产出 Error 矩阵 → 实现"。设计评审结论：8 个触发全部为"终止飞行 + 求援"语义，恢复动作统一（强制 disarm + 等待操作员），无需差异化。代码改动仅 3 处观测性补全（1 条新增 GCS + 2 条新增日志，错误码沿用文件内既有枚举，未虚构），无逻辑变更。</div>
   </div>
 </div>
 
@@ -450,15 +573,35 @@ void Copter::throttle_loop()
   </div>
 </div>
 
-<div class="item todo" data-s="todo">
-  <div class="i-head"><span class="badge todo">⏳ 未修复</span><span class="badge p2">P2</span><h3>D-15 · 无 CI 回归</h3></div>
+<div class="item done" data-s="done">
+  <div class="i-head"><span class="badge fixed">✅ 已修复</span><span class="badge p2">P2</span><h3>D-15 · CI 回归集补全（seryfc_show.yml 已存在，补缺口）</h3></div>
   <div class="i-body">
-    <div class="defer"><b>暂缓原因</b>：GitHub Actions 工作流配置需要仓库管理员权限；且首轮应跑最小回归集（构建 + 6 项 SkybrushRTK* 测试）验证耗时后再决定全量策略。</div>
-    <div class="reason"><b>后续路径</b>：管理员配置 workflow：WSL 构建 + SkybrushRTKLanding 等六项测试 + show_monitor unittest；替代手工 buildlogs 归档（与 D-02 配套）。</div>
+    <h4>Before / After</h4>
+    <div class="ba">
+      <div class="col before">
+        <div class="label">✗ 修复前 · 4 项测试 + 无单元测试 job</div>
+<pre><span class="del">python3 -u Tools/autotest/autotest.py --speedup=5 \</span>
+<span class="del">  test.Copter.SkybrushShow</span>
+<span class="del">  test.Copter.SkybrushOptions</span>
+<span class="del">  test.Copter.SkybrushEKF</span>
+<span class="del">  test.Copter.SkybrushRTKLanding   ← RTK 只测 1/5</span></pre>
+      </div>
+      <div class="col after">
+        <div class="label">✓ 修复后 · 8 项 SITL 测试 + show_monitor unittest job</div>
+<pre><span class="add">test.Copter.SkybrushShow / Options / EKF</span>
+<span class="add">test.Copter.SkybrushRTKLanding</span>
+<span class="add">test.Copter.SkybrushRTKLoss</span>          <span class="add">← 新增</span>
+<span class="add">test.Copter.SkybrushRTKExitToLand</span>    <span class="add">← 新增</span>
+<span class="add">test.Copter.SkybrushRTKHomeRTL</span>       <span class="add">← 新增</span>
+<span class="add">test.Copter.SkybrushRTKHomeOverride</span>  <span class="add">← 新增</span>
+<span class="add">+ unit-test job: pytest show_monitor_unittest.py</span></pre>
+      </div>
+    </div>
+    <div class="reason"><b>修改依据</b>：缺陷单"后续路径：管理员配置 workflow：WSL 构建 + SkybrushRTKLanding 等六项测试 + show_monitor unittest"。比对发现 <code>.github/workflows/seryfc_show.yml</code> 已存在（SITL 构建 + 测试 + SeryFC_1008A 硬件固件编译 + 符号校验），缺口为 RTK 测试集不全与无单元测试 job——本轮补齐。workflow 保留 workflow_dispatch 手动触发；首轮维持最小回归集（8+1 项）验证耗时。是否启用 Actions 需在仓库 Settings 确认（非代码事项）。</div>
   </div>
 </div>
 
-<footer>架构缺陷修复反馈 · 2026-12-28 · 配套：架构缺陷.md（缺陷单）/ 架构缺陷修复反馈.md / 学习指南网页</footer>
+<footer>架构缺陷修复反馈 · 第一轮 2026-12-28（解耦+还原）/ 第二轮 2026-12-29（P1 深度重构）/ 第三轮 2026-12-29（Error 矩阵 + CI）· 编译验证 1500/1500 通过 · 配套：架构缺陷.md（缺陷单）/ 架构缺陷修复反馈.md / 学习指南网页</footer>
 </main>
 
 <script>
