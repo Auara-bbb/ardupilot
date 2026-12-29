@@ -181,3 +181,6 @@ autotest_result_*_junit.xml
 /docs/skybrush-landing/*.png
 /mav_0_1.parm
 /mav_2_1.parm
+
+# One-off debug/scratch artifacts (D-02: build/test artifacts belong in CI artifacts, not git)
+# dsh-tmp/ scratch dir
