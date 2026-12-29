@@ -4,6 +4,8 @@ on:
   push:
     branches: ['**']  # excludes tag pushes
     paths-ignore:
+      # documentation-only commits (md/html reports) never need a macOS build
+      - 'docs/**'
       # remove other env install scripts
       - 'Tools/environment_install/install-ROS-ubuntu.sh'
       - 'Tools/environment_install/install-prereqs-arch.sh'
@@ -67,6 +69,8 @@ on:
 
   pull_request:
     paths-ignore:
+      # documentation-only commits (md/html reports) never need a macOS build
+      - 'docs/**'
       # remove other env install scripts
       - 'Tools/environment_install/install-ROS-ubuntu.sh'
       - 'Tools/environment_install/install-prereqs-arch.sh'
