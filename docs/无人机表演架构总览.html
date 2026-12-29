@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SeryFC 无人机表演架构总览（三合一）</title>
+<style>
+:root{
+  --bg:#0d1117; --bg2:#161b22; --card:#1c2333; --border:#30363d;
+  --text:#e6edf3; --muted:#8b949e; --accent:#58a6ff; --green:#3fb950;
+  --red:#f85149; --yellow:#d29922; --purple:#bc8cff;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:"Microsoft YaHei","PingFang SC",system-ui,sans-serif;line-height:1.75}
+header{background:linear-gradient(135deg,#101828 0%,#0d1117 60%,#141b2e 100%);border-bottom:1px solid var(--border);padding:48px 6% 28px}
+header h1{font-size:30px;letter-spacing:1px}
+header h1 .fc{color:var(--accent)}
+header .sub{color:var(--muted);margin-top:10px;font-size:14.5px;max-width:900px}
+.badges{margin-top:16px;display:flex;gap:10px;flex-wrap:wrap}
+.badge{font-size:12.5px;padding:4px 12px;border-radius:20px;border:1px solid var(--border);background:var(--bg2);color:var(--muted)}
+.badge b{color:var(--green)}
+.tabs{display:flex;gap:8px;margin-top:26px;flex-wrap:wrap}
+.tab{cursor:pointer;padding:10px 22px;border-radius:10px 10px 0 0;border:1px solid var(--border);border-bottom:none;background:var(--bg2);color:var(--muted);font-size:15px;font-weight:bold;transition:.15s}
+.tab:hover{color:var(--text)}
+.tab.active{background:var(--card);color:var(--accent);border-color:var(--accent)}
+.module{display:none;padding:0 6% 60px}
+.module.active{display:block}
+iframe{width:100%;height:calc(100vh - 40px);border:none;background:var(--bg)}
+.fallback{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:14px 18px;margin:12px 0;color:var(--muted);font-size:14px}
+.fallback a{color:var(--accent)}
+h2{font-size:23px;margin:36px 0 8px;padding-left:14px;border-left:4px solid var(--accent)}
+h2 .en{font-size:13px;color:var(--muted);font-weight:normal;margin-left:10px}
+.lead{color:var(--muted);font-size:14.5px;margin-bottom:20px;max-width:980px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:22px 26px;margin:16px 0}
+.lineage{display:flex;gap:0;align-items:stretch;flex-wrap:wrap;margin:18px 0}
+.node{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:14px 18px;min-width:200px}
+.node b{color:var(--accent);display:block;margin-bottom:4px;font-size:15px}
+.node span{color:var(--muted);font-size:13px}
+.arrow{display:flex;align-items:center;padding:0 16px;color:var(--accent);font-size:24px;font-weight:bold}
+table{width:100%;border-collapse:collapse;margin:16px 0;font-size:14px}
+th{background:var(--bg2);color:var(--accent);text-align:left;padding:10px 12px;border:1px solid var(--border);font-size:13.5px}
+td{padding:10px 12px;border:1px solid var(--border);vertical-align:top}
+tr:nth-child(even) td{background:rgba(255,255,255,.02)}
+td .up{color:var(--red)} td .new{color:var(--green)}
+.pill{display:inline-block;font-size:11.5px;padding:2px 9px;border-radius:12px;margin-right:6px;white-space:nowrap}
+.pill.p0{background:rgba(248,81,73,.15);color:var(--red);border:1px solid rgba(248,81,73,.4)}
+.pill.p1{background:rgba(210,153,34,.15);color:var(--yellow);border:1px solid rgba(210,153,34,.4)}
+.pill.p2{background:rgba(88,166,255,.15);color:var(--accent);border:1px solid rgba(88,166,255,.4)}
+.pill.ok{background:rgba(63,185,80,.15);color:var(--green);border:1px solid rgba(63,185,80,.4)}
+.pill.todo{background:rgba(139,148,158,.15);color:var(--muted);border:1px solid var(--border)}
+.metric{display:flex;gap:16px;flex-wrap:wrap;margin:18px 0}
+.m{flex:1;min-width:180px;background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:16px;text-align:center}
+.m .num{font-size:26px;font-weight:bold;color:var(--green)}
+.m .num.was{color:var(--red);font-size:15px;text-decoration:line-through;opacity:.75}
+.m .lbl{color:var(--muted);font-size:12.5px;margin-top:6px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:900px){.grid2{grid-template-columns:1fr}}
+.code{background:#0a0e14;border:1px solid var(--border);border-radius:8px;padding:14px 16px;font-family:Consolas,"Courier New",monospace;font-size:13px;overflow-x:auto;margin:10px 0;color:#c9d1d9}
+.keep{border-left:4px solid var(--green)}
+.note{border-left:4px solid var(--yellow)}
+footer{border-top:1px solid var(--border);padding:24px 6%;color:var(--muted);font-size:13px}
+footer a{color:var(--accent)}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🛩️ SeryFC <span class="fc">无人机表演架构总览</span></h1>
+  <p class="sub">一个页面看清三件事：无人机从上电到落地每一步在跑什么代码（模块①）｜15 条架构缺陷怎么修的、为什么这么修（模块②）｜相对 Skybrush 官方上游 fork 的架构优化在哪（模块③）</p>
+  <div class="badges">
+    <span class="badge">缺陷修复 <b>13/15</b></span>
+    <span class="badge">CI 门禁 <b>SeryFC SHOW Firmware 全绿</b></span>
+    <span class="badge">SITL 编译 <b>1500/1500 通过</b></span>
+    <span class="badge">基线 <b>skybrush-io/ardupilot · CMCopter-4.7</b></span>
+  </div>
+  <nav class="tabs">
+    <button class="tab active" data-t="m1">① 表演流程走读（小白版）</button>
+    <button class="tab" data-t="m2">② 缺陷修复 Before / After</button>
+    <button class="tab" data-t="m3">③ 对比 Skybrush 上游：优化了什么</button>
+  </nav>
+</header>
+
+<!-- ============ 模块①：流程走读（内嵌子页） ============ -->
+<section id="m1" class="module active">
+  <div class="fallback">📖 本模块完整加载自 <a href="无人机表演流程.html" target="_blank">无人机表演流程.html</a>（若下方区域空白，点此链接在新页打开）——含小白预备课、四张插图、逐行代码走读（行号已核对源码）与 Error 触发矩阵。</div>
+  <iframe src="无人机表演流程.html" title="无人机表演流程"></iframe>
+</section>
+
+<!-- ============ 模块②：缺陷修复（内嵌子页） ============ -->
+<section id="m2" class="module">
+  <div class="fallback">🔧 本模块完整加载自 <a href="架构缺陷修复反馈.html" target="_blank">架构缺陷修复反馈.html</a>（若下方区域空白，点此链接在新页打开）——含 15 条缺陷的修改前/后代码对照、修改依据与行为等价性论证。</div>
+  <iframe src="架构缺陷修复反馈.html" title="架构缺陷修复反馈"></iframe>
+</section>
+
+<!-- ============ 模块③：与 Skybrush 上游对比 ============ -->
+<section id="m3" class="module">
+
+  <h2>血缘关系<span class="en">Where we came from</span></h2>
+  <p class="lead">SeryFC 的表演能力不是从零写的——它直接继承了 Skybrush 官方维护的 ArduPilot fork（<b>skybrush-io/ardupilot</b> 分支 <b>CMCopter-4.7</b>，本地基线提交 <code>08d1a80352</code>）。该分支提供了完整的编队表演框架：Skybrush <code>.skyc</code> 轨迹格式、50Hz 表演时钟、灯光协议、烟火联动。SeryFC 的工作是在这套框架之上做<b>架构整改</b>——不改协议、不改行为，只消除工程缺陷。</p>
+  <div class="lineage">
+    <div class="node"><b>ArduPilot 官方 master</b><span>通用自动驾驶仪框架<br>4.7 / mode.h 虚函数体系</span></div>
+    <div class="arrow">→</div>
+    <div class="node"><b>Skybrush fork · CMCopter-4.7</b><span>加入 AC_DroneShowManager 表演栈<br>（对比基线 08d1a80352）</span></div>
+    <div class="arrow">→</div>
+    <div class="node" style="border-color:var(--accent)"><b style="color:var(--green)">SeryFC（本项目）</b><span>架构整改 13/15 项<br>+ CI 门禁 + 文档体系</span></div>
+  </div>
+
+  <h2>八大优化维度总表<span class="en">Upstream vs SeryFC</span></h2>
+  <p class="lead">每行对应一个上游确实存在、SeryFC 已完成整改的架构缺陷。缺陷编号链接到模块②的详细对照。</p>
+  <table>
+    <tr><th style="width:26px">#</th><th style="width:150px">维度</th><th>Skybrush CMCopter-4.7 原状</th><th>SeryFC 优化后</th><th style="width:130px">缺陷编号</th></tr>
+    <tr>
+      <td>1</td><td><b>载具核心侵入</b></td>
+      <td class="up">Copter.cpp throttle_loop 内嵌 RTK 采样调用；mode.cpp / mode_rtl / land_detector / AP_Arming_Copter 共 5 处直接点名 <code>mode_drone_show</code> 具体对象</td>
+      <td class="new"><b>Copter.cpp 侵入归零</b>；所有钩子统一走 <code>g2.drone_show_manager</code> 公开接口；通用框架不再认识任何具体模式</td>
+      <td><span class="pill p0">D-03</span><span class="pill p0">P0</span></td>
+    </tr>
+    <tr>
+      <td>2</td><td><b>通用路径多态</b></td>
+      <td class="up"><code>flightmode == &amp;mode_drone_show</code> 对象地址比较识别模式；通用框架反向依赖表演模式类</td>
+      <td class="new"><code>Mode::get_landing_target_override()</code> 基类虚函数 + 各模式 override；地址比较改 <code>is_landing()</code> 多态判定</td>
+      <td><span class="pill p1">D-04</span></td>
+    </tr>
+    <tr>
+      <td>3</td><td><b>RTK 降落所有权</b></td>
+      <td class="up">128 行采样 + 55 行判定 + 9 个状态成员全部锁在 ModeDroneShow 内部；降级决策散落在 4 个文件、按"调用点各自判断"</td>
+      <td class="new"><b>AC_DroneShowManager_LandingMonitor 独立编译单元</b>：Idle→Locked→Align→Descend→Final/Degraded 相位机单一所有者；对模式层唯一接口 <code>get_landing_target()</code></td>
+      <td><span class="pill p1">D-05</span><span class="pill p1">D-06</span></td>
+    </tr>
+    <tr>
+      <td>4</td><td><b>门限硬编码</b></td>
+      <td class="up">精度 0.05m / 速度 0.10m/s / 离散度 0.05m / 修正上限 0.25m / 新鲜度 500ms 全部写死 constexpr，换场地就要改代码</td>
+      <td class="new"><code>SHOW_RTK_HACC / SPEED / SPREAD / CORRMAX / MAXAGE</code> 参数族（索引 47-51，默认值 = 原硬编码，行为等价）</td>
+      <td><span class="pill p1">D-05</span></td>
+    </tr>
+    <tr>
+      <td>5</td><td><b>平台 I/O 耦合</b></td>
+      <td class="up">飞行库核心（Manager.h / _Lights.cpp / _Manager.cpp）混入 socket 成员与 5 处 SITL 条件编译，库内命中 21 处</td>
+      <td class="new"><b>DroneShowRGBStatusStream 抽象</b> + SITL UDP 后端工厂（编译期注入）；核心文件 SITL 条件编译归零，socket 只存在于专用后端文件</td>
+      <td><span class="pill p1">D-07</span></td>
+    </tr>
+    <tr>
+      <td>6</td><td><b>文件规模</b></td>
+      <td class="up">mode_drone_show.cpp 单文件 1429 行（10 个舞台 + 全部辅助逻辑）</td>
+      <td class="new">按舞台拆为 4 文件：core 324 / takeoff 560 / performing 180 / landing 186，全部 ≤600 行，纯移动重构</td>
+      <td><span class="pill p2">D-11</span></td>
+    </tr>
+    <tr>
+      <td>7</td><td><b>可观测性</b></td>
+      <td class="up">Error 舞台 8 个触发中 3 处缺 GCS 通知或日志；Loader 失败只有 console 打印（没接地面站看不到）</td>
+      <td class="new"><b>Error 触发矩阵全覆盖</b>（8 触发 × GCS/日志/灯效/恢复）；Loader 失败增加 <code>GCS_SEND_TEXT</code></td>
+      <td><span class="pill p2">D-12</span><span class="pill p1">D-08</span></td>
+    </tr>
+    <tr>
+      <td>8</td><td><b>工程化</b></td>
+      <td class="up">无专属 CI 门禁；buildlogs/ 构建产物与 mav_*.parm 参数文件入库；核心文件被逐行中文翻译注释污染（git blame 失效）；提交信息无规范</td>
+      <td class="new"><b>seryfc_show.yml</b>（硬件构建 + unittest + 8 项 SITL 测试）；产物 gitignore + 移出跟踪；污染文件还原基线；提交遵循 <code>Subsystem: description</code></td>
+      <td><span class="pill p0">D-01</span><span class="pill p0">D-02</span><span class="pill p2">D-14</span><span class="pill p2">D-15</span></td>
+    </tr>
+  </table>
+
+  <h2>量化对照<span class="en">Numbers don't lie</span></h2>
+  <div class="metric">
+    <div class="m"><span class="num was">6 行侵入</span><span class="num">0</span><div class="lbl">Copter.cpp 中 SHOW 侵入代码</div></div>
+    <div class="m"><span class="num was">21 处</span><span class="num">9 处</span><div class="lbl">库内 SITL 条件编译命中<br>（核心文件 0 处）</div></div>
+    <div class="m"><span class="num was">4 文件</span><span class="num">1 单元</span><div class="lbl">RTK 降落决策所在位置</div></div>
+    <div class="m"><span class="num was">1429 行</span><span class="num">≤560 行</span><div class="lbl">表演模式单文件最大行数</div></div>
+    <div class="m"><span class="num was">5 个常量</span><span class="num">5 参数</span><div class="lbl">RTK 门限可调性</div></div>
+    <div class="m"><span class="num was">0</span><span class="num">8+1 项</span><div class="lbl">CI 自动回归测试<br>（SITL 8 项 + unittest 1 项）</div></div>
+    <div class="m"><span class="num was">3 处</span><span class="num">8/8</span><div class="lbl">Error 触发的 GCS+日志覆盖</div></div>
+  </div>
+
+  <h2>刻意保留的部分<span class="en">What we did NOT change — on purpose</span></h2>
+  <div class="card keep">
+    <p><b>架构整改 ≠ 推翻重写。</b>以下上游设计被完整保留，因为它们本身是正确的：</p>
+    <table>
+      <tr><th style="width:240px">保留项</th><th>理由</th></tr>
+      <tr><td><b>AC_DroneShowManager 整体框架</b></td><td>载具无关的库层设计（经虚函数钩子获取载具状态）方向正确，SeryFC 只是把钩子补齐、把误入的 I/O 拿出来</td></tr>
+      <tr><td><b>Skybrush .skyc 轨迹格式与加载器</b></td><td>行业标准编队格式，兼容 Skybrush Studio / Ground Station 全套地面工具链</td></tr>
+      <tr><td><b>表演时钟与轨迹插值</b></td><td>50Hz 定位插值 + 起飞时刻对齐的设计稳定，无需改动</td></tr>
+      <tr><td><b>灯光与烟火协议</b></td><td>RGB 状态流与 pyro 联动的对外行为不变（只改了内部实现位置），编队内其他机与地面软件无感知</td></tr>
+      <tr><td><b>ArduPilot 4.7 导航栈复用</b></td><td>guided/RTL/land 模式组合关系为上游原生设计，SeryFC 反而消除了第三方改动造成的旁路</td></tr>
+    </table>
+  </div>
+
+  <h2>完整缺陷对照清单<span class="en">Full defect register · 15 + 1</span></h2>
+  <p class="lead">⚠️ <b>W-01</b>（外部工具报告的 mode_auto.cpp P0）经核实为误报——该报告针对一份被旧版代码污染的工作区文件，HEAD 不存在所述问题，未做任何修改。详见证 ✅。</p>
+  <table>
+    <tr><th style="width:70px">编号</th><th style="width:60px">级别</th><th>缺陷</th><th style="width:90px">状态</th><th style="width:260px">SeryFC 处置</th></tr>
+    <tr><td>D-01</td><td><span class="pill p0">P0</span></td><td>核心库逐行中文注释污染（git blame 失效）</td><td><span class="pill ok">已修复</span></td><td>5 文件还原基线，仅重应用真实逻辑（约 700 行翻译注释删除）</td></tr>
+    <tr><td>D-02</td><td><span class="pill p0">P0</span></td><td>buildlogs 等构建产物入库</td><td><span class="pill ok">已修复</span></td><td>.gitignore + git rm --cached（工作区保留）</td></tr>
+    <tr><td>D-03</td><td><span class="pill p0">P0</span></td><td>SHOW 逻辑侵入核心文件</td><td><span class="pill ok">已修复</span></td><td>还原注释污染 + 采样下沉 manager::update()，侵入归零</td></tr>
+    <tr><td>D-04</td><td><span class="pill p1">P1</span></td><td>通用控制路径硬编码模式地址比较</td><td><span class="pill ok">已修复</span></td><td>Mode 基类虚函数 get_landing_target_override()</td></tr>
+    <tr><td>D-05</td><td><span class="pill p1">P1</span></td><td>RTK 降落锁定在 SHOW 模式内部</td><td><span class="pill ok">已修复</span></td><td>LandingMonitor 独立单元 + 单接口 + SHOW_RTK_* 参数族</td></tr>
+    <tr><td>D-06</td><td><span class="pill p1">P1</span></td><td>RTK 降级决策分散（无新鲜度校验）</td><td><span class="pill ok">已修复</span></td><td>决策收敛单一所有者 + SHOW_RTK_MAXAGE 新鲜度门限</td></tr>
+    <tr><td>D-07</td><td><span class="pill p1">P1</span></td><td>飞行库内混入 SITL socket I/O</td><td><span class="pill ok">已修复</span></td><td>RGB 状态流抽象 + 编译期后端注入</td></tr>
+    <tr><td>D-08</td><td><span class="pill p1">P1</span></td><td>Loader 失败仅 console 打印</td><td><span class="pill ok">已修复</span></td><td>失败路径增加 GCS_SEND_TEXT</td></tr>
+    <tr><td>D-09</td><td><span class="pill p1">P1</span></td><td>GCS_FTP 修改无论证</td><td><span class="pill ok">已修复</span></td><td>逐行比对确认为纯注释后还原上游</td></tr>
+    <tr><td>D-10</td><td><span class="pill p2">P2</span></td><td>烟火无互锁文档</td><td><span class="pill todo">未修复</span></td><td>需硬件联合评审（安全文档，非代码项）</td></tr>
+    <tr><td>D-11</td><td><span class="pill p2">P2</span></td><td>单文件过重（1429 行）</td><td><span class="pill ok">已修复</span></td><td>按舞台拆 4 文件，均 ≤600 行</td></tr>
+    <tr><td>D-12</td><td><span class="pill p2">P2</span></td><td>Error 舞台可观测性不完整</td><td><span class="pill ok">已修复</span></td><td>触发矩阵设计产出 + 3 处观测性缺口补全</td></tr>
+    <tr><td>D-13</td><td><span class="pill p2">P2</span></td><td>50Hz 任务无 WCET 标定</td><td><span class="pill todo">未修复</span></td><td>需真机实测数据</td></tr>
+    <tr><td>D-14</td><td><span class="pill p2">P2</span></td><td>提交信息不规范</td><td><span class="pill ok">已修复</span></td><td>后续提交遵循 Subsystem: description</td></tr>
+    <tr><td>D-15</td><td><span class="pill p2">P2</span></td><td>无 CI 回归门禁</td><td><span class="pill ok">已修复</span></td><td>seryfc_show.yml：硬件构建 + show_monitor unittest + 8 项 SITL 测试</td></tr>
+    <tr><td>W-01</td><td><span class="pill todo">误报</span></td><td>外部工具报 mode_auto.cpp P0（宏未定义/类不兼容）</td><td><span class="pill ok">已核实</span></td><td>针对被 4.3 旧代码污染的工作区文件；HEAD 经核实无问题，零修改</td></tr>
+  </table>
+
+  <h2>遗留风险看板<span class="en">Known risks</span></h2>
+  <div class="card note">
+    <p><b>D-10 · 烟火互锁文档</b>：进入 Error 的恢复动作不含烟火断电互锁的说明，需与硬件组联合评审后补文档——属安全设计决策，不通过改代码解决。</p>
+    <p><b>D-13 · WCET 标定</b>：manager 50Hz 调度任务在最坏情况下的执行时间未在目标硬件（STM32F/H7）实测。SITL 与仿真不构成证据，需真机逻辑分析仪或 DWT 周期计数实测。</p>
+    <p><b>上游 CI flaky 记录</b>：继承自上游的 4 个 workflow（test plane / test blimp / colcon / Macos Build）存在与代码无关的偶发失败（两轮 CI 实证：plane 6 挂 5 过 1；blimp 两轮不同结果；colcon 代码零差异两轮不同结果；macOS 两轮取消的是不同 job）。<b>SeryFC SHOW Firmware 专属门禁两轮全绿</b>。处置原则：真失败修代码，flaky 重跑验证。</p>
+  </div>
+
+</section>
+
+<footer>
+  SeryFC 架构总览 · 基线 skybrush-io/ardupilot CMCopter-4.7（08d1a80352）· 详细依据见模块②原文 ·
+  相关页面：<a href="无人机表演流程.html">流程走读</a> · <a href="架构缺陷修复反馈.html">修复反馈</a> · 更新于 2026-12-29
+</footer>
+
+<script>
+document.querySelectorAll('.tab').forEach(function(t){
+  t.addEventListener('click',function(){
+    document.querySelectorAll('.tab').forEach(function(x){x.classList.remove('active')});
+    document.querySelectorAll('.module').forEach(function(x){x.classList.remove('active')});
+    t.classList.add('active');
+    document.getElementById(t.dataset.t).classList.add('active');
+  });
+});
+</script>
+</body>
+</html>
