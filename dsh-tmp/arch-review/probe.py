@@ -57,4 +57,3 @@ def SkybrushShow(self):
 arducopter.AutoTestCopter.SkybrushShow = SkybrushShow
 sys.argv = ["Tools/autotest/autotest.py", "--speedup=5", "test.Copter.SkybrushShow"]
 runpy.run_path(sys.argv[0], run_name="__main__")
-
