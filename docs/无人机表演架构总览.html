@@ -55,7 +55,7 @@ td .up{color:var(--red)} td .new{color:var(--green)}
 .m .lbl{color:var(--muted);font-size:12.5px;margin-top:6px}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 @media(max-width:900px){.grid2{grid-template-columns:1fr}}
-.code{background:#0a0e14;border:1px solid var(--border);border-radius:8px;padding:14px 16px;font-family:Consolas,"Courier New",monospace;font-size:13px;overflow-x:auto;margin:10px 0;color:#c9d1d9}
+.code{background:#0a0e14;border:1px solid var(--border);border-radius:8px;padding:14px 16px;font-family:Consolas,"Courier New",monospace;font-size:13px;line-height:1.6;overflow-x:auto;margin:10px 0;color:#c9d1d9;white-space:pre}
 .keep{border-left:4px solid var(--green)}
 .note{border-left:4px solid var(--yellow)}
 footer{border-top:1px solid var(--border);padding:24px 6%;color:var(--muted);font-size:13px}
@@ -66,9 +66,9 @@ footer a{color:var(--accent)}
 
 <header>
   <h1>🛩️ SeryFC <span class="fc">无人机表演架构总览</span></h1>
-  <p class="sub">一个页面看清三件事：无人机从上电到落地每一步在跑什么代码（模块①）｜15 条架构缺陷怎么修的、为什么这么修（模块②）｜相对 Skybrush 官方上游 fork 的架构优化在哪（模块③）</p>
+  <p class="sub">一个页面看清六件事：无人机从上电到落地每一步在跑什么代码（模块①）｜15 条架构缺陷怎么修的、为什么这么修（模块②）｜相对 Skybrush 官方上游 fork 的架构优化在哪（模块③）｜出意外谁兜底、开演前参数怎么配（模块④）｜上电到落地的单步执行轨迹（模块⑤）｜SeryFC_1008A 真机：固件下载 → 烧录 → 上电自检 → 跑表演（模块⑥）</p>
   <div class="badges">
-    <span class="badge">缺陷修复 <b>13/15</b></span>
+    <span class="badge">缺陷修复 <b>13 修复 + 1 范围外 / 15</b></span>
     <span class="badge">CI 门禁 <b>SeryFC SHOW Firmware 全绿</b></span>
     <span class="badge">SITL 编译 <b>1500/1500 通过</b></span>
     <span class="badge">基线 <b>skybrush-io/ardupilot · CMCopter-4.7</b></span>
@@ -77,6 +77,9 @@ footer a{color:var(--accent)}
     <button class="tab active" data-t="m1">① 表演流程走读（小白版）</button>
     <button class="tab" data-t="m2">② 缺陷修复 Before / After</button>
     <button class="tab" data-t="m3">③ 对比 Skybrush 上游：优化了什么</button>
+    <button class="tab" data-t="m4">④ 意外处理与开演参数</button>
+    <button class="tab" data-t="m5">⑤ 全流程执行轨迹</button>
+    <button class="tab" data-t="m6">⑥ 真机部署与上电流程</button>
   </nav>
 </header>
 
@@ -196,7 +199,7 @@ footer a{color:var(--accent)}
     <tr><td>D-07</td><td><span class="pill p1">P1</span></td><td>飞行库内混入 SITL socket I/O</td><td><span class="pill ok">已修复</span></td><td>RGB 状态流抽象 + 编译期后端注入</td></tr>
     <tr><td>D-08</td><td><span class="pill p1">P1</span></td><td>Loader 失败仅 console 打印</td><td><span class="pill ok">已修复</span></td><td>失败路径增加 GCS_SEND_TEXT</td></tr>
     <tr><td>D-09</td><td><span class="pill p1">P1</span></td><td>GCS_FTP 修改无论证</td><td><span class="pill ok">已修复</span></td><td>逐行比对确认为纯注释后还原上游</td></tr>
-    <tr><td>D-10</td><td><span class="pill p2">P2</span></td><td>烟火无互锁文档</td><td><span class="pill todo">未修复</span></td><td>需硬件联合评审（安全文档，非代码项）</td></tr>
+    <tr><td>D-10</td><td><span class="pill p2">P2</span></td><td>烟火无互锁文档</td><td><span class="pill todo">➖ 范围外</span></td><td>产品定位为灯光秀；1008A 原理图证实硬件无烟火通道，上游 _Pyro 代码保留不启用</td></tr>
     <tr><td>D-11</td><td><span class="pill p2">P2</span></td><td>单文件过重（1429 行）</td><td><span class="pill ok">已修复</span></td><td>按舞台拆 4 文件，均 ≤600 行</td></tr>
     <tr><td>D-12</td><td><span class="pill p2">P2</span></td><td>Error 舞台可观测性不完整</td><td><span class="pill ok">已修复</span></td><td>触发矩阵设计产出 + 3 处观测性缺口补全</td></tr>
     <tr><td>D-13</td><td><span class="pill p2">P2</span></td><td>50Hz 任务无 WCET 标定</td><td><span class="pill todo">未修复</span></td><td>需真机实测数据</td></tr>
@@ -207,16 +210,466 @@ footer a{color:var(--accent)}
 
   <h2>遗留风险看板<span class="en">Known risks</span></h2>
   <div class="card note">
-    <p><b>D-10 · 烟火互锁文档</b>：进入 Error 的恢复动作不含烟火断电互锁的说明，需与硬件组联合评审后补文档——属安全设计决策，不通过改代码解决。</p>
+    <p><b>D-10 · 烟火互锁（➖ 范围外，2026-12-30 重新定性）</b>：产品定位为<b>灯光秀</b>，无烟火需求。硬件证据：SCH_SeryFC_1008A 原理图（4 页）中不存在烟火点火通道（无点火 MOSFET / 信口 / 独立使能）。上游 Skybrush _Pyro 代码保留不启用；未来硬件组若设计烟火通道（独立使能 + 回读），再重启互锁评审。</p>
     <p><b>D-13 · WCET 标定</b>：manager 50Hz 调度任务在最坏情况下的执行时间未在目标硬件（STM32F/H7）实测。SITL 与仿真不构成证据，需真机逻辑分析仪或 DWT 周期计数实测。</p>
     <p><b>上游 CI flaky 记录</b>：继承自上游的 4 个 workflow（test plane / test blimp / colcon / Macos Build）存在与代码无关的偶发失败（两轮 CI 实证：plane 6 挂 5 过 1；blimp 两轮不同结果；colcon 代码零差异两轮不同结果；macOS 两轮取消的是不同 job）。<b>SeryFC SHOW Firmware 专属门禁两轮全绿</b>。处置原则：真失败修代码，flaky 重跑验证。</p>
   </div>
 
 </section>
 
+<!-- ============ 模块④：意外处理全剧本 ============ -->
+<section id="m4" class="module">
+
+  <h2>三层防护<span class="en">Who catches the failure</span></h2>
+  <p class="lead">SHOW 模式没有一行自己的 failsafe 代码（grep 证实）——意外处理是分层的：越往上发生概率越低、后果越重、响应越硬。<b>能软的软、该硬的硬</b>是全部设计哲学。</p>
+  <div class="code">      ┌───────────────────────────────┐
+      │ 全局 failsafe（硬）             │ ← 任何模式都拦不住，编舞无条件作废
+      ├───────────────────────────────┤
+      │ Error 舞台（中）                │ ← SHOW 域自检失败，电机不让转/停（见模块① §8）
+      ├───────────────────────────────┤
+      │ Degraded 降级（软）             │ ← RTK 门限失守，安全换精度，演出继续（见模块① §6）
+      ├───────────────────────────────┤
+      │ 周期级重试（微）                │ ← Home 重设失败、灯光丢包、采样不足
+      └───────────────────────────────┘</div>
+
+  <h2>第 1 层 · 全局 failsafe：SHOW 无法豁免<span class="en">Hard floor</span></h2>
+  <p class="lead"><code>Copter::failsafe_check()</code> 触发后直接 <code>set_mode()</code> 切走模式，exit() 被调、编舞作废。这层不是 SHOW 写的，但表演作业必须按它配参：</p>
+  <table>
+    <tr><th>全局意外</th><th>参数</th><th>对编舞的作用</th></tr>
+    <tr><td>电台丢失</td><td>FS_THR_ENABLE</td><td>编舞中飞手本无摇杆输入；设了 RTL 则中断返航。<b>表演通常设 DISABLED</b>（遥控故障靠轨迹走完）——战术取舍，写进飞行计划</td></tr>
+    <tr><td>低电压</td><td>FS_BATT_ENABLE</td><td>→ RTL/LAND，编舞中断。<b>电池余量必须覆盖整场 + 返航，这参数是编舞时长的硬天花板</b></td></tr>
+    <tr><td>EKF 故障</td><td>—</td><td>→ 原地 LAND，最保守</td></tr>
+    <tr><td>GCS 丢失</td><td>FS_GCS_ENABLE</td><td>表演时钟在板上继续走；配了则中断返航</td></tr>
+  </table>
+
+  <h2>第 2 层 · exit() 六步清理<span class="en">No ghost state</span></h2>
+  <p class="lead">无论主动切走还是 failsafe 切走，<code>mode_drone_show.cpp exit()</code> 都执行：</p>
+  <table>
+    <tr><th>动作</th><th>防什么</th></tr>
+    <tr><td><code>_landing_phase = Idle</code></td><td>残留降落相位在下次进 SHOW 时"鬼魂纠缠"</td></tr>
+    <tr><td><code>_rtk_takeoff_valid = false</code></td><td>起飞 pad 作废，下一架次重新采集</td></tr>
+    <tr><td>清 <code>_prevent_arming_until_msec</code> / 通知时间变化 / 舞台置 Off</td><td>倒计时中间被切走不残留半成品状态</td></tr>
+    <tr><td><code>manager.notify_drone_show_mode_exited()</code></td><td>manager 侧同步复位</td></tr>
+  </table>
+  <div class="card note"><b>对称性</b>：mode_rtl.cpp exit() 里对称调用 <code>cancel_rtl_landing()</code>——两边互相同步，状态机才不会两边都想管降落。</div>
+
+  <h2>三个意外剧本串讲<span class="en">End-to-end scenarios</span></h2>
+  <table>
+    <tr><th>剧本</th><th>代码路径</th><th>结局与日志证据</th></tr>
+    <tr><td><b>A · 表演中 RTK 漂移</b></td><td>Performing 不受影响（轨迹跟随用表演时钟不用 RTK）→ 收尾 Land → 降落相位机某周期 fix 超龄（&gt;SHOW_RTK_MAXAGE 500ms）→ Degraded</td><td>安全落地，偏约 0.4m。日志：一条 <code>RTK trim off: standard landing</code> WARNING + GPS.Acc 曲线抬升点</td></tr>
+    <tr><td><b>B · 空中撤销授权</b></td><td>授权检查只在地面倒计时阶段——空中撤销<b>编舞继续走完</b>。急停的正确路径是 GCS 强切模式（全局层）</td><td>反直觉设计：空中停电机=坠机，所以"叫停"必须走全局硬切，不走授权。面试高频陷阱题</td></tr>
+    <tr><td><b>C · T-5s EKF 挂掉</b></td><td>全局 EKF failsafe 抢在倒计时前面切 LAND/disarm → exit() 清理 → Show 时钟从未启动</td><td>十机群只此一台退场，其余 9 架照飞——Wave10 脚本每机独立实例/日志目录的意义</td></tr>
+  </table>
+
+  <h2>开演前参数清单<span class="en">Pre-show parameter checklist</span></h2>
+  <p class="lead">一场表演开始前"要改什么、怎么改、为什么每场都要"。原则：<b>每场必设的只有"这场演出"的属性</b>（时刻/地点/朝向/授权），飞机属性一次配好终身不动。</p>
+  <table>
+    <tr><th>参数</th><th>默认</th><th>谁来写</th><th>为什么每场重设</th></tr>
+    <tr><td><code>SHOW_START_TIME</code> / <code>SHOW_START_MSEC</code></td><td class="up">-1（未设置）</td><td>Live 排期自动写</td><td>开演时刻；默认 -1 时拒绝起飞（Error 矩阵 #5）</td></tr>
+    <tr><td><code>SHOW_ORIGIN_LAT / LNG / AMSL</code></td><td class="up">0（无效）</td><td>Live「Setup environment」</td><td>换场地＝换轨迹坐标系原点；未设置拒绝解锁</td></tr>
+    <tr><td><code>SHOW_ORIENTATION</code></td><td class="up">-1（未设置）</td><td>Live「Setup environment」</td><td>舞台朝向决定轨迹整体旋转；未设置拒绝解锁（Error 矩阵 #4）</td></tr>
+    <tr><td><code>SHOW_START_AUTH</code></td><td class="up">Revoked</td><td>Live 授权流程</td><td>授权是"本场演出许可"，开场前默认撤回是安全设计</td></tr>
+    <tr><td><code>SHOW_OPTIONS</code></td><td>0</td><td>手动 / 参数文件</td><td>bit4=16 圆形降落 RTK 修正、bit5=32 返航修正——每场按场地 RTK 状态决策</td></tr>
+    <tr><td><code>SHOW_TAKEOFF_ALT</code> / <code>SHOW_LED0_*</code> / <code>SHOW_CTRL_MODE</code> / <code>SHOW_CTRL_RATE</code> / <code>SHOW_SYNC_MODE</code> / <code>SHOW_GROUP</code> / <code>SHOW_MODE_BOOT</code></td><td>出厂默认</td><td>装机时一次配好</td><td>飞机属性，与场地无关，不随场次变化</td></tr>
+    <tr><td><code>SHOW_RTK_HACC / SPEED / SPREAD / CORRMAX / MAXAGE</code></td><td>0.05m / 0.10m/s / 0.05m / 0.25m / 500ms</td><td>默认即可</td><td>修正门限；仅现场电磁环境差 / RTK 质量差时微调</td></tr>
+  </table>
+
+  <h2>怎么改：四条路径<span class="en">Four ways to set them</span></h2>
+  <div class="grid2">
+    <div class="card note">
+      <b>① Live 图形界面（推荐，十机实战路径）</b>
+      <p style="font-size:14px">Setup environment → 写 ORIGIN_* + ORIENTATION；Show control 排期 → 写 START_TIME；授权按钮 → 写 START_AUTH。<b>解锁门槛（allows_arming）硬性检查原点+朝向已显式设置</b>——这就是为什么这四组不能漏。</p>
+    </div>
+    <div class="card note">
+      <b>② MAVProxy 手动（单机调试）</b>
+      <div class="code">param set SHOW_START_TIME 1735560000
+param set SHOW_ORIGIN_LAT -35.363261
+param set SHOW_ORIGIN_LNG 149.165230
+param set SHOW_ORIGIN_AMSL 584000
+param set SHOW_ORIENTATION 90
+param set SHOW_OPTIONS 16      # bit4 降落修正</div>
+    </div>
+    <div class="card note">
+      <b>③ 参数文件批量（SITL 十机）</b>
+      <p style="font-size:14px"><code>wave10-rtk.parm</code> 放 Wave10 目录 → wave10.py / wave10_skybrush.py 自动以 <code>--defaults</code> 逗号附加加载，十架同配；改名 <code>.off</code> 即对照组。</p>
+    </div>
+    <div class="card note">
+      <b>④ 为什么 SITL 每轮全默认</b>
+      <p style="font-size:14px">wave10 脚本每轮 <code>mkdtemp</code> 新建目录 → 每架 eeprom 全新 → 上述全部回默认 → 十架都要靠 Live 逐架写（Assign/Upload 必须 10/10 successful）。真机 eeprom 持久，仅时刻/授权每场刷新。</p>
+    </div>
+  </div>
+  <div class="card keep">
+    <b>快速自检</b>：解锁被拒时看 GCS 消息（拒绝文案直接点名缺哪个）；<code>param show SHOW_*</code> 一次性核对全部。表演文件（.skyc）不是参数——每场 Upload 走 MAVLink，不进参数表。
+  </div>
+
+  <div class="card keep">
+    <b>与模块的交叉引用</b>：Error 8 触发矩阵与精确调用点见<b>模块① §8</b>；RTK 降落相位机每周期门限检查（HACC/SPEED/MAXAGE/SPREAD/CORRMAX）见<b>模块① §6</b>；SHOW_RTK_* 参数族设计见<b>模块② D-05/D-06</b>。本模块只讲"谁兜底"，不重复"怎么检查"。
+  </div>
+
+</section>
+
+<!-- ============ 模块⑤：全流程执行轨迹 ============ -->
+<section id="m5" class="module">
+
+  <h2>执行轨迹总览<span class="en">Execution trace</span></h2>
+  <p class="lead">像调试器单步日志：从上电到落地，每步标 <code>文件:行</code>，出错走哪行也标出来（✗）。每步的"为什么这样写"见模块①对应章节。行号经源码核对。</p>
+
+  <svg viewBox="0 0 920 430" style="width:100%;background:var(--bg2);border:1px solid var(--border);border-radius:10px;margin:14px 0" font-family="Segoe UI,sans-serif">
+    <rect x="10" y="26" width="900" height="240" rx="10" fill="none" stroke="#58a6ff" stroke-dasharray="6 4" opacity=".55"/>
+    <text x="24" y="18" fill="#58a6ff" font-size="13">全局 failsafe 包络：任意时刻 EKF/电池/电台/GCS 触发 → 硬切 RTL/LAND（exit 六步清理，编舞作废）</text>
+    <text x="24" y="46" fill="#8b949e" font-size="12">蓝色实线 = 正常转场 · 红色虚线 = Error 触发（8 个，见模块④）</text>
+    <g font-size="14">
+      <rect x="24" y="70" width="88" height="44" rx="8" fill="#161b22" stroke="#30363d"/><text x="68" y="97" fill="#e6edf3" text-anchor="middle">上电</text>
+      <path d="M112 92 h30" stroke="#58a6ff" marker-end="url(#arr)"/>
+      <rect x="142" y="70" width="120" height="44" rx="8" fill="#161b22" stroke="#30363d"/><text x="202" y="97" fill="#e6edf3" text-anchor="middle">切入 SHOW(127)</text>
+      <path d="M262 92 h30" stroke="#58a6ff" marker-end="url(#arr)"/>
+      <rect x="292" y="70" width="82" height="44" rx="8" fill="#161b22" stroke="#30363d"/><text x="333" y="97" fill="#e6edf3" text-anchor="middle">Init</text>
+      <path d="M374 92 h28" stroke="#58a6ff" marker-end="url(#arr)"/>
+      <rect x="402" y="62" width="180" height="60" rx="8" fill="#161b22" stroke="#30363d"/><text x="492" y="86" fill="#e6edf3" text-anchor="middle">等待开始时间</text><text x="492" y="106" fill="#8b949e" text-anchor="middle" font-size="12">T-10s 校准 · T-8s 解锁</text>
+      <path d="M582 92 h28" stroke="#58a6ff" marker-end="url(#arr)"/>
+      <rect x="610" y="62" width="130" height="60" rx="8" fill="#161b22" stroke="#30363d"/><text x="675" y="86" fill="#e6edf3" text-anchor="middle">起飞</text><text x="675" y="106" fill="#8b949e" text-anchor="middle" font-size="12">RTK 锁点 + 爬升</text>
+      <path d="M675 122 v28" stroke="#58a6ff" marker-end="url(#arr)"/>
+      <rect x="580" y="150" width="190" height="44" rx="8" fill="#161b22" stroke="#d29922"/><text x="675" y="177" fill="#e6edf3" text-anchor="middle">表演 · 50Hz 轨迹插值</text>
+      <path d="M580 172 h-30" stroke="#58a6ff" marker-end="url(#arr)"/>
+      <rect x="380" y="150" width="170" height="44" rx="8" fill="#161b22" stroke="#30363d"/><text x="465" y="177" fill="#e6edf3" text-anchor="middle">收尾 RTL/Land/Loiter</text>
+      <path d="M380 172 h-28" stroke="#58a6ff" marker-end="url(#arr)"/>
+      <rect x="180" y="150" width="172" height="44" rx="8" fill="#161b22" stroke="#3fb950"/><text x="266" y="170" fill="#e6edf3" text-anchor="middle">RTK 降落</text><text x="266" y="187" fill="#8b949e" text-anchor="middle" font-size="12">门限链 · Degraded 可退出</text>
+      <path d="M180 172 h-28" stroke="#58a6ff" marker-end="url(#arr)"/>
+      <rect x="24" y="150" width="128" height="44" rx="8" fill="#12321c" stroke="#3fb950"/><text x="88" y="177" fill="#3fb950" text-anchor="middle">Landed 落地</text>
+    </g>
+    <g font-size="13">
+      <rect x="240" y="330" width="440" height="56" rx="8" fill="rgba(248,81,73,.08)" stroke="#f85149" stroke-dasharray="5 4"/>
+      <text x="460" y="354" fill="#f85149" text-anchor="middle" font-weight="bold">Error 舞台（8 触发）</text>
+      <text x="460" y="374" fill="#8b949e" text-anchor="middle" font-size="12">地面 6 个：坏配置不许转电机 · 空中 2 个：电机已被动上锁（坠落中），保持上锁+红闪</text>
+      <path d="M333 114 L 380 326" stroke="#f85149" stroke-dasharray="5 4" opacity=".7" marker-end="url(#arrR)"/>
+      <path d="M492 122 L 430 326" stroke="#f85149" stroke-dasharray="5 4" opacity=".7" marker-end="url(#arrR)"/>
+      <path d="M640 122 L 490 326" stroke="#f85149" stroke-dasharray="5 4" opacity=".7" marker-end="url(#arrR)"/>
+      <path d="M675 194 L 520 326" stroke="#f85149" stroke-dasharray="5 4" opacity=".7" marker-end="url(#arrR)"/>
+    </g>
+    <defs>
+      <marker id="arr" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 z" fill="#58a6ff"/></marker>
+      <marker id="arrR" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 z" fill="#f85149"/></marker>
+    </defs>
+  </svg>
+
+  <h2>阶段 0 · 上电（一次性）<span class="en">Power-on</span></h2>
+  <div class="code">ChibiOS 启动 → AP_HAL 初始化
+→ 各库构造：AC_DroneShowManager 构造 _landing_monitor(*this)
+→ 参数从 EEPROM 装载（SHOW_* 族；SITL 每轮 mkdtemp → 全默认）
+→ Copter::init_ardupilot()
+   ├ 注册 400Hz 快循环任务表          Copter.cpp:113
+   └ 注册 50Hz manager 任务           Copter.cpp:247  [MODE_DRONE_SHOW_ENABLED]
+✗ 编译开关没开（config.h:181）→ 模式 127 切不进去，后面全部不发生</div>
+
+  <h2>阶段 0.5 · 建目录 + 舞步加载（文件系统链路）<span class="en">Storage &amp; show file</span></h2>
+
+  <div class="code">AC_DroneShowManager::init()
+   ├ :98  _create_show_directory()     Loader.cpp:56-92
+   │      ├ EXPECT_DELAY_MS(3000)  ← 声明"可能耗 3s"，期间调度器喂狗不判卡死
+   │      ├ mkdir("/COLLMOT")      SITL 为 "./collmot"   Constants.h:88-96
+   │      └ EEXIST = 已存在算成功；✗ 没卡/挂载失败 → console + _init_ok=false
+   │        为什么最早调：mkdir 需大量空闲内存（ArduPilot issue #16103）
+   ├ :128 _load_show_file_from_storage()   ← 此时 Live 还没传
+   │      └ stat ENOENT → return true（"无文件"是合法状态，首次必走此分支）
+   └ :130/:132 元数据写进 SHOW_SWARM_* 参数 + 配置哈希
+
+文件来源：Live「Upload show data」→ MAVLink FTP PUT → /COLLMOT/show.skyb
+   └ FTP 是通用协议，固件零专用代码（D-09 核实 GCS_FTP 保持上游原版）
+
+上传完成 → CMD_USER_1 → reload_or_clear_show()   Loader.cpp:22-46
+   ├ :25 电机 armed？→ 拒绝（飞行中不许换舞步）
+   └ :41 再次 _load_show_file_from_storage() → 十二步见下表</div>
+
+  <table>
+    <tr><th style="width:30px">步</th><th style="width:90px">位置</th><th>动作</th><th style="width:230px">失败时</th></tr>
+    <tr><td>1</td><td>Loader.cpp:132</td><td>清空剧本/场景/元数据/像素网格，free 旧缓冲</td><td>—（重载的起点）</td></tr>
+    <tr><td>2</td><td>:150</td><td>stat 文件：ENOENT = 无文件，返回成功</td><td>✗ 其他错误 → GCS "File access failed"；空文件 → "Empty show file"</td></tr>
+    <tr><td>3</td><td>:181</td><td>calloc 按文件大小申请整块内存</td><td>✗ → GCS "File too large to load"</td></tr>
+    <tr><td>4</td><td>:206-261</td><td>open + 分块循环 read（块 4096B）</td><td>✗ IO 错/提前 EOF → goto exit 统一清理</td></tr>
+    <tr><td>5</td><td>:267</td><td>读满校验（实际读到的 ≠ 声明大小）</td><td>✗ → GCS "Incomplete show file"</td></tr>
+    <tr><td>6</td><td>:283</td><td>Skybrush 库解析轨迹/灯光/偏航/事件</td><td>✗ → success=false</td></tr>
+    <tr><td>7</td><td>:300</td><td>像素网格 + 调色板解析（&= 累积，失败也跑完）</td><td>并入 success</td></tr>
+    <tr><td>8</td><td>:314</td><td>元数据块解析（无元数据 = 合法）</td><td>✗ 损坏 → console + false</td></tr>
+    <tr><td>9</td><td>:336</td><td>轨迹统计（:504）：时长/起降时刻；起终点距离 → <b>_trajectory_is_circular（RTK 圆形修正的判定依据）</b>；起飞时刻提前电机 spool 时间</td><td>✗ 时序不合理 → 属性置无效 → plausible=false</td></tr>
+    <tr><td>10</td><td>:384</td><td>场景时长（末场景 DYNAMIC_DURATION）；烟火事件时间补偿</td><td>—</td></tr>
+    <tr><td>11</td><td>:437</td><td>缓冲所有权移交 _show_data；首场景打 SceneTag_MainShow</td><td>失败则全部 clear</td></tr>
+    <tr><td>12</td><td>:472</td><td>exit 标签统一清理：free 缓冲 + close fd（goto 资源管理模式）</td><td>保证任何失败不泄漏</td></tr>
+  </table>
+  <div class="card note"><b>两个接口点</b>：① 没舞步 = <code>loaded_show_data_successfully()=false</code>（Loader.cpp:14）= 解锁拒绝 + Error #1；② 第 9 步算出的闭合轨迹标志，就是阶段 5 里 RTK 圆形降落修正是否启用的一半依据（另一半是 SHOW_OPTIONS bit4）。彩蛋：wave10 脚本 <code>(folder/"collmot").mkdir</code> 预建的就是同一目录。</div>
+
+  <h2>阶段 1 · 切入 SHOW 模式<span class="en">Mode entry</span></h2>
+  <div class="code">GCS/MAVLink set_mode(127) → ModeDroneShow::init(ignore_checks)
+   └ initialization_start()           mode_drone_show_takeoff.cpp:43
+      ├ _next_stage_after_takeoff = Performing
+      ├ wp_nav / auto_takeoff 初始化
+      └ show_manager->initialization() 失败？
+         ✗ 是 → error_start()        takeoff.cpp:75-77   [Error #1]
+_run() switch 进 DroneShow_Init        mode_drone_show.cpp:125-129
+   └ initialization_run() → 检查在地面 → 转 WaitForStartTime</div>
+
+  <h2>阶段 2 · WaitForStartTime（400Hz，T-10s 起）<span class="en">Ground countdown</span></h2>
+  <div class="code">每个 400Hz tick：
+run() → case WaitForStartTime → wait_for_start_time_run()   takeoff.cpp:118
+   ├ 距开演 > 10s？ → pos_control->NED_standby_reset()，等待
+   ├ T-10s（一次）：校准气压计 + set_home_to_current_location
+   │    ✗ 失败重试耗尽 → error_start()          takeoff.cpp:192-194  [Error #2]
+   ├ T-8s（一次）：manager 前置全过 → start_motors_if_not_running()
+   │    ✗ 窗口超时没解锁 → error_start()        takeoff.cpp:247-249  [Error #3]
+   ├ 每 tick：授权撤销？ → stop_motors_if_started()，退回等待（不起 Error）
+   ├ 每 tick：集体返航触发？ → landing_start()（跳过起飞直接降落）
+   └ 时间到且已解锁 → takeoff_start()
+并行（50Hz 调度任务，Copter.cpp:608）：
+AC_DroneShowManager::update() → _landing_monitor.update()
+   └ 地面未解锁 + OPTIONS 修正位开 → 给 5 格 RTK 采样窗口喂 fix
+灯光：呼吸蓝（未授权）/ 呼吸绿（已授权）——Lights.cpp 状态机</div>
+
+  <svg viewBox="0 0 920 250" style="width:100%;background:var(--bg2);border:1px solid var(--border);border-radius:10px;margin:14px 0" font-family="Segoe UI,sans-serif">
+    <text x="24" y="30" fill="#58a6ff" font-size="14">双节拍：400Hz 状态机骨架（每 2.5ms） × 50Hz 管理器（每 20ms = 每 8 个骨架拍）</text>
+    <g font-size="12">
+      <text x="24" y="78" fill="#8b949e">400Hz</text>
+      <g fill="#1c2a3a" stroke="#58a6ff">
+        <rect x="90" y="60" width="82" height="30" rx="5"/><rect x="180" y="60" width="82" height="30" rx="5"/><rect x="270" y="60" width="82" height="30" rx="5"/><rect x="360" y="60" width="82" height="30" rx="5"/><rect x="450" y="60" width="82" height="30" rx="5"/><rect x="540" y="60" width="82" height="30" rx="5"/><rect x="630" y="60" width="82" height="30" rx="5"/><rect x="720" y="60" width="82" height="30" rx="5"/>
+      </g>
+      <text x="131" y="80" fill="#c9d1d9" text-anchor="middle">run()</text><text x="221" y="80" fill="#c9d1d9" text-anchor="middle">run()</text><text x="311" y="80" fill="#c9d1d9" text-anchor="middle">run()</text><text x="401" y="80" fill="#c9d1d9" text-anchor="middle">run()</text><text x="491" y="80" fill="#c9d1d9" text-anchor="middle">run()</text><text x="581" y="80" fill="#c9d1d9" text-anchor="middle">run()</text><text x="671" y="80" fill="#c9d1d9" text-anchor="middle">run()</text><text x="761" y="80" fill="#c9d1d9" text-anchor="middle">run()</text>
+      <text x="24" y="130" fill="#8b949e">50Hz</text>
+      <g fill="#251a3a" stroke="#bc8cff">
+        <rect x="90" y="112" width="82" height="30" rx="5"/><rect x="270" y="112" width="82" height="30" rx="5"/><rect x="450" y="112" width="82" height="30" rx="5"/><rect x="630" y="112" width="82" height="30" rx="5"/>
+      </g>
+      <text x="131" y="132" fill="#c9d1d9" text-anchor="middle" font-size="11">manager.update()</text><text x="311" y="132" fill="#c9d1d9" text-anchor="middle" font-size="11">manager.update()</text><text x="491" y="132" fill="#c9d1d9" text-anchor="middle" font-size="11">manager.update()</text><text x="671" y="132" fill="#c9d1d9" text-anchor="middle" font-size="11">manager.update()</text>
+      <text x="24" y="182" fill="#8b949e">25Hz 灯光</text>
+      <g fill="#33290f" stroke="#d29922">
+        <rect x="180" y="164" width="82" height="30" rx="5"/><rect x="360" y="164" width="82" height="30" rx="5"/><rect x="540" y="164" width="82" height="30" rx="5"/><rect x="720" y="164" width="82" height="30" rx="5"/>
+      </g>
+      <text x="221" y="184" fill="#c9d1d9" text-anchor="middle" font-size="11">补发灯光指令</text><text x="401" y="184" fill="#c9d1d9" text-anchor="middle" font-size="11">补发灯光指令</text><text x="581" y="184" fill="#c9d1d9" text-anchor="middle" font-size="11">补发灯光指令</text><text x="761" y="184" fill="#c9d1d9" text-anchor="middle" font-size="11">补发灯光指令</text>
+    </g>
+    <path d="M90 210 h712" stroke="#30363d"/><path d="M90 204 v12" stroke="#30363d"/><path d="M802 204 v12" stroke="#30363d"/>
+    <text x="90" y="234" fill="#8b949e" font-size="12">0ms</text><text x="800" y="234" fill="#8b949e" font-size="12" text-anchor="end">20ms</text>
+    <text x="446" y="234" fill="#8b949e" font-size="12" text-anchor="middle">一个 50Hz 周期 = 8 个 400Hz 骨架拍；骨架每拍都跑状态机，管理器/灯光按各自分频插空</text>
+  </svg>
+
+  <h2>阶段 3 · Takeoff（400Hz）<span class="en">Takeoff</span></h2>
+  <div class="code">takeoff_start()                    takeoff.cpp:321
+   ├ capture_rtk_takeoff_pad()      ← 5 样本平均锁起飞点（不足 5 样本 → pad 无效，修正静默关闭）
+   ├ 读 EKF 高度 ✗ 失败 → error_start()   takeoff.cpp:312-314  [Error #6]
+   ├ manager 否决 → error_start()   takeoff.cpp:300-304    [Error #5]
+   └ auto_takeoff.start_m()         takeoff.cpp:341
+每个 tick：auto_takeoff.run()       takeoff.cpp:406
+   ├ !motors->armed()？
+   │    ✗ 是（坠机中）→ "Motors disarmed during takeoff" + error_start()  :408-414  [Error #7]
+   └ takeoff_completed()？（70% 高度 + 轨迹目标已追上）
+        └ 是 → _set_stage(Performing)</div>
+
+  <h2>阶段 4 · Performing（400Hz 骨架 + 50Hz 插值）<span class="en">The show</span></h2>
+  <div class="code">每个 400Hz tick：performing_run()
+   ├ !motors->armed()？✗ → "Motors disarmed during show" + error_start()  :69-75  [Error #8]
+   ├ 每 50Hz：send_guided_mode_command_during_performance()
+   │    └ manager 按表演时钟插值 pos/vel/acc/yaw
+   │       → mode_guided.set_pos_vel_accel_NED_m()   :164  ← 全剧关键一行
+   │          → AC_WPNav / AC_PosControl 标准导航栈
+   │    ✗ 下发失败（should_exit_mode）→ loiter_start() 悬停等恢复    :76-79
+   ├ 每 25Hz：_repeat_last_rgb_led_command() 补发灯光  :136
+   ├ mode_guided.run() 跑控制环（位置环 50Hz / 姿态环 400Hz）
+   └ performing_completed()？（轨迹播完）
+        └ 是 → 收尾三选一：RTL / landing_start() / loiter_start()
+灯光：颜色不再呼吸——直接读轨迹点 RGB</div>
+
+  <h2>阶段 5 · 收尾降落（Land + RTK 修正）<span class="en">Landing</span></h2>
+  <div class="code">landing_start(track_takeoff = pad 有效时 true)
+   └ _set_stage(Landing)；LandingMonitor 相位 → Locked→Align
+每个 400Hz tick：landing_run()
+   ├ mode_land.run()（官方降落控制器执行下降）
+   └ 每 50Hz：manager.get_landing_target() → mode_land 目标微调
+      LandingMonitor.cpp:294-337 门限链：
+      fix 年龄 ≤ SHOW_RTK_MAXAGE(500ms)？ ✗ → Degraded
+      精度 ≤ HACC(0.05m)？速度 ≤ 0.10m/s？离 pad ≤ SPREAD(0.05m)？ ✗ → Degraded
+      （Degraded：播一次 "RTK trim off: standard landing"，相位机保证只播一次）
+      修正量 ≤ CORRMAX(0.25m)？ ✗ 本周期不修正
+      接近地面 → 相位 Final，停止修正
+   └ landed_completed？（着地 + 低油门 + 低速度）
+        └ 是 → landed_start() → landed_run()</div>
+
+  <svg viewBox="0 0 920 330" style="width:100%;background:var(--bg2);border:1px solid var(--border);border-radius:10px;margin:14px 0" font-family="Segoe UI,sans-serif">
+    <text x="24" y="28" fill="#58a6ff" font-size="14">RTK 降落相位机：主链每步都有门限，失守即右转 Degraded（只警告一次，退回常规降落）</text>
+    <g font-size="13">
+      <rect x="40" y="60" width="120" height="40" rx="8" fill="#161b22" stroke="#30363d"/><text x="100" y="85" fill="#e6edf3" text-anchor="middle">Idle</text>
+      <path d="M160 80 h30" stroke="#3fb950" marker-end="url(#arrG)"/><text x="175" y="70" fill="#8b949e" font-size="11" text-anchor="middle">5 样本全过门限</text>
+      <rect x="190" y="60" width="120" height="40" rx="8" fill="#161b22" stroke="#30363d"/><text x="250" y="85" fill="#e6edf3" text-anchor="middle">Locked</text>
+      <path d="M310 80 h30" stroke="#3fb950" marker-end="url(#arrG)"/><text x="325" y="70" fill="#8b949e" font-size="11" text-anchor="middle">降落启动 + pad 有效</text>
+      <rect x="340" y="60" width="120" height="40" rx="8" fill="#161b22" stroke="#30363d"/><text x="400" y="85" fill="#e6edf3" text-anchor="middle">Align</text>
+      <path d="M460 80 h30" stroke="#3fb950" marker-end="url(#arrG)"/><text x="475" y="70" fill="#8b949e" font-size="11" text-anchor="middle">横向稳定</text>
+      <rect x="490" y="60" width="130" height="40" rx="8" fill="#161b22" stroke="#30363d"/><text x="555" y="85" fill="#e6edf3" text-anchor="middle">Descend 修正</text>
+      <path d="M620 80 h30" stroke="#3fb950" marker-end="url(#arrG)"/><text x="635" y="70" fill="#8b949e" font-size="11" text-anchor="middle">接近地面 AGL 小</text>
+      <rect x="650" y="60" width="110" height="40" rx="8" fill="#161b22" stroke="#30363d"/><text x="705" y="85" fill="#e6edf3" text-anchor="middle">Final 停修正</text>
+      <path d="M705 100 v30" stroke="#3fb950" marker-end="url(#arrG)"/>
+      <rect x="640" y="130" width="180" height="40" rx="8" fill="#12321c" stroke="#3fb950"/><text x="730" y="155" fill="#3fb950" text-anchor="middle">落地报 offset X.XX m</text>
+      <rect x="300" y="230" width="330" height="60" rx="8" fill="rgba(248,81,73,.08)" stroke="#f85149" stroke-dasharray="5 4"/>
+      <text x="465" y="254" fill="#f85149" text-anchor="middle" font-weight="bold">Degraded 降级</text>
+      <text x="465" y="274" fill="#8b949e" text-anchor="middle" font-size="12">fix 超龄 &gt;500ms · 精度 &gt;0.05m · 速度 &gt;0.10 · 离 pad &gt;0.05m</text>
+      <path d="M400 100 L 440 226" stroke="#f85149" stroke-dasharray="5 4" marker-end="url(#arrR)"/>
+      <path d="M555 100 L 480 226" stroke="#f85149" stroke-dasharray="5 4" marker-end="url(#arrR)"/>
+      <text x="330" y="160" fill="#f85149" font-size="11">任一门限失守</text>
+      <text x="705" y="200" fill="#8b949e" font-size="11">修正量 &gt; CORRMAX(0.25m) 时：不转移，仅本周期跳过修正</text>
+    </g>
+    <defs>
+      <marker id="arrG" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 z" fill="#3fb950"/></marker>
+      <marker id="arrR" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 z" fill="#f85149"/></marker>
+    </defs>
+  </svg>
+
+  <h2>阶段 6 · Landed<span class="en">Touchdown</span></h2>
+  <div class="code">landed_run()
+   ├ 强制 disarm（若还 armed）
+   ├ 灯光：表演色 → 结束状态
+   └ 播一次 "RTK landing estimated offset X.XX m"   LandingMonitor.cpp:334-364
+      ✗ 位置读不到 → "RTK landing offset unavailable"
+→ 停在 Landed 等下一场；exit() 时六步清理（mode_drone_show.cpp exit）</div>
+
+  <h2>全局兜底（任何阶段可插入）<span class="en">Hard floor</span></h2>
+  <div class="code">Copter::failsafe_check()（EKF/电池/电台/GCS 任一触发）
+   └ set_mode(RTL/LAND/…) → ModeDroneShow::exit() 六步清理 → 编舞作废</div>
+
+  <div class="card keep">
+    <b>交叉引用</b>：每步的"为什么"与小白解释见<b>模块①</b>；Error 8 触发语义见<b>模块④</b>；RTK 门限取值见<b>模块② D-05/D-06</b>。
+  </div>
+
+</section>
+
+<!-- ============ 模块⑥：真机部署与上电流程 ============ -->
+<section id="m6" class="module">
+
+  <h2>这块板是什么<span class="en">SeryFC_1008A at a glance</span></h2>
+  <p class="lead">全部结论取自 <code>libraries/AP_HAL_ChibiOS/hwdef/SeryFC_1008A/</code>（hwdef.dat / hwdef-bl.dat / defaults.parm）。所谓"下载固件"，下载的就是按这套硬件描述编译出来的 ArduCopter 二进制——硬件描述文件是固件与板卡的唯一契约。</p>
+  <table>
+    <tr><th style="width:190px">项目</th><th>取值</th><th style="width:330px">依据（hwdef.dat）</th></tr>
+    <tr><td>主控</td><td>STM32H743（Cortex-M7，16 MHz 外部晶振）</td><td><code>MCU STM32H7xx STM32H743xx</code> · <code>OSCILLATOR_HZ 16000000</code></td></tr>
+    <tr><td>Flash 布局</td><td>2 MB 总量，<b>前 128 KB 给 bootloader</b>，固件从 128 KB 偏移开始</td><td><code>FLASH_SIZE_KB 2048</code> · <code>FLASH_RESERVE_START_KB 128</code></td></tr>
+    <tr><td>板卡 ID</td><td><code>AP_HW_SERYFC_1008A</code>（临时本地 ID，发布前需在 board_types.txt 登记正式号）</td><td>hwdef.dat 与 hwdef-bl.dat 必须一致，bootloader 靠它拒绝刷错固件</td></tr>
+    <tr><td>IMU ×3</td><td>板载 BMI088（SPI4）+ 外置 BMI088 子板（SPI1）+ ICM42688（SPI4），全部快速采样</td><td><code>IMU …</code> ×3 · <code>HAL_DEFAULT_INS_FAST_SAMPLE 7</code></td></tr>
+    <tr><td>气压计 ×2 / 罗盘</td><td>MS5611（SPI3）+ SPL06（I2C3，待放开）；IST8310（I2C1，内置探测已禁用，用外置 GPS 模块罗盘）</td><td><code>BARO MS5611</code> · <code>COMPASS IST8310 …</code></td></tr>
+    <tr><td>参数存储</td><td><b>FRAM（ramtron，SPI2）</b>16 KB 参数区——真机参数掉电不丢</td><td><code>define HAL_WITH_RAMTRON 1</code></td></tr>
+    <tr><td>输出 / 卡座</td><td>8 路 PWM（CH1-8，CH1/CH3 支持 DShot 双向）· microSD 四线 SDMMC2 · USB OTG FS · CAN2 · IMU 加热（目标 45 ℃）· 安全开关</td><td><code>PWM(1..8)</code> · <code>SDMMC2</code> · <code>OTG1</code> · <code>CAN_ORDER 2</code> · <code>HAL_HAVE_SAFETY_SWITCH 1</code></td></tr>
+    <tr><td>表演开关</td><td>固件编译时启用 Skybrush 表演栈（模式 127）</td><td><code>define HAL_ENABLE_DRONE_SHOW 1</code></td></tr>
+  </table>
+
+  <h2>串口即参数<span class="en">SERIAL_ORDER = wiring map</span></h2>
+  <p class="lead">hwdef 里 <code>SERIAL_ORDER</code> 的顺序就是 <code>SERIALn</code> 参数编号——改顺序等于改所有串口参数的物理含义。真机接线时对照下表，GCS / GPS / LoRa 各就各位：</p>
+  <table>
+    <tr><th style="width:110px">参数名</th><th style="width:190px">物理串口</th><th>用途</th></tr>
+    <tr><td>SERIAL0</td><td>USB（OTG1）</td><td>地面站刷机 / 连接首选</td></tr>
+    <tr><td>SERIAL1</td><td>UART7</td><td>TELEM1（数传电台）</td></tr>
+    <tr><td>SERIAL2</td><td>USART3</td><td>TELEM2</td></tr>
+    <tr><td>SERIAL3</td><td>USART1</td><td>GPS1（含 I2C1 外接罗盘）</td></tr>
+    <tr><td>SERIAL4</td><td>UART8</td><td>板载模块，默认 MAVLink2</td></tr>
+    <tr><td>SERIAL5</td><td>USART6</td><td>TELEM3——<b>defaults.parm 里已禁用（-1）</b>，UART8 模块占用后为空口</td></tr>
+    <tr><td>SERIAL6</td><td>USART2</td><td>LoRa</td></tr>
+  </table>
+
+  <h2>固件从哪来<span class="en">Get the binary</span></h2>
+  <div class="grid2">
+    <div class="card">
+      <b>途径 A · 自己编译</b>
+      <div class="code">./waf configure --board SeryFC_1008A
+./waf copter -j4</div>
+      <p style="font-size:13.5px">产物在 <code>build/SeryFC_1008A/bin/</code>：hwdef 里开了 <code>BUILD_ABIN</code> 与 <code>HAVE_INTEL_HEX</code>，所以同时有 <b>.apj</b>（地面站刷机）、<b>.hex</b>（Mission Planner / SWD）、<b>.abin</b>（SD 卡刷机 / Web 刷机）和 .elf（调试符号）。</p>
+    </div>
+    <div class="card">
+      <b>途径 B · CI 现成产物（推荐）</b>
+      <div class="code">GitHub Actions → seryfc_show.yml
+  job: Build SeryFC_1008A
+  artifact: SeryFC_1008A-SHOW-&lt;commit-sha&gt;
+    ├ SeryFC_1008A-SHOW.apj
+    └ SHA256SUMS.txt</div>
+      <p style="font-size:13.5px">CI 在打包前已做两道校验：用 <code>arm-none-eabi-nm</code> 确认符号表里存在 <code>ModeDroneShow::run()</code> 与 <code>AC_CollMotFlockCtrl::var_info</code>（表演栈真的编进去了），并生成 SHA256 清单——真机刷的固件应与 <code>SHA256SUMS.txt</code> 对得上，避免"刷的到底是不是 CI 全绿那一版"。</p>
+    </div>
+  </div>
+
+  <h2>bootloader：第一次烧什么<span class="en">hwdef-bl.dat</span></h2>
+  <p class="lead">板子出厂 Flash 里是空的，得先烧一次 <b>bootloader</b>（占前 128 KB），之后刷固件就不用再碰 SWD。bootloader 由 <code>hwdef-bl.dat</code> 单独描述：</p>
+  <div class="code">USB-only bootloader（SeryFC_1008A 专用）
+├ APJ_BOARD_ID 与主固件一致 → 校验失败直接拒绝刷入（防刷错板）
+├ 等待刷机命令的顺序：USB → UART7 → USART3
+├ AP_BOOTLOADER_FLASH_FROM_SD_ENABLED 1 → 支持 SD 卡离线刷机
+└ FLASH_BOOTLOADER_LOAD_KB 128：预留 128 KB，正好对齐主固件的 FLASH_RESERVE_START_KB</div>
+  <div class="card note"><b>首次出厂唯一一次需要 SWD</b>：ST-Link 接 SWDIO/SWCLK（PA13/PA14），用 STM32CubeProgrammer 烧 bootloader 的 .hex（构建 <code>./waf bootloader</code> 产物）。烧完此后固件更新全部走 USB / SD 卡，不再需要调试器。</div>
+
+  <h2>刷固件的三种方式<span class="en">Flash the firmware</span></h2>
+  <table>
+    <tr><th style="width:60px">方式</th><th style="width:210px">用什么文件</th><th>步骤</th><th style="width:250px">适用场景</th></tr>
+    <tr>
+      <td><b>① USB</b></td>
+      <td><code>.apj</code>（CI 产物即此格式）</td>
+      <td>USB 连 SERIAL0 → Mission Planner / QGC → "Install Firmware / 加载自定义固件" → 选 .apj。地面站通过 MAVLink 让板上 bootloader 执行刷写</td>
+      <td>日常更新，最快最常用</td>
+    </tr>
+    <tr>
+      <td><b>② SD 卡</b></td>
+      <td><b><code>.abin</code>，且必须改名 <code>ardupilot.abin</code> 放在 SD 卡根目录</b></td>
+      <td>断电插卡 → 上电，bootloader 在主固件启动前检查 SD 根目录 <code>/ardupilot.abin</code> → 校验（AP_CheckFirmware）→ 刷入 → 自动改名为 <code>ardupilot-flashed.abin</code>（防重复刷，见 Tools/AP_Bootloader/flash_from_sd.cpp:307-383）</td>
+      <td>无电脑现场维护 / 批量十架挨个插卡刷</td>
+    </tr>
+    <tr>
+      <td><b>③ SWD</b></td>
+      <td><code>.hex</code>（或 bootloader+固件合并 hex）</td>
+      <td>ST-Link + STM32CubeProgrammer 直接烧写 Flash。注意烧主固件时起始地址是 0x08020000（128 KB 偏移），别覆盖 bootloader 区</td>
+      <td>首板产线 / 刷变砖救援</td>
+    </tr>
+  </table>
+  <div class="card note"><b>三个易踩坑</b>：① CI artifact 给的是 <b>.apj</b>（USB 用），SD 卡方式要自己用 <code>.abin</code>——两者不通用，别把 .apj 改名成 ardupilot.abin（.abin 是带头部的自描述格式）；② 刷完固件第一次上电，FRAM 里还是旧参数时，defaults.parm 的兜底值才生效——见下一节；③ 刷机期间保持 USB 供电稳定，刷到一半断电会留在 bootloader 等待状态（板子表现为"连不上固件但 USB 枚举正常"）。</div>
+
+  <h2>上电自检链（真机版阶段 0）<span class="en">Power-on self test</span></h2>
+  <p class="lead">模块⑤的"阶段 0"在真机上是这样展开的——前面比 SITL 多出 bootloader、传感器探测和 FRAM 装载三段：</p>
+  <div class="code">上电
+→ [128KB 区] bootloader：无刷机请求 → 校验 APP 区 → 跳转 0x08020000
+→ [固件] ChibiOS 启动（1kHz systick 用 TIM5）→ AP_HAL 初始化
+→ 引脚初始化：未被 hwdef 声明的脚一律"输出低 + 下拉"（DEFAULTGPIO OUTPUT LOW PULLDOWN，
+   防止上电瞬间悬空导致电调/舵机误动作）
+→ 电源轨使能：SENSOR_PWR_EN(PA15) + VDD_3V3_IMU_EN(PB2) 上电 → 传感器开始可访问
+→ 传感器探测（探测顺序与失败表现见下表）→ IMU 加热启动（目标 45 ℃，控第 2 个 IMU）
+→ 参数从 FRAM 装载；某参数不存在 → 用 defaults.parm 兜底值写入
+   （首次出厂：BATT_VOLT_MULT 7.666667 / SERIAL5_PROTOCOL -1 等在此生效）
+→ Copter::init_ardupilot()：注册 400Hz / 50Hz 任务 ← 与模块⑤阶段 0 接上
+→ SD 挂载 → /APM/LOGS 日志目录可用 → manager init() 建 /COLLMOT ← 与模块⑤阶段 0.5 接上
+✗ 任一传感器探测失败 → GCS "Bad <device>" + 黄闪/红闪；IMU 全挂则不允许解锁</div>
+  <table>
+    <tr><th style="width:150px">器件</th><th style="width:130px">总线</th><th>探测失败的真机表现</th></tr>
+    <tr><td>BMI088 ×2 / ICM42688</td><td>SPI4 / SPI1</td><td>GCS "Bad IMU Health"；三个 IMU 全挂 → 无法解锁。机体方向需与 hwdef 的 ROTATION 设置一致（贴片方向待确认项已在 hwdef 注释标注）</td></tr>
+    <tr><td>MS5611 / SPL06</td><td>SPI3 / I2C3</td><td>无气压计 → 高度估计退化，T-10s 的 baro 校准（模块⑤阶段 2）会失败走向 Error #2</td></tr>
+    <tr><td>IST8310（外置）</td><td>GPS 模块 I2C1</td><td>无罗盘 → 解锁拒绝（Arming 检查），先检查 GPS 模块接线</td></tr>
+    <tr><td>FRAM（ramtron）</td><td>SPI2</td><td>参数退化为 Flash 模拟存储/默认值；出厂首板第一次上电无此告警属正常</td></tr>
+    <tr><td>microSD</td><td>SDMMC2</td><td>挂载失败 → /COLLMOT 建不了 → <code>_init_ok=false</code>（模块⑤阶段 0.5 的 mkdir 失败分支），无卡则日志缺失</td></tr>
+  </table>
+
+  <h2>真机 vs SITL：差异一表看全<span class="en">Real hardware vs simulation</span></h2>
+  <table>
+    <tr><th style="width:190px">差异点</th><th>SITL（模块⑤默认视角）</th><th>SeryFC_1008A 真机</th></tr>
+    <tr><td>参数持久化</td><td>每轮 <code>mkdtemp</code> 全新 eeprom，全默认，十架都要 Live 逐架写</td><td><b>FRAM 掉电保留</b>——只刷一次；每场刷新的只有时刻/授权等运行时项</td></tr>
+    <tr><td>电池监测</td><td>模拟完美电池</td><td>defaults.parm 仅电压（无电流计），<b>BATT_VOLT_MULT 7.667 上机后必须对万用表校准</b>（defaults.parm 首行注释原文要求）——它直接决定 FS_BATT_ENABLE 这个"编舞时长硬天花板"的触发点是否可信</td></tr>
+    <tr><td>RTK 降落修正</td><td>参数显式开启才观测到效果</td><td>同左：SHOW_OPTIONS bit4 + 门限五参数（D-05/D-06）需在真机 GCS 里配置；真机额外要求外置 GPS 支持并注入 RTCM</td></tr>
+    <tr><td>50Hz 任务 WCET</td><td>不构成证据</td><td>待真机 DWT 周期计数 / 逻辑分析仪实测（<b>D-13 未修复</b>，唯一需要这块板出数据的缺陷）</td></tr>
+    <tr><td>烟火通道</td><td>代码存在（不启用）</td><td>硬件无点火通道（SCH_SeryFC_1008A 证实，<b>D-10 范围外</b>）——1008A 是纯灯光秀板</td></tr>
+    <tr><td>show 文件目录</td><td><code>./collmot</code></td><td><code>/COLLMOT</code>（SD 卡根目录），通过 Live "Upload show data" 或 MAVLink FTP 上传</td></tr>
+    <tr><td>灯光物理输出</td><td>仅日志/UDP 流</td><td>真机按 25Hz 补发节奏驱动实际 LED——地上看得见的验证手段</td></tr>
+  </table>
+
+  <h2>首飞前检查清单<span class="en">Pre-flight checklist</span></h2>
+  <div class="code">□ 固件版本：板上 GCS 显示的版本/哈希 与 CI artifact SHA256SUMS.txt 一致
+□ 上电自检：GCS 无 "Bad *" 告警；IMU 温度曲线爬向 45 ℃ 后稳定
+□ 电池电压：GCS 读数 vs 万用表实测，误差超 0.05V 校准 BATT_VOLT_MULT
+□ 参数：FRAM 内 SHOW_* 族齐全；FS_THR/BATT/GCS 三开关按模块④表演配置确认
+□ RC/安全开关：Safety 开关可用；编舞中遥控丢失策略（通常 DISABLED）已写入飞行计划
+□ GPS/RTK：base 站注入正常；地面静置后 HACC 收敛 ≤ 0.05m（降落门限的一半）
+□ 舞步：/COLLMOT/show.skyb 已上传且十二步加载全过（GCS 回显 loaded）；干跑 T-10s/解锁流程
+□ 起飞点：5 样本 RTK 锁点成功（GCS/日志可见 pad 有效），否则圆形修正静默关闭</div>
+
+  <div class="card keep">
+    <b>衔接</b>：上电自检链的最后一行（SD 挂载 + /COLLMOT）之后，载具就进入了模块⑤的"阶段 0 → 阶段 0.5"叙述——<b>模块⑤讲的是固件视角的单步轨迹，本模块讲的是二进制从哪来、怎么进 Flash、上电后硬件怎么把它跑起来</b>。两份合起来才是完整的"下载固件 → 真机实际运行"闭环。
+  </div>
+
+</section>
+
 <footer>
   SeryFC 架构总览 · 基线 skybrush-io/ardupilot CMCopter-4.7（08d1a80352）· 详细依据见模块②原文 ·
-  相关页面：<a href="无人机表演流程.html">流程走读</a> · <a href="架构缺陷修复反馈.html">修复反馈</a> · 更新于 2026-12-29
+  相关页面：<a href="无人机表演流程.html">流程走读</a> · <a href="架构缺陷修复反馈.html">修复反馈</a> · 真机依据：hwdef/SeryFC_1008A + Tools/AP_Bootloader · 更新于 2026-12-30
 </footer>
 
 <script>

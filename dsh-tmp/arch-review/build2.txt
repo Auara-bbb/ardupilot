@@ -1,0 +1,31 @@
+Waf: Entering directory `/mnt/d/study/firmware/ardupilot/build/sitl'
+Embedding file locations.txt:Tools/autotest/locations.txt
+Embedding file models/Callisto.json:Tools/autotest/models/Callisto.json
+Embedding file models/freestyle.json:Tools/autotest/models/freestyle.json
+Embedding file models/plane-3d.parm:Tools/autotest/models/plane-3d.parm
+Embedding file models/plane.parm:Tools/autotest/models/plane.parm
+Embedding file models/skywalker_2013.json:Tools/autotest/models/skywalker_2013.json
+Embedding file models/xplane_heli.json:Tools/autotest/models/xplane_heli.json
+Embedding file models/xplane_plane.json:Tools/autotest/models/xplane_plane.json
+[12/13] Creating build/sitl/ap_version.h
+Generating compile_commands.json
+Build commands will be stored in build/sitl/compile_commands.json
+Generating compile_commands.json
+Build commands will be stored in build/sitl/compile_commands.json
+Generating compile_commands.json
+Build commands will be stored in build/sitl/compile_commands.json
+[ 998/1500] Compiling libraries/SITL/SIM_AIS.cpp
+[1169/1500] Compiling libraries/AP_Logger/LoggerMessageWriter.cpp
+[1228/1500] Compiling libraries/AP_HAL_SITL/SITL_cmdline.cpp
+[1443/1500] Compiling ArduCopter/Copter.cpp
+[1499/1500] Linking build/sitl/bin/arducopter
+[1500/1500] checking symbols build/sitl/bin/arducopter
+Waf: Leaving directory `/mnt/d/study/firmware/ardupilot/build/sitl'
+
+BUILD SUMMARY
+Build directory: /mnt/d/study/firmware/ardupilot/build/sitl
+Target          Text (B)  Data (B)  BSS (B)  Total Flash Used (B)  Free Flash (B)  External Flash Used (B)
+----------------------------------------------------------------------------------------------------------
+bin/arducopter   4543600    213477   225408               4757077  Not Applicable  Not Applicable         
+
+'copter' finished successfully (3m5.700s)

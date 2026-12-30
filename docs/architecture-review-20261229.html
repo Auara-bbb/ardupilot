@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SeryFC 编队表演固件 · 架构复核 · 2026-12-29</title>
+<style>
+  :root {
+    --bg: #f6f8fb;
+    --card: #ffffff;
+    --ink: #1e293b;
+    --muted: #64748b;
+    --accent: #2563eb;
+    --accent-soft: #dbeafe;
+    --warn: #d97706;
+    --warn-soft: #fef3c7;
+    --bad: #dc2626;
+    --bad-soft: #fee2e2;
+    --good: #059669;
+    --good-soft: #d1fae5;
+    --border: #e2e8f0;
+    --p0: #dc2626; --p0-soft: #fef2f2;
+    --p1: #ea580c; --p1-soft: #fff7ed;
+    --p2: #2563eb; --p2-soft: #eff6ff;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif;
+    background: var(--bg); color: var(--ink); line-height: 1.75;
+  }
+  /* ---------- hero ---------- */
+  .hero {
+    background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 70%, #2563eb 100%);
+    color: #fff; padding: 56px 8% 40px;
+  }
+  .hero h1 { font-size: 30px; font-weight: 700; letter-spacing: .5px; }
+  .hero .sub { color: #cbd5e1; margin-top: 10px; font-size: 14px; }
+  .hero .meta { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+  .hero .chip {
+    background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.25);
+    padding: 4px 14px; border-radius: 999px; font-size: 13px;
+  }
+  .verdict {
+    margin-top: 26px; background: rgba(255,255,255,.08);
+    border-left: 4px solid #fbbf24; padding: 16px 20px; border-radius: 6px;
+    font-size: 15px; max-width: 900px;
+  }
+  .verdict b { color: #fbbf24; }
+  /* ---------- layout ---------- */
+  .wrap { display: flex; max-width: 1280px; margin: 0 auto; gap: 28px; padding: 32px 4% 80px; }
+  nav.toc {
+    width: 190px; flex-shrink: 0; position: sticky; top: 24px; align-self: flex-start;
+    background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 18px 0;
+  }
+  nav.toc a {
+    display: block; padding: 9px 22px; color: var(--muted); text-decoration: none; font-size: 14px;
+    border-left: 3px solid transparent; transition: all .15s;
+  }
+  nav.toc a.active { color: var(--accent); border-left-color: var(--accent); background: var(--accent-soft); font-weight: 600; }
+  nav.toc a:hover { color: var(--accent); }
+  main { flex: 1; min-width: 0; }
+  section { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 30px 34px; margin-bottom: 26px; }
+  section h2 { font-size: 21px; display: flex; align-items: center; gap: 10px; margin-bottom: 20px; }
+  section h2 .num {
+    background: var(--accent); color: #fff; width: 30px; height: 30px; border-radius: 8px;
+    display: inline-flex; align-items: center; justify-content: center; font-size: 15px; flex-shrink: 0;
+  }
+  section h3 { font-size: 16px; margin: 22px 0 10px; color: #0f172a; }
+  p { margin: 8px 0; font-size: 14.5px; }
+  code {
+    background: #f1f5f9; border: 1px solid var(--border); border-radius: 4px;
+    padding: 1px 6px; font-size: 12.5px; font-family: Consolas, monospace; color: #be185d;
+  }
+  ul.plain { padding-left: 22px; font-size: 14.5px; }
+  ul.plain li { margin: 7px 0; }
+  /* ---------- score cards ---------- */
+  .score-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 14px; }
+  .score-card {
+    border: 1px solid var(--border); border-radius: 12px; padding: 16px 14px; text-align: center;
+    transition: transform .15s, box-shadow .15s; cursor: default;
+  }
+  .score-card:hover { transform: translateY(-3px); box-shadow: 0 8px 20px rgba(37,99,235,.12); }
+  .score-card .name { font-size: 14px; font-weight: 600; }
+  .score-card .stars { color: #f59e0b; font-size: 15px; letter-spacing: 2px; margin: 6px 0 4px; }
+  .score-card .stars .off { color: #e2e8f0; }
+  .score-card .brief { font-size: 12px; color: var(--muted); line-height: 1.5; }
+  .score-card.warn  { border-top: 3px solid var(--warn); }
+  .score-card.bad   { border-top: 3px solid var(--bad); }
+  .score-card.good  { border-top: 3px solid var(--good); }
+  /* ---------- metrics ---------- */
+  .metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 14px; margin: 18px 0; }
+  .metric { background: var(--accent-soft); border-radius: 12px; padding: 14px; text-align: center; }
+  .metric .v { font-size: 24px; font-weight: 700; color: var(--accent); }
+  .metric .k { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  /* ---------- radar & diagram ---------- */
+  .viz-row { display: flex; gap: 24px; flex-wrap: wrap; align-items: stretch; }
+  .viz-box { flex: 1 1 340px; border: 1px solid var(--border); border-radius: 12px; padding: 18px; min-width: 0; }
+  .viz-box h4 { font-size: 15px; margin-bottom: 10px; text-align: center; }
+  .viz-box svg { max-width: 100%; height: auto; display: block; margin: 0 auto; }
+  .svg-caption { font-size: 12px; color: var(--muted); text-align: center; margin-top: 8px; }
+  /* dependency svg interactions */
+  .dep-box { transition: filter .15s; cursor: pointer; }
+  .dep-box:hover rect { filter: brightness(1.04); }
+  .dep-box:hover { filter: drop-shadow(0 3px 6px rgba(0,0,0,.18)); }
+  /* ---------- tables ---------- */
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; margin: 14px 0; }
+  th, td { border: 1px solid var(--border); padding: 9px 12px; text-align: left; vertical-align: top; }
+  th { background: #f1f5f9; font-weight: 600; }
+  tbody tr:hover { background: #f8fafc; }
+  tr.warn-row td:first-child { border-left: 3px solid var(--warn); }
+  tr.bad-row td:first-child  { border-left: 3px solid var(--bad); }
+  tr.good-row td:first-child { border-left: 3px solid var(--good); }
+  /* ---------- details ---------- */
+  details {
+    border: 1px solid var(--border); border-radius: 10px; margin: 12px 0; overflow: hidden;
+  }
+  details summary {
+    cursor: pointer; padding: 13px 18px; font-weight: 600; font-size: 14.5px;
+    background: #f8fafc; list-style: none; display: flex; align-items: center; gap: 10px;
+    transition: background .15s;
+  }
+  details summary::-webkit-details-marker { display: none; }
+  details summary::before { content: "▸"; color: var(--accent); transition: transform .2s; }
+  details[open] summary::before { transform: rotate(90deg); }
+  details summary:hover { background: var(--accent-soft); }
+  details .body { padding: 14px 22px 18px; }
+  /* ---------- priority list ---------- */
+  .p-item { display: flex; gap: 14px; margin: 12px 0; align-items: flex-start; }
+  .p-tag {
+    flex-shrink: 0; width: 40px; height: 26px; border-radius: 7px; color: #fff;
+    display: flex; align-items: center; justify-content: center; font-size: 12.5px; font-weight: 700;
+  }
+  .p0 .p-tag { background: var(--p0); } .p1 .p-tag { background: var(--p1); } .p2 .p-tag { background: var(--p2); }
+  .p-item .txt { font-size: 14px; }
+  .p-item .txt b { display: block; }
+  .p-item .txt span { color: var(--muted); font-size: 13px; }
+  /* ---------- misc ---------- */
+  .note { background: var(--warn-soft); border-left: 3px solid var(--warn); padding: 10px 16px; border-radius: 6px; font-size: 13.5px; margin: 12px 0; }
+  .good-note { background: var(--good-soft); border-left: 3px solid var(--good); padding: 10px 16px; border-radius: 6px; font-size: 13.5px; margin: 12px 0; }
+  pre {
+    background: #0f172a; color: #e2e8f0; border-radius: 10px; padding: 16px 18px;
+    font-size: 12.5px; overflow-x: auto; font-family: Consolas, monospace; line-height: 1.6;
+  }
+  .pending { display: inline-block; background: var(--warn-soft); color: var(--warn); border: 1px dashed var(--warn); padding: 3px 12px; border-radius: 999px; font-size: 13px; }
+  footer { text-align: center; color: var(--muted); font-size: 12.5px; padding: 26px 0 40px; }
+  @media (max-width: 900px) { nav.toc { display: none; } }
+</style>
+<style>
+main a{color:#1d4ed8;text-underline-offset:3px;overflow-wrap:anywhere}.scroll{overflow:auto}.scroll table{min-width:550px}.score-card .stars{letter-spacing:0;font-weight:700;color:#b45309}.good .stars{color:#047857}.bad .stars{color:#b91c1c}.score-grid{grid-template-columns:repeat(auto-fit,minmax(155px,1fr))}.source,.src{font-size:13px;overflow-wrap:anywhere}.src a{display:block}.fix{background:#eff6ff;padding:12px 16px;margin:12px 0;border-radius:9px}.fix h4{margin:10px 0}.fix pre{white-space:pre-wrap}.bar{height:12px;border-radius:6px;background:#dbeafe;overflow:hidden}.bar i{display:block;background:#2563eb;height:100%}em{font:600 12px system-ui;color:#9a3412;white-space:nowrap}.actions{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}button,input,select{font:inherit;font-size:14px;border-radius:7px;padding:7px 12px;border:1px solid #cbd5e1;background:white;color:#1e40af;max-width:100%}button{cursor:pointer}button:hover{background:#eff6ff}.alert{background:#fff1f2;border-left:4px solid #be123c;border-radius:6px;padding:14px;color:#881337}.flow{display:block;width:100%;min-width:680px}.flow text{font:15px system-ui;text-anchor:middle;fill:#1e3a8a}.flow rect{fill:#eff6ff;stroke:#93c5fd;rx:10}.flow path{fill:none;stroke:#2563eb;stroke-width:2;marker-end:url(#tip)}[hidden]{display:none!important}
+@media(max-width:900px){.wrap{display:block;padding:0 3%}.hero{padding:30px 5%}.hero h1{font-size:23px}nav.toc{display:flex;width:100%;overflow:auto;white-space:nowrap;top:0;z-index:5;padding:3px;border-radius:0}nav.toc a{padding:7px 12px}section{padding:18px 14px;scroll-margin-top:58px}details summary{flex-wrap:wrap}.score-grid{grid-template-columns:1fr 1fr}.metrics{grid-template-columns:1fr 1fr}}
+@media print{nav.toc,.actions{display:none}.wrap{display:block;padding:0}.hero{background:#142c52;print-color-adjust:exact}section{padding:12px}details{overflow:visible}.flow{min-width:0}pre{white-space:pre-wrap;overflow-wrap:anywhere}tr,h3{break-inside:avoid}}
+</style></head><body>
+<div class="hero"><h1>SeryFC（Skybrush 编队表演固件）架构评估</h1><div class="sub">工作区复核 · 质量属性与依赖关系 · 风险处置 · 验收依据</div><div class="meta"><span class="chip">SeryFC-4.7-show</span><span class="chip">HEAD 8a41c834a9 + 本地改动</span><span class="chip">2026-12-29</span><span class="chip">SITL 编译检查 · 历史仿真对照</span></div><div class="verdict"><b>当前工作区暂不具备回归条件。</b>　AUTO 模式的本地修改未通过 SITL 语法检查。SHOW 的降落决策已集中，但长倒计时和灯光完成判断仍可复现。先恢复编译兼容，再验证表演行为。硬件互锁和任务耗时各需独立证据。</div></div>
+<div class="wrap"><nav class="toc" id="toc"><a href="#s0">① 总览与评级</a><a href="#s1">② 评估对象与规模</a><a href="#s2">③ 质量属性评估</a><a href="#s3">④ 结构与依赖图</a><a href="#s4">⑤ 效果评估</a><a href="#s5">⑥ 实施评估</a><a href="#s6">⑦ ATAM 场景分析</a><a href="#s7">⑧ 整改与验收</a><a href="#s8">⑨ 验证记录</a></nav><main>
+<section id="s0"><h2><span class="num">①</span>总览与评级</h2><div class="score-grid"><div class="score-card warn"><div class="name">功能性</div><div class="stars">部分通过</div><div class="brief">单场执行有依据</div></div><div class="score-card warn"><div class="name">性能</div><div class="stars">缺少实测</div><div class="brief">100 µs 是预算</div></div><div class="score-card warn"><div class="name">可靠性</div><div class="stars">部分通过</div><div class="brief">降级已覆盖，恢复待测</div></div><div class="score-card good"><div class="name">可维护性</div><div class="stars">已有改善</div><div class="brief">落点决策集中</div></div><div class="score-card warn"><div class="name">安全性</div><div class="stars">需评审</div><div class="brief">授权与互锁分层</div></div><div class="score-card warn"><div class="name">成本效益</div><div class="stars">缺少实测</div><div class="brief">保留成熟控制器</div></div><div class="score-card bad"><div class="name">兼容性</div><div class="stars">当前阻塞</div><div class="brief">AUTO 编译失败</div></div></div><p class="note">评级按目前可验证的证据给出。8 项历史回归均通过，但不能证明修改后的 AUTO 可编译。未取到目标板时序和硬件评审记录的项目单列，避免平均分掩盖阻塞项。</p><div class="actions"><button onclick="window.print()">打印完整报告</button><button onclick="toggleAll(true)">展开所有证据</button><button onclick="toggleAll(false)">全部收起</button></div></section>
+<section id="s1"><h2><span class="num">②</span>评估对象与改动规模</h2><p>沿用<a href="architecture-review-20261228.html#s1">原报告的比较起点 08d1a80352</a>。下表仅统计 ArduCopter 与 libraries，排除文档、日志、工具和子模块。工作区差异另列。</p><div class="metrics"><div class="metric"><div class="v">28</div><div class="k">工作区差异文件</div></div><div class="metric"><div class="v">+4,033</div><div class="k">新增行</div></div><div class="metric"><div class="v">−3,272</div><div class="k">删除行</div></div><div class="metric"><div class="v">4</div><div class="k">SHOW 模式实现文件</div></div><div class="metric"><div class="v">1</div><div class="k">新增本地差异文件</div></div></div><div class="scroll"><table><tr><th>比较范围</th><th>文件数</th><th>增加</th><th>删除</th><th>含义</th></tr><tr><td>08d1a80352 → HEAD</td><td>27</td><td>2,954</td><td>1,641</td><td>已提交演进</td></tr><tr><td>HEAD → 工作区</td><td>1</td><td>1,079</td><td>1,631</td><td>仅 mode_auto.cpp</td></tr><tr><td>08d1a80352 → 工作区</td><td>28</td><td>4,033</td><td>3,272</td><td>本报告源码范围</td></tr></table></div>
+<h3>SHOW 模式拆分后，各文件还承担什么？</h3><p><a href="../ArduCopter/mode_drone_show_takeoff.cpp">mode_drone_show_takeoff.cpp</a>　670 行 · 等待、准备与交接</p><div class="bar"><i style="width:100%"></i></div><p><a href="../ArduCopter/mode_drone_show.cpp">mode_drone_show.cpp</a>　382 行 · 模式入口、状态分发</p><div class="bar"><i style="width:57.014925373134325%"></i></div><p><a href="../ArduCopter/mode_drone_show_performing.cpp">mode_drone_show_performing.cpp</a>　223 行 · 轨迹与 Guided</p><div class="bar"><i style="width:33.28358208955224%"></i></div><p><a href="../ArduCopter/mode_drone_show_landing.cpp">mode_drone_show_landing.cpp</a>　222 行 · 降落、返航和灯光测试</p><div class="bar"><i style="width:33.134328358208954%"></i></div><p class="svg-caption">横条以最长文件为基准。行数含注释，不能单独证明耦合程度。</p></section>
+<section id="s2"><h2><span class="num">③</span>七项质量属性评估</h2><details><summary>功能性 · 部分通过　单场执行有依据</summary><div class="body"><p>既有 SkybrushShow 验证了文件拒绝、旋转坐标表演及降落。内部时钟 72 分钟输入却被换算成 25.032704 秒。复测时经过约一秒，遥测只剩 24 秒。</p><p class="good-note">F01、F02、F06 · 跨场、长预约和纯灯光需独立验收。</p></div></details><details><summary>性能 · 缺少实测　100 µs 是预算</summary><div class="body"><p>50 Hz 调用分为两类周期，落点监控每周期运行，主周期还处理参数、围栏和灯光。平均值会掩盖主周期峰值。</p><p class="good-note">D-13 · 用目标板任务统计建立基线，再决定是否插桩。</p></div></details><details><summary>可靠性 · 部分通过　降级已覆盖，恢复待测</summary><div class="body"><p>RTK 精度丢失后的降级已在历史 SITL 中通过。正式起飞交接缺少本地等待上限，换场时还需考虑损坏文件和旧落点。</p><p class="good-note">F07–F09 · 注入取点失败、损坏重载和第二场起点变化。</p></div></details><details><summary>可维护性 · 已有改善　落点决策集中</summary><div class="body"><p>阶段按文件拆分便于定位，通用降落流程通过虚函数查询目标。播放结束仍由另一处飞行阶段分支解释，灯光阶段遗漏表明规则仍会分散。</p><p class="good-note">F10、F11 · 建立状态组合表，验证各个距离阈值的边界。</p></div></details><details><summary>安全性 · 需评审　授权与互锁分层</summary><div class="body"><p>四级授权缓存为布尔值，重复的 2 被判成变化，3 转为 1 可能漏报。火工相关硬件独立保护尚无可核验证据。</p><p class="good-note">F03–F05、D-10 · 软件判断、操作来源与硬件保证分别验收。</p></div></details><details><summary>成本效益 · 缺少实测　保留成熟控制器</summary><div class="body"><p>复用已有控制器减少重复实现。新模块能否省下维护人时，需比较相同需求的回归耗时及现场重复操作。</p><p class="good-note">F13 · 单独记录开发、评审、测试、返工与部署成本。</p></div></details><details><summary>兼容性 · 当前阻塞　AUTO 编译失败</summary><div class="body"><p>按现有 SITL 编译数据库检查，工作区 AUTO 引用了当前配置未定义的宏。只修复文件开头仍不能通过。</p><p class="good-note">W-01 · 按本分支 API 迁移必要改动，再验证不同构建组合。</p></div></details></section>
+<section id="s3"><h2><span class="num">④</span>结构形式与依赖关系</h2>
+<div class="scroll"><svg class="flow" viewBox="0 0 820 275" role="img" aria-label="SHOW 与管理器双向交互，RTL 与 SHOW 共用降落监控"><defs><marker id="tip" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><polygon points="0,0 6,3 0,6" fill="#2563eb"/></marker></defs><rect x="10" y="25" width="148" height="58"/><text x="84" y="60">MAVLink / 参数</text><rect x="214" y="25" width="213" height="58"/><text x="320.5" y="60">AC_DroneShowManager</text><rect x="602" y="25" width="204" height="58"/><text x="704" y="60">ModeDroneShow</text><rect x="10" y="190" width="148" height="58"/><text x="84" y="225">libskybrush</text><rect x="214" y="190" width="213" height="58"/><text x="320.5" y="225">LandingMonitor</text><rect x="470" y="190" width="128" height="58"/><text x="534" y="225">ModeRTL</text><rect x="635" y="190" width="171" height="58"/><text x="720.5" y="225">Guided / 起飞</text><path d="M158 54H214"/><path d="M427 40H602"/><path d="M602 68H427"/><text x="514" y="29">请求切换模式</text><text x="514" y="91">查询与阶段通知</text><path d="M270 83V133H84V190"/><path d="M320 83V190"/><path d="M534 190V125H388V83"/><text x="462" y="148">落点查询</text><path d="M720 83V190"/></svg></div><p class="svg-caption">箭头表示调用方向，省略底层传感器和设备。双向交互需要联合验证，不代表递归调用。</p>
+<div class="good-note">已改善　<a href="../ArduCopter/mode.cpp#L856">通用降落逻辑</a>通过虚函数询问当前模式。<a href="../ArduCopter/mode_rtl.cpp#L119">RTL</a> 与 <a href="../ArduCopter/mode_drone_show.cpp#L322">SHOW</a> 共用目标查询，落点判断由监控器集中完成。</div>
+<p>仍需处理的边界是播放与飞行阶段的混用。模式层等待灯光完成，管理器只在正式表演阶段查询播放器末尾，导致纯灯光完成分支不可达。由播放器报告完成、模式选择下一阶段，可将该判断单独测试。</p></section>
+<section id="s4"><h2><span class="num">⑤</span>效果评估</h2><div class="scroll"><table><tr><th>业务目标</th><th>已有证据</th><th>当前缺口</th></tr><tr><td>单场表演</td><td>历史用例覆盖旋转坐标、降落与上锁</td><td>新工作区尚未构建成功</td></tr><tr><td>精准回降</td><td>历史 SHOW 与普通 RTL 误差均为 0.048 m，判定线 0.15 m</td><td>不能推算实机精度和机群表现</td></tr><tr><td>长时间预约</td><td>同版两次观测均在输入 4,320,000 ms 后约一秒显示剩余 24 秒</td><td>乘法在 32 位回绕，未验证提前起飞</td></tr><tr><td>灯光测试</td><td>持续授权时第 73 秒仍在阶段 10，撤权后采到阶段 8</td><td>若需求为自动结束，需增加有效末帧判定</td></tr><tr><td>运维效率</td><td>降落决策集中，主流程文件便于查找</td><td>没有换场工时、故障恢复耗时和升级成本对照</td></tr></table></div></section>
+<section id="s5"><h2><span class="num">⑥</span>实施与成本</h2><p>原<a href="架构缺陷修复反馈.md">整改记录</a>给出的 13 项已修复属于原清单口径。本次区分已存在的实现、实际验证和仍需补证的部分。D 为原清单编号，F 为行为复核编号，W 为本次工作区发现。</p>
+<div class="scroll"><table><tr><th>核查项</th><th>结论</th><th>证据与后续</th></tr><tr><td>D-02 产物治理</td><td>已见改善</td><td>git ls-files buildlogs 返回 0。另将本地仿真产物留在提交范围外。</td></tr><tr><td>D-04 至 D-07、D-11</td><td>结构已调整</td><td>目标查询接口、LandingMonitor、RGB 后端及分文件已落地，保留跨模式回归。</td></tr><tr><td>D-14 提交规范</td><td>尚未持续落实</td><td>最近两个提交标题未采用 Subsystem 前缀。后续提交按仓库规范执行，无需重写历史。</td></tr><tr><td>D-15 CI</td><td>已配置</td><td><a href="../.github/workflows/seryfc_show.yml#L54">工作流</a>列出八项回归和监控单测。未核验远端运行结果。</td></tr><tr><td>D-10、D-13</td><td>待独立验收</td><td>安全责任矩阵与目标板时序见第八节。</td></tr></table></div>
+<h3>SAAM · 一次变更会波及哪里？</h3><p>新增灯光驱动主要影响工厂和后端。新增播放模式却需要改阶段分发、结束条件和遥测。优先用状态组合测试固定边界，再提取播放完成判断。AUTO 迁移单独提交，以免混淆两类回归。</p>
+<h3>CBAM · 如何决定投入？</h3><p>每月净节省人时 = 月换场次数 × 每次节省分钟 ÷ 60 + 减少的回归人时 − 新增维护人时。净值为正时，用一次性投入除以净值估算回收月数。对同一需求试点比较，未采集工时前不承诺回收期。安全约束优先。</p></section>
+<section id="s6"><h2><span class="num">⑦</span>ATAM 场景与性能模型</h2><div class="scroll"><table><tr><th>刺激与环境</th><th>敏感点和取舍</th><th>可验收响应</th></tr><tr><td>预约跨越 32 位边界</td><td>协议范围大于时间换算范围</td><td>相邻输入增加 1 ms 时目标增加 1,000 µs</td></tr><tr><td>地面撤权或换舞步</td><td>操作速度与授权归属</td><td>外部解锁不被误记；旧许可按评审规则处理</td></tr><tr><td>起飞后目标持续不可用</td><td>等待正常交接与及时处置</td><td>记录原因与时长，超过获批限值进入经评审的处置</td></tr><tr><td>RTK 精度下降后恢复</td><td>修正精度与切换稳定性</td><td>本次下降保持已触发的降级</td></tr><tr><td>任务主副周期不均</td><td>平均吞吐与单次峰值</td><td>分别统计 MAX、OVR、SLP 和主循环抖动</td></tr></table></div>
+<h3>ALPSM · 预算敏感性示例</h3><p>落点监控每次 M µs，主副分支额外耗时 A、B µs。每秒时间占比约为 [50M + 25(A+B)] ÷ 1,000,000。若 M=10、A=140、B=20，则平均 90 µs，主周期却达到 150 µs。该示例解释平均值的局限，不代表本机测量。</p></section>
+<section id="s7"><h2><span class="num">⑧</span>整改清单与验收</h2>
+<div class="alert"><b>P0　W-01 · 当前 AUTO 与分支接口不兼容</b><p><a href="../ArduCopter/mode_auto.cpp#L3">mode_auto.cpp 第 3 行</a> 的 ENABLED 未定义。内存中仅恢复首个条件后，第 88 和 331 行仍引用未定义的 NAV_GUIDED、ENABLED。第 23 行使用 Copter::ModeAuto，而<a href="../ArduCopter/mode.h#L538">当前类声明</a>是独立 ModeAuto。</p></div><p><b>怎么改</b>　先保留现有差异，逐项提取确实需要的业务行为。以本分支 ModeAuto 声明、任务接口和功能宏为准迁移，保留功能保护。不要全局补宏或关闭告警来掩盖接口不匹配。</p><p><b>怎么验</b>　同一编译数据库检查工作区应返回 0，再执行完整 Copter 构建、AUTO 任务启动与模式切换回归，以及原有八项 SHOW 测试。当前只完成了诊断。</p>
+<h3>P1　先修 F01、F03，再明确 F06 的结束语义</h3><p>F04、F05、F07 涉及飞行策略，先形成决策表。其余条目按换场需求和测量收益选择。下面可按关键词查看具体文件、修改方案与验收条件。</p>
+<div class="actions"><input id="query" aria-label="筛选问题" placeholder="搜索授权、RTK、F01…"><button onclick="toggleAll(true)">展开全部</button><button onclick="toggleAll(false)">收起全部</button><span id="total">13 项</span></div>
+<div id="findings"><details data-type="已证实" id="F01" open><summary>F01　<em class="">已证实</em>72 分钟被保存为 25.032704 秒</summary><div class="body"><p><b>触发场景</b>　内部时钟在等待阶段接受 4,320,000 ms。命令允许小于一周的非负倒计时。</p><p><b>源码依据</b>　delay_ms 是 uint32_t，先乘 1000 再加 micros64()。4,320,000,000 对 2³² 取余只剩 25,032,704 µs。</p><p><b>影响与边界</b>　接口接受的范围超过内部换算能力。错误发生在保存排期时，不能据此断言飞机提前起飞。</p><div class="fix" id="fix1"><h4>怎么改　<em class="cool">直接修复</em></h4><div>在 schedule_delayed_start_after 中先把毫秒提升到 64 位，再做乘法。保留现有排期入口和 GPS 路径。<pre>_start_time_on_internal_clock_usec = AP_HAL::micros64() +
+    static_cast&lt;uint64_t&gt;(delay_ms) * 1000ULL;</pre></div><h4>改完怎么验证</h4><p><b>测试步骤</b>　单元测试固定当前时刻，输入 0、60,000、4,294,967、4,294,968、4,320,000、604,799,999 ms。重跑补充脚本，授权保持 0，记录发送与接收的模拟时间。</p><p><b>通过标准</b>　目标减基准严格等于输入乘 1000 µs，跨界相邻值差 1000 µs。72 分钟样本约一秒后应剩约 4319 秒。按实测采样间隔校正，允许整秒量化误差，不再出现 24 秒。</p></div><div class="src"><a href="../libraries/AC_DroneShowManager/AC_DroneShowManager.cpp#L545">libraries/AC_DroneShowManager/AC_DroneShowManager.cpp　L545,550,566</a><a href="../libraries/AC_DroneShowManager/AC_DroneShowManager.h#L979">libraries/AC_DroneShowManager/AC_DroneShowManager.h　L979</a><a href="../libraries/AC_DroneShowManager/AC_DroneShowManager_Commands.cpp#L411">libraries/AC_DroneShowManager/AC_DroneShowManager_Commands.cpp　L411,420,422</a></div></div></details>
+<details data-type="条件风险" id="F02" ><summary>F02　<em class="">条件风险</em>落地后内部倒计时无法启动下一场</summary><div class="body"><p><b>触发场景</b>　保持 SHOW 的 Landed 阶段，无有效未来排期，仅发送第二场内部倒计时 60 秒。</p><p><b>源码依据</b>　Landed 要求未来时间大于 10 秒且不超过 12 小时才重新初始化。倒计时只在 WaitForStartTime 接受，命令入口未处理失败返回值。</p><p><b>影响与边界</b>　两处代码分别决定何时允许排期，互相等待。其他模式切换或外部排期可改变前提。</p><div class="fix" id="fix2"><h4>怎么改　<em class="cool">先确认换场规则</em></h4><div>将可排期阶段判断集中到同一处。若允许连续场次，仅在落地且确认上锁后接收下一场内部排期，交给初始化流程消费一次。命令处理检查返回值，拒绝时记录原因，保留现有排期。</div><h4>改完怎么验证</h4><p><b>测试步骤</b>　SITL 分别用 GPS 和内部时钟执行两场。第一场落地后下发 60 秒倒计时，重复发送同一排期。再测未上锁、10 秒及 12 小时边界两侧。</p><p><b>通过标准</b>　合法排期只产生一次初始化，第二场能进入等待。未上锁不换场。若沿用现有限制，10 秒不进入，略大于 10 秒进入，12 小时可进入，超出则不进入。</p></div><div class="src"><a href="../ArduCopter/mode_drone_show_landing.cpp#L135">ArduCopter/mode_drone_show_landing.cpp　L135,149</a><a href="../libraries/AC_DroneShowManager/AC_DroneShowManager.cpp#L550">libraries/AC_DroneShowManager/AC_DroneShowManager.cpp　L550</a><a href="../libraries/AC_DroneShowManager/AC_DroneShowManager_Commands.cpp#L422">libraries/AC_DroneShowManager/AC_DroneShowManager_Commands.cpp　L422</a><a href="../libraries/AC_DroneShowManager/AC_DroneShowManager_Timing.cpp#L143">libraries/AC_DroneShowManager/AC_DroneShowManager_Timing.cpp　L143,149</a></div></div></details>
+<details data-type="已证实" id="F03" ><summary>F03　<em class="">已证实</em>四级授权压成两值，变化被误报和漏报</summary><div class="body"><p><b>触发场景</b>　依次输入 0 → 2 → 2 → 3 → 1 → 0，每次执行一次参数检查。</p><p><b>源码依据</b>　缓存为 bool。2 和 3 均保存成 1，重复的 2 被判为变化，3 → 1 却被判为未变。</p><p><b>影响与边界</b>　同一授权在参数层和缓存层的含义不同。自动模式请求可能多发或漏发，实际切换另受开关和解锁状态限制。</p><div class="fix" id="fix3"><h4>怎么改　<em class="cool">直接修复</em></h4><div>将布尔缓存改成完整授权枚举，归属 Manager 实例。用 get_authorization_scope() 读取一次，比较与更新使用同一枚举，保持原有自动切模式和解锁检查。<pre>DroneShowAuthorization _last_authorization = DroneShowAuthorization_Revoked;</pre></div><h4>改完怎么验证</h4><p><b>测试步骤</b>　从撤权状态依次输入 0、2、2、3、1、0。每步完成一次参数检查，记录变化标志与模式请求。再固定值 3 执行 100 次检查，分别测试自动切模式开关。</p><p><b>通过标准</b>　逐步结果必须为 否、是、否、是、是、是。稳定后不重复上报。关闭自动模式切换时请求数为零。仅统计总次数会漏掉误报与漏报相抵。</p></div><div class="src"><a href="../libraries/AC_DroneShowManager/AC_DroneShowManager_Parameters.cpp#L455">libraries/AC_DroneShowManager/AC_DroneShowManager_Parameters.cpp　L455,474,545,551</a><a href="../ArduCopter/mode_drone_show.cpp#L33">ArduCopter/mode_drone_show.cpp　L33</a><a href="../libraries/AC_DroneShowManager/AC_DroneShowManager.h#L760">libraries/AC_DroneShowManager/AC_DroneShowManager.h　L760</a><a href="../libraries/AC_DroneShowManager/DroneShow_Enums.h#L45">libraries/AC_DroneShowManager/DroneShow_Enums.h　L45,48,51,54</a></div></div></details>
+<details data-type="条件风险" id="F04" ><summary>F04　<em class="">条件风险</em>更换剧本后授权归属不明确</summary><div class="body"><p><b>触发场景</b>　地面已授予 A 场 Live 权限，在未解锁时加载 B，地面站未发送新的授权值。</p><p><b>源码依据</b>　重载更新元数据和配置哈希。启动电机的授权谓词只比较 Live，命令值 255 保留当前授权。</p><p><b>影响与边界</b>　如果要求逐场确认，这条路径无法证明 B 获得了新许可。配置一致性与场次许可回答不同问题。未审查地面站补偿逻辑。</p><div class="fix" id="fix4"><h4>怎么改　<em class="cool">先确认授权范围</em></h4><div>若要求逐场许可，在地面准备阶段记录剧本版本、场次和配置版本。替换剧本或关键配置后使旧确认失效。旧消息无法区分场次时，需同步设计地面站协议。空中撤权另行评审。</div><h4>改完怎么验证</h4><p><b>测试步骤</b>　在 SITL 给 A 授权，换 B、改期、重放 A 的旧确认，再发送 B 的有效确认。另测同一场的重复确认。</p><p><b>通过标准</b>　按逐场策略，旧确认不能使 B 获得启动许可，重复确认不触发重复动作。新确认仅满足授权条件，其余预检仍独立生效。</p></div><div class="src"><a href="../libraries/AC_DroneShowManager/AC_DroneShowManager_Loader.cpp#L22">libraries/AC_DroneShowManager/AC_DroneShowManager_Loader.cpp　L22,41,43</a><a href="../libraries/AC_DroneShowManager/AC_DroneShowManager_ConfigHash.cpp#L55">libraries/AC_DroneShowManager/AC_DroneShowManager_ConfigHash.cpp　L55,59</a><a href="../libraries/AC_DroneShowManager/AC_DroneShowManager_Authorization.cpp#L17">libraries/AC_DroneShowManager/AC_DroneShowManager_Authorization.cpp　L17,21</a><a href="../libraries/AC_DroneShowManager/AC_DroneShowManager_Commands.cpp#L395">libraries/AC_DroneShowManager/AC_DroneShowManager_Commands.cpp　L395,399</a></div></div></details>
+<details data-type="条件风险" id="F05" ><summary>F05　<em class="">条件风险</em>已解锁与由 SHOW 解锁共用一个标志</summary><div class="body"><p><b>触发场景</b>　已由外部解锁，且通过 SHOW 准备检查并进入启动分支，之后撤权。</p><p><b>源码依据</b>　已解锁也返回成功，调用方置 _motors_started。撤权路径读此标志并可请求 disarm。</p><p><b>影响与边界</b>　成功返回值没有携带操作来源，后续无法用它区分外部与 SHOW 解锁。能确认请求路径，不能确认上锁成功。</p><div class="fix" id="fix5"><h4>怎么改　<em class="cool">先确认操作权限</em></h4><div>把已由外部解锁、本次由 SHOW 解锁和失败区分成三种结果。只有本模式成功发起解锁时记录归属。上锁请求与确认分别记录，不改变通用保护。</div><h4>改完怎么验证</h4><p><b>测试步骤</b>　地面 SITL 对比外部预解锁和 SHOW 自动解锁，随后分别撤权、延期、自动上锁。用测试替身模拟上锁被拒，记录请求来源及实际状态。</p><p><b>通过标准</b>　撤权清理路径不会把外部解锁误认成自身操作。上锁被拒时不报告已上锁或放行换场。原有自动解锁后撤权用例继续通过。</p></div><div class="src"><a href="../ArduCopter/mode_drone_show_takeoff.cpp#L244">ArduCopter/mode_drone_show_takeoff.cpp　L244,263,582,634,636,649</a></div></div></details>
+<details data-type="已证实" id="F06" ><summary>F06　<em class="">已证实</em>灯光播完后完成分支仍返回假</summary><div class="body"><p><b>触发场景</b>　保持灯光授权，让 TestingLights 播放到末帧，期间不切换模式。</p><p><b>源码依据</b>　light_testing_completed 调用 is_performance_completed。只有 Performing 查询播放器末尾，TestingLights 进入 default false。</p><p><b>影响与边界</b>　飞行阶段代替了播放完成条件，纯灯光业务无法通过这条路径自然结束。撤权仍可退出，不能据此说灯一直亮。</p><div class="fix" id="fix6"><h4>怎么改　<em class="cool">先确认灯光产品语义</em></h4><div>若要求自动结束，让灯光播放器报告有效末帧，TestingLights 单独消费该信号。若要求保持至撤权，明确保持状态并删除不可达的自动退出分支。两种策略都保留地面上锁保护。</div><h4>改完怎么验证</h4><p><b>测试步骤</b>　用末帧时刻已知、与轨迹长度不同的灯光文件，在末帧前后采集播放状态、DATA16 阶段和解锁事件。另测循环文件、提前撤权。</p><p><b>通过标准</b>　自动结束策略下，末帧前不退出，收到完成信号后一个模式执行周期内只转换一次。保持策略下直到撤权才退出。两者全程没有解锁事件。只观察 73 秒不能证明末帧时间。</p></div><div class="src"><a href="../ArduCopter/mode_drone_show_landing.cpp#L197">ArduCopter/mode_drone_show_landing.cpp　L197,206,219</a><a href="../libraries/AC_DroneShowManager/AC_DroneShowManager.h#L474">libraries/AC_DroneShowManager/AC_DroneShowManager.h　L474,476,487</a><a href="../Tools/autotest/arducopter.py#L14040">Tools/autotest/arducopter.py　L14040,14066</a></div></div></details>
+<details data-type="条件风险" id="F07" ><summary>F07　<em class="">条件风险</em>正式表演起飞交接缺少本地超时出口</summary><div class="body"><p><b>触发场景</b>　起飞后计划进入 Performing，保持解锁，持续取点失败或目标高度一直低于实际高度。</p><p><b>源码依据</b>　正式路径反复返回 false。10 秒判断只在另一分支，并且还要求到达航点。</p><p><b>影响与边界</b>　时间越过 10 秒也不能保证这条交接结束。外部失效保护仍可能介入，无法断言整机永久停留。</p><div class="fix" id="fix7"><h4>怎么改　<em class="cool">飞行策略须专项评审</em></h4><div>分别记录高度不可用、轨迹取点失败和高度条件未满足，累计等待时长。由维护者确定最长等待 T 和获准的空中处置，禁止直接套用会请求上锁的地面错误流程。</div><h4>改完怎么验证</h4><p><b>测试步骤</b>　在 SITL 或控制器测试替身中逐项注入失败，覆盖 T 前恢复、持续超过 T 和正常爬升。采集目标、实高、阶段、原因与动作时间。</p><p><b>通过标准</b>　短暂故障恢复后按正常条件交接。持续失败在 T 后一个模式周期内报告原因并执行一次获批处置。正常轨迹不提前交接。T 与处置未批准前不得判为通过。</p></div><div class="src"><a href="../ArduCopter/mode_drone_show_takeoff.cpp#L415">ArduCopter/mode_drone_show_takeoff.cpp　L415,459,492,506,541,561</a></div></div></details>
+<details data-type="已证实" id="F08" ><summary>F08　<em class="">已证实</em>重载失败后旧内存剧本无法直接恢复</summary><div class="body"><p><b>触发场景</b>　已有剧本 A，尝试读取 B 时文件读取或解析失败。</p><p><b>源码依据</b>　加载器先清空旧剧本、元数据并释放旧数据，后续存在失败返回。</p><p><b>影响与边界</b>　旧内存状态在新版本验证前已丢失。若目标是快速恢复，必须重新读入或另留副本。磁盘旧文件是否仍在取决于上传方式。</p><div class="fix" id="fix8"><h4>怎么改　<em class="cool">先确认恢复目标</em></h4><div>把候选文件验证和生效分开。资源足够时暂存后切换，RAM 受限时在存储侧保留已验证版本。重载失败显式标记当前场次不可用，恢复旧版本须重新确认。</div><h4>改完怎么验证</h4><p><b>测试步骤</b>　依次加载有效 A、截断 B、坏校验 B、模拟内存不足、有效 C。记录当前版本、失败原因、可执行标记、恢复耗时及 RAM 峰值。</p><p><b>通过标准</b>　失败时不出现新旧数据混用或静默执行 A。按选定策略可显式恢复 A，随后 C 正常加载。峰值满足板卡预算，坏文件拒绝测试继续通过。</p></div><div class="src"><a href="../libraries/AC_DroneShowManager/AC_DroneShowManager_Loader.cpp#L132">libraries/AC_DroneShowManager/AC_DroneShowManager_Loader.cpp　L132,142,162,190,459</a></div></div></details>
+<details data-type="已证实" id="F09" ><summary>F09　<em class="">已证实</em>RTK 修正使下一场依赖重载</summary><div class="body"><p><b>触发场景</b>　上一场已修改降落轨迹且标志仍为真，下一场继续启用 RTK 降落。</p><p><b>源码依据</b>　notify_takeoff_attempt 检测到修改标志后发出 reload 提示并返回 false。</p><p><b>影响与边界</b>　保护阻止复用旧落点，但运行修改影响了后续场次。若需直接复演，重载会带来额外准备步骤。</p><div class="fix" id="fix9"><h4>怎么改　<em class="cool">按复演需求选择</em></h4><div>若允许每场重载，保留保护并在准备阶段提示。若要求免重载，将原始轨迹保留为只读基线，每场独立计算落点修正。新流程验证前保留旧保护。</div><h4>改完怎么验证</h4><p><b>测试步骤</b>　同一剧本从两个不同起点依次执行，把第二场结果与从干净加载状态在第二个起点执行的结果比较。重复一次 RTK 丢失场景。</p><p><b>通过标准</b>　重载方案明确阻止未重载的重复起飞。免重载方案第二场目标与干净基线一致，不含第一场偏移。原有 RTK 回降与丢失用例均通过。</p></div><div class="src"><a href="../ArduCopter/mode_drone_show_takeoff.cpp#L323">ArduCopter/mode_drone_show_takeoff.cpp　L323</a><a href="../libraries/AC_DroneShowManager/AC_DroneShowManager_Takeoff.cpp#L70">libraries/AC_DroneShowManager/AC_DroneShowManager_Takeoff.cpp　L70,72,73</a></div></div></details>
+<details data-type="结构事实" id="F10" ><summary>F10　<em class="cool">结构事实</em>表演阶段由模式写入，管理器再次解释</summary><div class="body"><p><b>触发场景</b>　增加一个新的纯播放阶段时，哪些代码需要共同变化？</p><p><b>源码依据</b>　Mode 写 _stage 并通知 Manager。后者保存阶段，完成判断再按阶段分支。Manager 又能请求切换 SHOW。</p><p><b>影响与边界</b>　新增阶段需要同步审查两端。灯光遗漏就是实际反例。双向调用本身不能证明两个状态已经不同步。</p><div class="fix" id="fix10"><h4>怎么改　<em class="cool">分步调整职责</em></h4><div>保持 ModeDroneShow 为飞行阶段写入者，Manager 通过统一入口读取阶段。把播放完成、飞行结束与业务终止原因分开，逐个替换依赖阶段枚举的完成判断。</div><h4>改完怎么验证</h4><p><b>测试步骤</b>　建立阶段与播放器状态组合表，覆盖 Performing、TestingLights、Landing、Landed、Error 以及输出无效、播放中、结束。记录转换前后两端阶段。</p><p><b>通过标准</b>　每次阶段通知后两端一致。无效输出不被误报为正常播完，异常和正常结束可区分。新增阶段时测试明确要求选择完成规则。</p></div><div class="src"><a href="../ArduCopter/mode_drone_show.cpp#L33">ArduCopter/mode_drone_show.cpp　L33,372,379</a><a href="../libraries/AC_DroneShowManager/AC_DroneShowManager.h#L356">libraries/AC_DroneShowManager/AC_DroneShowManager.h　L356,474,1007</a></div></div></details>
+<details data-type="结构事实" id="F11" ><summary>F11　<em class="cool">结构事实</em>RTK 已提取，但阈值仍跨三个判定点</summary><div class="body"><p><b>已改进</b>　旧版普通 RTL 调用 ModeDroneShow。现在 RTL、落地检测通过 Manager 调用独立 LandingMonitor，目标计算已集中。</p><p><b>依据</b>　监控器是 Manager 的友元，直接读取私有参数。SHOW_RTK_CORRMAX 同时参与目的地与停机坪匹配、Home 与停机坪匹配、当前距离限制。</p><p><b>影响</b>　调整末段修正范围会同时改变落点认定范围。若产品要求统一阈值，这属于有意约束，不能直接判定为故障。</p><div class="fix" id="fix11"><h4>怎么改　<em class="cool">先测阈值是否需要拆分</em></h4><div>保留现有 LandingMonitor。分别命名并记录目的地匹配、Home 匹配和末段修正距离。仅在需求不同且测试表明互相干扰时拆参数，保留已有参数索引和默认兼容行为。</div><h4>改完怎么验证</h4><p><b>测试步骤</b>　固定另外两项距离，在单元测试中将当前项设为阈值下方、等于和上方。SITL 补跑 Home 覆盖、精度丢失、退出 RTL 与 SHOW 回降。</p><p><b>通过标准</b>　满足其他条件时等于阈值仍通过，超出时仅触发相应拒绝或降级；已降级的本次下降不重新启用修正。旧参数配置行为保持一致。</p></div><div class="src"><a href="../ArduCopter/mode_rtl.cpp#L111">ArduCopter/mode_rtl.cpp　L111,122,412</a><a href="../ArduCopter/land_detector.cpp#L225">ArduCopter/land_detector.cpp　L225</a><a href="../libraries/AC_DroneShowManager/AC_DroneShowManager.h#L733">libraries/AC_DroneShowManager/AC_DroneShowManager.h　L733</a><a href="../libraries/AC_DroneShowManager/AC_DroneShowManager_LandingMonitor.cpp#L128">libraries/AC_DroneShowManager/AC_DroneShowManager_LandingMonitor.cpp　L128,133,276,317,328</a><a href="../libraries/AC_DroneShowManager/AC_DroneShowManager_Parameters.cpp#L409">libraries/AC_DroneShowManager/AC_DroneShowManager_Parameters.cpp　L409</a></div></div></details>
+<details data-type="待测" id="F12" ><summary>F12　<em class="cool">待测</em>调度预算无法证明板端性能</summary><div class="body"><p><b>触发场景</b>　SeryFC_1008A 上同时更新灯光、参数与围栏时，主循环耗时是否超过预算？</p><p><b>源码依据</b>　调度表给出 50 Hz、100 µs。Manager 内部按周期组合多项工作，配置值不代表实测耗时。</p><p><b>影响与边界</b>　现有证据仅表明需要分周期测量。不能据此宣称 CPU 超载、内存泄漏或需要拆线程。</p><div class="fix" id="fix12"><h4>怎么改　<em class="cool">先量测再优化</em></h4><div>分别统计监控器、主周期和副周期执行时间，用低开销计数器记录峰值、P99 与超预算次数。仅移动证实耗时且允许降频的工作，保留关键检查频率。</div><h4>改完怎么验证</h4><p><b>测试步骤</b>　同一目标板、编译选项和剧本，空载、复杂轨迹、灯光与围栏并发各跑三轮。对比优化前后最大调度间隔、超 100 µs 次数、RAM 峰值和目标更新频率。</p><p><b>通过标准</b>　分别报告各工况，不用平均值抵消峰值。若采用单次 100 µs 为验收上限，观测窗口内超限次数应为零，且目标更新频率不降低。实测上限不等于理论最坏值。</p></div><div class="src"><a href="../libraries/AC_DroneShowManager/AC_DroneShowManager.cpp#L602">libraries/AC_DroneShowManager/AC_DroneShowManager.cpp　L602,608,619</a><a href="../ArduCopter/Copter.cpp#L247">ArduCopter/Copter.cpp　L247</a></div></div></details>
+<details data-type="待测" id="F13" ><summary>F13　<em class="cool">待测</em>重构投入能否抵消重复维护成本</summary><div class="body"><p><b>触发场景</b>　比较直接修复与提取模块两种方案，使用相同场景和验收条件。</p><p><b>源码依据</b>　已有灯光、RTK、授权相关集成测试，可作为回归基础。现有断言不等于覆盖所有跨场组合。</p><p><b>影响与边界</b>　没有工时、现场故障率和资源数据，不能给出可信的总分或投资回报率。</p><div class="fix" id="fix13"><h4>怎么改　<em class="cool">用试点决定是否推广</em></h4><div>选同一变更需求，对比局部修复与组件拆分。固定功能清单、测试集与板卡，登记开发、评审、回归、现场操作和后续维护人时。</div><h4>改完怎么验证</h4><p><b>测试步骤</b>　比较改动决策点、换场时间、返工、人时、Flash 和 RAM。用实测频次代入下方 CBAM 模型，并计算频次减半时的回收期。</p><p><b>通过标准</b>　先通过同一套功能与安全验收。月净节省为正且回收期满足项目目标时再扩大重构；否则保留局部修复。缺少数据时标记待测。</p></div><div class="src"><a href="../Tools/autotest/arducopter.py#L14040">Tools/autotest/arducopter.py　L14040,14066,14085,14188,14195</a></div></div></details></div>
+<h3>P2　D-13 · 50 Hz 任务的目标板时间预算</h3><p><a href="../ArduCopter/Copter.cpp#L247">50 Hz、100 µs、优先级 155</a> 分别指定频率、预算与调度顺序。<a href="../libraries/AC_DroneShowManager/AC_DroneShowManager.cpp#L602">update()</a> 的监控器每轮执行，两个分支轮流执行。</p><p><b>怎么改</b>　先不调整频率。读取 <code>@SYS/tasks.txt</code>，首次读取可能仅开启统计，待采样后再读取。<a href="../libraries/AP_Scheduler/AP_Scheduler.cpp#L485">调度器</a>已有任务统计。若超限，在 update 入口及周期翻转前按主副周期分别计时，低频导出，避免逐次打印。</p><p><b>怎么验</b>　目标板上比较空载、灯光高负载、围栏更新和 RTK 降落，记录样本数、测试时长、最大耗时、超限和延迟次数。以 100 µs 为单次目标时，观测窗口内 MAX ≤ 100 µs 且 OVR 为零，另查 SLP 和控制周期。观测最大值无法证明理论 WCET。</p>
+<h3>P2　D-10 · 独立硬件保护缺少验收依据</h3><p><a href="../libraries/AC_DroneShowManager/AC_DroneShowManager_Pyro.cpp#L8">现有软件检查</a>覆盖飞行与定位等状态，无法单独证明硬件保护。原清单列为 P2，涉及真实设备时应作为独立放行条件。</p><p><b>怎么改</b>　先在安全需求文档列明默认禁用、异常报告、维护权限和软硬件责任。分别审查事件和维护路径的安全约束，未确认项保留为待验证。</p><p><b>怎么验</b>　仅用模拟后端和无危险负载环境检查初始化、重启、通信中断、无效配置及状态未知。预期无意外输出且拒绝原因可追溯。硬件保护由合格人员单独评审签署。</p></section>
+<section id="s8"><h2><span class="num">⑨</span>验证记录与复现边界</h2>
+<h3>本轮 · AUTO 单文件编译对照</h3><p>WSL 下从 build/sitl/compile_commands.json 取 mode_auto.cpp 的 g++ 参数，去除依赖和目标文件输出参数，使用 -fsyntax-only 从标准输入检查。对照组读取 git show HEAD:ArduCopter/mode_auto.cpp，实验组读取磁盘内容。第三组仅在内存中替换第一处保护条件并允许打印多条错误。</p>
+<pre>HEAD 8a41c834a9      exit 0
+WORK                 exit 1
+L3:26   "ENABLED" is not defined [-Werror=undef]
+GUARD_ONLY           exit 1
+L88, L331   "NAV_GUIDED" / "ENABLED" is not defined
+
+mode_auto.cpp · SHA-256
+7FFB16F9B91809C72EE939CD3FF78A8D591080F8E314D3586EF5134996F3BD02</pre><p class="note">仅确认翻译单元诊断。未重新链接当前工作区，未运行该工作区的 SITL 或实机测试。避免将上一次构建的二进制当作当前版本。</p>
+<h3>历史对照 · 8a41c834a9 的 8 项回归和补充观测</h3>
+<p>此前使用的 libskybrush 为 a6d4c4b，trajectory.c 有本地修改。下方按日志摘录，观测脚本借用 SkybrushShow 名称，仅代表采样完成。</p><pre>&gt;&gt;&gt;&gt; PASSED STEP: test.Copter.SkybrushShow at Tue Dec 29 09:41:59 2026
+&gt;&gt;&gt;&gt; PASSED STEP: test.Copter.SkybrushOptions at Tue Dec 29 09:42:27 2026
+&gt;&gt;&gt;&gt; PASSED STEP: test.Copter.SkybrushEKF at Tue Dec 29 09:42:46 2026
+AT-0019.7: RTK landing horizontal error 0.048 m
+&gt;&gt;&gt;&gt; PASSED STEP: test.Copter.SkybrushRTKLanding at Tue Dec 29 09:43:06 2026
+AT-0025.2: RTL physical pad error 0.048 m
+&gt;&gt;&gt;&gt; PASSED STEP: test.Copter.SkybrushRTKHomeRTL at Tue Dec 29 09:43:32 2026
+&gt;&gt;&gt;&gt; PASSED STEP: test.Copter.SkybrushRTKLoss at Tue Dec 29 09:43:58 2026
+&gt;&gt;&gt;&gt; PASSED STEP: test.Copter.SkybrushRTKExitToLand at Tue Dec 29 09:44:24 2026
+&gt;&gt;&gt;&gt; PASSED STEP: test.Copter.SkybrushRTKHomeOverride at Tue Dec 29 09:44:50 2026
+AT-0016.5: PROBE initial stage=2 auth=0 elapsed=-32768 armed=0
+AT-0016.9: PROBE 60000 stage=2 auth=0 elapsed=-59 armed=0
+AT-0017.3: PROBE 4294967 stage=2 auth=0 elapsed=-4294 armed=0
+AT-0017.7: PROBE 4320000 stage=2 auth=0 elapsed=-24 armed=0
+AT-0018.1: PROBE 5000 stage=2 auth=3 elapsed=-4 armed=0
+AT-0020.3: PROBE hold-1 stage=10 auth=3 elapsed=7 armed=0
+AT-0022.5: PROBE hold-2 stage=10 auth=3 elapsed=18 armed=0
+AT-0024.7: PROBE hold-3 stage=10 auth=3 elapsed=29 armed=0
+AT-0026.9: PROBE hold-4 stage=10 auth=3 elapsed=40 armed=0
+AT-0029.1: PROBE hold-5 stage=10 auth=3 elapsed=51 armed=0
+AT-0031.3: PROBE hold-6 stage=10 auth=3 elapsed=62 armed=0
+AT-0033.5: PROBE hold-7 stage=10 auth=3 elapsed=73 armed=0
+AT-0034.3: PROBE revoked stage=8 auth=0 elapsed=76 armed=0
+&gt;&gt;&gt;&gt; PASSED STEP: test.Copter.SkybrushShow at Tue Dec 29 09:51:52 2026</pre>
+<p><a href="../dsh-tmp/arch-review/run.txt">回归日志</a> · <a href="../dsh-tmp/arch-review/recheck/probe.log">补充观测</a> · <a href="skybrush-recheck-8a41c83.zh-CN.html">详细用例与复现脚本</a></p></section>
+<footer>2026-12-29 · SeryFC 架构复核 · AI 辅助评审 · 源码链接依赖本地仓库目录</footer></main></div>
+<script>
+const items=[...document.querySelectorAll('#findings details')],search=document.querySelector('#query')
+function filter(){let n=0;for(const d of items){d.hidden=!d.textContent.toLowerCase().includes(search.value.trim().toLowerCase());if(!d.hidden)n++}document.querySelector('#total').textContent=n+' 项'}
+search.oninput=filter
+function toggleAll(v){document.querySelectorAll('details').forEach(d=>d.open=v)}
+let saved=[]
+onbeforeprint=()=>{saved=[...document.querySelectorAll('details')].map(d=>[d,d.open]);items.forEach(d=>d.hidden=false);toggleAll(true)}
+onafterprint=()=>{saved.forEach(([d,v])=>d.open=v);filter()}
+const nav=[...document.querySelectorAll('nav a')];function mark(){let i=0;nav.forEach((a,j)=>{if(document.querySelector(a.hash).getBoundingClientRect().top<120)i=j});nav.forEach((a,j)=>a.classList.toggle('active',i===j))}
+addEventListener('scroll',mark,{passive:true});mark()
+</script></body></html>

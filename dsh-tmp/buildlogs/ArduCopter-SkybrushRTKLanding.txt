@@ -1,0 +1,89 @@
+AT-0004.1: ##################################################################################
+AT-0004.1: ########## SkybrushRTKLanding (Return to the physical launch point with an intentionally offset show origin.)  ##########
+AT-0004.1: ##################################################################################
+AT-0004.1: Doing timesync roundtrip
+AT-0004.1: Received: TIMESYNC {tc1 : 5153029000, ts1 : 142250}
+AT-0004.1: Received TIMESYNC response after 0.000000s
+AT-0004.2: RC values good
+AT-0004.2: Drained 12 messages from mav (9294.856510/s)
+AT-0004.2: AP: EKF3 IMU1 tilt alignment complete
+AT-0004.2: AP: EKF3 IMU0 tilt alignment complete
+AT-0004.2: AP: EKF3 IMU1 MAG0 initial yaw alignment complete
+AT-0004.2: AP: EKF3 IMU0 MAG0 initial yaw alignment complete
+AT-0004.3: Changing mode to STABILIZE
+AT-0004.3: Sending COMMAND_LONG to (1,1) (MAV_CMD_DO_SET_MODE=176) (p1=1.000000 p2=0.000000 p3=0.000000 p4=0.000000 p5=0.000000 p6=0.000000  p7=0.000000)
+AT-0004.5: Got mode STABILIZE
+AT-0004.6: Exception caught: [Errno 17] File exists: 'collmot/show.skyb'
+Traceback (most recent call last):
+  File "/mnt/d/study/firmware/ardupilot/Tools/autotest/vehicle_test_suite.py", line 9408, in run_one_test_attempt
+    test_function(**test_kwargs)
+  File "/mnt/d/study/firmware/ardupilot/Tools/autotest/arducopter.py", line 13937, in SkybrushRTKLanding
+    with show.open("xb"):
+         ^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/pathlib.py", line 1015, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileExistsError: [Errno 17] File exists: 'collmot/show.skyb'
+
+AT-0004.6: log list: ['logs/00000001.BIN']
+AT-0004.6: Most recent logfile: logs/00000001.BIN
+AT-0004.6: Drained 76 messages from mav (14710.064790/s)
+AT-0004.7: set_parameters: ({})
+AT-0004.7: Drained 0 messages from mav (0.000000/s)
+AT-0004.9: Test failed but ArduPilot process alive; rebooting
+AT-0004.9: Drained 1 messages from mav (5793.237569/s)
+AT-0005.0: AP: GPS 1: probing for u-blox at 230400 baud
+AT-0005.0: AP: GPS 1: detected u-blox
+AT-0005.1: Rebooting SITL
+AT-0005.1: Sending param_request_read for (STAT_RESET)
+AT-0005.1: get_parameter(STAT_RESET): PARAM_VALUE {param_id : STAT_RESET, param_value : 1.0, param_type : 6, param_count : 1417, param_index : 65535}
+AT-0005.1: Sending param_request_read for (STAT_BOOTCNT)
+AT-0005.1: get_parameter(STAT_BOOTCNT): PARAM_VALUE {param_id : STAT_BOOTCNT, param_value : 2.0, param_type : 4, param_count : 1417, param_index : 65535}
+AT-0005.1: Sending reboot command
+AT-0005.1: Sending COMMAND_LONG to (1,1) (MAV_CMD_PREFLIGHT_REBOOT_SHUTDOWN=246) (p1=1.000000 p2=1.000000 p3=0.000000 p4=0.000000 p5=0.000000 p6=0.000000  p7=0.000000)
+AT-0005.1: Sending param_request_read for (STAT_BOOTCNT)
+AT-0005.1: While awaiting reboot received (COMMAND_ACK {command : 246, result : 0, progress : 0, result_param2 : 0, target_system : 250, target_component : 250})
+EOF on TCP socket
+Attempting reconnect
+[Errno 111] Connection refused sleeping
+AT-0006.2: get_parameter(STAT_BOOTCNT): None
+AT-0006.2: Sending param_request_read for (STAT_BOOTCNT)
+AT-0006.4: get_parameter(STAT_BOOTCNT): None
+AT-0006.5: get_parameter(STAT_BOOTCNT): None
+AT-0006.6: get_parameter(STAT_BOOTCNT): None
+AT-0006.7: get_parameter(STAT_BOOTCNT): None
+AT-0006.7: get_parameter(STAT_BOOTCNT): PARAM_VALUE {param_id : STAT_BOOTCNT, param_value : 3.0, param_type : 4, param_count : 1407, param_index : 65535}
+AT-0006.7: current=3.0 required=3
+AT-0006.7: Doing timesync roundtrip
+AT-0006.7: Received: TIMESYNC {tc1 : 189182000, ts1 : 143250}
+AT-0006.7: Received TIMESYNC response after 0.000042s
+AT-0006.7: Calling initialise-after-reboot
+AT-0006.7: AP: RCInput: decoding UDP (Pulses)
+AT-0006.7: Drained 0 messages from mav (0.000000/s)
+AT-0006.7: AP: Calibrating barometer
+AT-0006.8: Doing timesync roundtrip
+AT-0006.8: Received: TIMESYNC {tc1 : 1026347000, ts1 : 144250}
+AT-0006.8: Received TIMESYNC response after 0.000099s
+AT-0007.0: AP: Barometer 1 calibration complete
+AT-0007.0: AP: Barometer 2 calibration complete
+AT-0007.1: AP: ArduPilot Ready
+AT-0007.1: AP: AHRS: DCM active
+AT-0007.1: Reboot complete
+AT-0007.1: set_parameters: ({})
+AT-0007.1: Simstate Close to startup location: dist=0.000000 max=1.000000 (simstate: lat=-35.362938,lon=149.165085,alt=0.0 start-loc: lat=-35.362938,lon=149.165085,alt=584.1)
+AT-0007.1: FAILED: "SkybrushRTKLanding (Return to the physical launch point with an intentionally offset show origin.)": FileExistsError(17, 'File exists') (see /mnt/d/study/firmware/ardupilot/dsh-tmp/buildlogs/ArduCopter-SkybrushRTKLanding.txt)
+AT-0007.1: AP: RC7: SaveWaypoint MIDDLE
+AT-0007.1: Received (MISSION_ACK {target_system : 250, target_component : 250, type : 0, mission_type : 1})
+AT-0007.1: MISSION_ACK.target_system has expected value 250
+AT-0007.1: MISSION_ACK.target_component has expected value 250
+AT-0007.1: MISSION_ACK.type has expected value 0 (MAV_MISSION_ACCEPTED)
+AT-0007.1: AP: Fence Indexed OK
+AT-0007.1: Received (MISSION_ACK {target_system : 250, target_component : 250, type : 0, mission_type : 0})
+AT-0007.1: MISSION_ACK.target_system has expected value 250
+AT-0007.1: MISSION_ACK.target_component has expected value 250
+AT-0007.1: MISSION_ACK.type has expected value 0 (MAV_MISSION_ACCEPTED)
+AT-0007.1: AP: Flight plan received
+AT-0007.1: Received (MISSION_ACK {target_system : 250, target_component : 250, type : 0, mission_type : 2})
+AT-0007.1: MISSION_ACK.target_system has expected value 250
+AT-0007.1: MISSION_ACK.target_component has expected value 250
+AT-0007.1: MISSION_ACK.type has expected value 0 (MAV_MISSION_ACCEPTED)

@@ -124,7 +124,7 @@
       <tr><td>D-07</td><td><span class="badge p1">P1</span></td><td>库内 SITL 混入</td><td><span class="badge fixed">已修复</span></td></tr>
       <tr><td>D-08</td><td><span class="badge p1">P1</span></td><td>Loader 失败不可见</td><td><span class="badge fixed">已修复</span></td></tr>
       <tr><td>D-09</td><td><span class="badge p1">P1</span></td><td>GCS_FTP 修改无论证</td><td><span class="badge fixed">已修复</span></td></tr>
-      <tr><td>D-10</td><td><span class="badge p2">P2</span></td><td>Pyro 无互锁文档</td><td><span class="badge todo">未修复</span></td></tr>
+      <tr><td>D-10</td><td><span class="badge p2">P2</span></td><td>Pyro 无互锁文档</td><td><span class="badge todo">➖ 范围外</span></td></tr>
       <tr><td>D-11</td><td><span class="badge p2">P2</span></td><td>单文件 1429 行</td><td><span class="badge fixed">已修复</span></td></tr>
       <tr><td>D-12</td><td><span class="badge p2">P2</span></td><td>Error 舞台不完整</td><td><span class="badge fixed">已修复</span></td></tr>
       <tr><td>D-13</td><td><span class="badge p2">P2</span></td><td>无 WCET 标定</td><td><span class="badge todo">未修复</span></td></tr>
@@ -566,10 +566,10 @@ af40677412 增加降落代码      <span class="del">← 无前缀</span></pre>
 </div>
 
 <div class="item todo" data-s="todo">
-  <div class="i-head"><span class="badge todo">⏳ 未修复</span><span class="badge p2">P2</span><h3>D-10 · 烟火子系统无硬件级互锁文档</h3></div>
+  <div class="i-head"><span class="badge todo">➖ 范围外</span><span class="badge p2">P2</span><h3>D-10 · 烟火子系统无硬件级互锁文档</h3></div>
   <div class="i-body">
-    <div class="defer"><b>暂缓原因</b>：互锁方案（独立使能通道、上电自检流程）涉及真火工品硬件设计，需要硬件团队共同评审，软件侧单独文档化无意义。</div>
-    <div class="reason"><b>后续路径</b>：硬件/软件联合评审 → 文档化使能链路与自检矩阵 → 落实到 _Pyro.cpp 检查逻辑。</div>
+    <div class="defer"><b>重新定性（2026-12-30）</b>：产品定位为<b>灯光秀</b>，无烟火需求。硬件证据：SCH_SeryFC_1008A（4 页原理图）中不存在任何烟火点火通道（无点火 MOSFET / 点火信口 / 独立使能接线）。</div>
+    <div class="reason"><b>处置</b>：上游 Skybrush _Pyro 代码保留不启用（不改行为）；若未来硬件组在后续版本设计烟火通道（独立使能 + 回读），再重启互锁评审与 _Pyro.cpp 检查逻辑。此前"暂缓待硬件评审"的定性修正为"范围外"。</div>
   </div>
 </div>
 

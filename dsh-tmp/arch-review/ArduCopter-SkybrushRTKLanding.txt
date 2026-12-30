@@ -1,0 +1,237 @@
+AT-0004.2: ##################################################################################
+AT-0004.2: ########## SkybrushRTKLanding (Return to the physical launch point with an intentionally offset show origin.)  ##########
+AT-0004.2: ##################################################################################
+AT-0004.2: Doing timesync roundtrip
+AT-0004.2: Received: TIMESYNC {tc1 : 5333790000, ts1 : 142250}
+AT-0004.2: Received TIMESYNC response after 0.000000s
+AT-0004.3: AP: EKF3 IMU1 tilt alignment complete
+AT-0004.3: AP: EKF3 IMU0 tilt alignment complete
+AT-0004.3: AP: EKF3 IMU1 MAG0 initial yaw alignment complete
+AT-0004.3: AP: EKF3 IMU0 MAG0 initial yaw alignment complete
+AT-0004.3: RC values good
+AT-0004.3: Drained 12 messages from mav (10960.724739/s)
+AT-0004.3: Changing mode to STABILIZE
+AT-0004.3: Sending COMMAND_LONG to (1,1) (MAV_CMD_DO_SET_MODE=176) (p1=1.000000 p2=0.000000 p3=0.000000 p4=0.000000 p5=0.000000 p6=0.000000  p7=0.000000)
+AT-0004.5: Got mode STABILIZE
+AT-0004.5: Drained 0 messages from mav (0.000000/s)
+AT-0004.7: Changing mode to STABILIZE
+AT-0004.7: Sending COMMAND_LONG to (1,1) (MAV_CMD_DO_SET_MODE=176) (p1=1.000000 p2=0.000000 p3=0.000000 p4=0.000000 p5=0.000000 p6=0.000000  p7=0.000000)
+AT-0004.9: Got mode STABILIZE
+AT-0005.0: RC values good
+AT-0005.0: set_parameters: ({'SIM_GPS1_ACC': 0.02, 'SHOW_OPTIONS': 16, 'SHOW_POST_ACTION': 1, 'SHOW_SYNC_MODE': 1, 'SHOW_START_AUTH': 0, 'SHOW_START_TIME': -1})
+AT-0005.0: SIM_GPS1_ACC want=0.020000 autopilot=None (attempt=1/60)
+AT-0005.0: Requesting (SIM_GPS1_ACC)
+AT-0005.0: SHOW_OPTIONS want=16.000000 autopilot=None (attempt=1/60)
+AT-0005.0: Requesting (SHOW_OPTIONS)
+AT-0005.0: SHOW_POST_ACTION want=1.000000 autopilot=None (attempt=1/60)
+AT-0005.0: Requesting (SHOW_POST_ACTION)
+AT-0005.0: SHOW_SYNC_MODE want=1.000000 autopilot=None (attempt=1/60)
+AT-0005.0: Requesting (SHOW_SYNC_MODE)
+AT-0005.0: SHOW_START_AUTH want=0.000000 autopilot=None (attempt=1/60)
+AT-0005.0: Requesting (SHOW_START_AUTH)
+AT-0005.0: SHOW_START_TIME want=-1.000000 autopilot=None (attempt=1/60)
+AT-0005.0: Requesting (SHOW_START_TIME)
+AT-0005.0: Received wanted PARAM_VALUE SIM_GPS1_ACC=0.300000
+AT-0005.0: Received wanted PARAM_VALUE SHOW_OPTIONS=0.000000
+AT-0005.0: Received wanted PARAM_VALUE SHOW_POST_ACTION=1.000000
+AT-0005.0: Received wanted PARAM_VALUE SHOW_SYNC_MODE=1.000000
+AT-0005.0: Received wanted PARAM_VALUE SHOW_START_AUTH=0.000000
+AT-0005.0: Received wanted PARAM_VALUE SHOW_START_TIME=-1.000000
+AT-0005.0: SIM_GPS1_ACC want=0.020000 autopilot=0.30000001192092896 (attempt=2/60)
+AT-0005.0: Sending set (SIM_GPS1_ACC) to (0.020000) (old=0.300000)
+AT-0005.0: SHOW_OPTIONS want=16.000000 autopilot=0.0 (attempt=2/60)
+AT-0005.0: Sending set (SHOW_OPTIONS) to (16.000000) (old=0.000000)
+AT-0005.0: SHOW_POST_ACTION want=1.000000 autopilot=1.0 (attempt=2/60)
+AT-0005.0: SHOW_POST_ACTION is now 1.000000
+AT-0005.0: SHOW_SYNC_MODE want=1.000000 autopilot=1.0 (attempt=2/60)
+AT-0005.0: SHOW_SYNC_MODE is now 1.000000
+AT-0005.0: SHOW_START_AUTH want=0.000000 autopilot=0.0 (attempt=2/60)
+AT-0005.0: SHOW_START_AUTH is now 0.000000
+AT-0005.0: SHOW_START_TIME want=-1.000000 autopilot=-1.0 (attempt=2/60)
+AT-0005.0: SHOW_START_TIME is now -1.000000
+AT-0005.1: Received wanted PARAM_VALUE SIM_GPS1_ACC=0.020000
+AT-0005.1: Received wanted PARAM_VALUE SHOW_OPTIONS=16.000000
+AT-0005.1: SIM_GPS1_ACC want=0.020000 autopilot=0.019999999552965164 (attempt=3/60)
+AT-0005.1: SIM_GPS1_ACC is now 0.020000
+AT-0005.1: SHOW_OPTIONS want=16.000000 autopilot=16.0 (attempt=3/60)
+AT-0005.1: SHOW_OPTIONS is now 16.000000
+AT-0005.1: AP: GPS 1: probing for u-blox at 230400 baud
+AT-0005.1: AP: GPS 1: detected u-blox
+AT-0005.1: Waiting for ready to arm
+AT-0005.1: Sending param_request_read for (AHRS_EKF_TYPE)
+AT-0005.2: get_parameter(AHRS_EKF_TYPE): PARAM_VALUE {param_id : AHRS_EKF_TYPE, param_value : 3.0, param_type : 2, param_count : 1422, param_index : 65535}
+AT-0005.2: Waiting for EKF value 831
+AT-0005.2: Want=831 got=167 errors=128
+AT-0005.4: Want=831 got=167 errors=128
+AT-0005.6: Want=831 got=167 errors=128
+AT-0005.8: Want=831 got=167 errors=128
+AT-0006.1: Want=831 got=167 errors=128
+AT-0006.3: Want=831 got=167 errors=128
+AT-0006.5: Want=831 got=167 errors=128
+AT-0006.7: Want=831 got=167 errors=128
+AT-0006.9: Want=831 got=167 errors=128
+AT-0007.1: AP: EKF3 IMU1 origin set
+AT-0007.1: AP: Field Elevation Set: 584m
+AT-0007.1: Want=831 got=167 errors=128
+AT-0007.1: AP: EKF3 IMU0 origin set
+AT-0007.4: Want=831 got=167 errors=128
+AT-0007.6: Want=831 got=167 errors=128
+AT-0007.8: Want=831 got=167 errors=128
+AT-0008.1: Want=831 got=167 errors=128
+AT-0008.3: Want=831 got=167 errors=128
+AT-0008.5: Want=831 got=167 errors=128
+AT-0008.7: Want=831 got=167 errors=128
+AT-0008.9: Want=831 got=167 errors=128
+AT-0009.1: Want=831 got=167 errors=128
+AT-0009.4: Want=831 got=167 errors=128
+AT-0009.6: Want=831 got=167 errors=128
+AT-0009.8: Want=831 got=167 errors=128
+AT-0010.0: Want=831 got=167 errors=128
+AT-0010.2: Want=831 got=167 errors=128
+AT-0010.4: Want=831 got=167 errors=128
+AT-0010.7: Want=831 got=167 errors=128
+AT-0010.9: Want=831 got=167 errors=128
+AT-0011.1: Want=831 got=167 errors=128
+AT-0011.4: Want=831 got=167 errors=128
+AT-0011.4: AP: EKF3 IMU0 is using GPS
+AT-0011.4: AP: EKF3 IMU1 is using GPS
+AT-0011.4: EKF Flags OK
+AT-0011.4: Waiting for GPS health
+AT-0011.5: GPS healthy after 0.000000/30.000000 seconds
+AT-0011.6: Polled home position (HOME_POSITION {latitude : -353629380, longitude : 1491650850, altitude : 584090, x : 0.0, y : 0.0, z : -0.0, q : [nan, nan, nan, nan], approach_x : 0.0, approach_y : 0.0, approach_z : 0.0, time_usec : 42544642})
+AT-0011.6: Doing timesync roundtrip
+AT-0011.6: Received: TIMESYNC {tc1 : 42738822000, ts1 : 145250}
+AT-0011.6: Received TIMESYNC response after 0.000000s
+AT-0011.8: Took 33 seconds to become armable
+AT-0011.8: Sending COMMAND_INT to (1,1) (MAV_CMD_USER_1=31010) (p1=0.000000 p2=0.000000 p3=0.000000 p4=0.000000 p5=0 p6=0  p7=0.000000 f=5)
+AT-0011.8: ACK received: COMMAND_ACK {command : 31010, result : 0, progress : 0, result_param2 : 0, target_system : 250, target_component : 250} (0.000000s)
+AT-0011.8: Sending param_request_read for (SHOW_ORIGIN_AMSL)
+AT-0011.9: get_parameter(SHOW_ORIGIN_AMSL): PARAM_VALUE {param_id : SHOW_ORIGIN_AMSL, param_value : -10000000.0, param_type : 6, param_count : 1422, param_index : 65535}
+AT-0011.9: Sending COMMAND_INT to (1,1) (MAV_CMD_USER_2=31011) (p1=0.000000 p2=0.000000 p3=0.000000 p4=0.000000 p5=-353629344 p6=1491650850  p7=-10000000.000000 f=5)
+AT-0011.9: ACK received: COMMAND_ACK {command : 31011, result : 0, progress : 0, result_param2 : 0, target_system : 250, target_component : 250} (0.000000s)
+AT-0012.0: Sending COMMAND_LONG to (1,1) (MAV_CMD_DO_SET_MODE=176) (p1=1.000000 p2=127.000000 p3=0.000000 p4=0.000000 p5=0.000000 p6=0.000000  p7=0.000000)
+AT-0012.0: ACK received: COMMAND_ACK {command : 176, result : 0, progress : 0, result_param2 : 0, target_system : 250, target_component : 250} (0.000000s)
+AT-0012.0: Waiting for ready to arm
+AT-0012.0: Sending param_request_read for (AHRS_EKF_TYPE)
+AT-0012.1: get_parameter(AHRS_EKF_TYPE): PARAM_VALUE {param_id : AHRS_EKF_TYPE, param_value : 3.0, param_type : 2, param_count : 1422, param_index : 65535}
+AT-0012.1: Waiting for EKF value 831
+AT-0012.1: Want=831 got=831 errors=0
+AT-0012.1: EKF Flags OK
+AT-0012.1: Waiting for GPS health
+AT-0012.2: GPS healthy after 0.000000/30.000000 seconds
+AT-0012.2: Polled home position (HOME_POSITION {latitude : -353629380, longitude : 1491650850, altitude : 584080, x : 0.0, y : 0.0, z : 0.009999999776482582, q : [nan, nan, nan, nan], approach_x : 0.0, approach_y : 0.0, approach_z : 0.0, time_usec : 45751692})
+AT-0012.2: Doing timesync roundtrip
+AT-0012.3: Received: TIMESYNC {tc1 : 45941707000, ts1 : 146250}
+AT-0012.3: Received TIMESYNC response after 0.000000s
+AT-0012.4: Took 2 seconds to become armable
+AT-0012.4: set_parameters: ({'SHOW_START_TIME': 179044})
+AT-0012.4: SHOW_START_TIME want=179044.000000 autopilot=None (attempt=1/10)
+AT-0012.4: Requesting (SHOW_START_TIME)
+AT-0012.5: Received wanted PARAM_VALUE SHOW_START_TIME=-1.000000
+AT-0012.5: SHOW_START_TIME want=179044.000000 autopilot=-1.0 (attempt=2/10)
+AT-0012.5: Sending set (SHOW_START_TIME) to (179044.000000) (old=-1.000000)
+AT-0012.5: Received wanted PARAM_VALUE SHOW_START_TIME=179044.000000
+AT-0012.5: SHOW_START_TIME want=179044.000000 autopilot=179044.0 (attempt=3/10)
+AT-0012.5: SHOW_START_TIME is now 179044.000000
+AT-0012.5: set_parameters: ({'SHOW_START_AUTH': 1})
+AT-0012.5: SHOW_START_AUTH want=1.000000 autopilot=None (attempt=1/10)
+AT-0012.5: Requesting (SHOW_START_AUTH)
+AT-0012.6: Received wanted PARAM_VALUE SHOW_START_AUTH=0.000000
+AT-0012.6: SHOW_START_AUTH want=1.000000 autopilot=0.0 (attempt=2/10)
+AT-0012.6: Sending set (SHOW_START_AUTH) to (1.000000) (old=0.000000)
+AT-0012.6: Received wanted PARAM_VALUE SHOW_START_AUTH=1.000000
+AT-0012.6: SHOW_START_AUTH want=1.000000 autopilot=1.0 (attempt=3/10)
+AT-0012.6: SHOW_START_AUTH is now 1.000000
+AT-0013.4: AP: Arming motors
+AT-0013.5: Motors ARMED
+AT-0013.5: Waiting for Altitude=2.85 with accuracy 0.65
+AT-0013.6: Altitude=0.00 (want 2.850000 +- 0.650000)
+AT-0013.8: Altitude=0.00 (want 2.850000 +- 0.650000)
+AT-0014.0: Altitude=0.00 (want 2.850000 +- 0.650000)
+AT-0014.2: Altitude=0.00 (want 2.850000 +- 0.650000)
+AT-0014.4: Altitude=0.00 (want 2.850000 +- 0.650000)
+AT-0014.7: Altitude=0.00 (want 2.850000 +- 0.650000)
+AT-0014.9: Altitude=0.00 (want 2.850000 +- 0.650000)
+AT-0015.1: Altitude=0.00 (want 2.850000 +- 0.650000)
+AT-0015.3: Altitude=0.53 (want 2.850000 +- 0.650000)
+AT-0015.6: Altitude=2.37 (got 2.850000 +- 0.650000)
+AT-0015.6: Attained Altitude=2.371
+AT-0015.6: Waiting for text : show: rtk landing target accepted
+AT-0015.6:   statustext got=(Arming motors) want=(Show: RTK landing target accepted)
+AT-0015.6: AP: EKF3 IMU0 MAG0 in-flight yaw alignment complete
+AT-0015.6: AP: EKF3 IMU1 MAG0 in-flight yaw alignment complete
+AT-0018.6: AP: Show: RTK landing target accepted
+AT-0018.6: Received expected text: show: rtk landing target accepted
+AT-0018.6: Waiting for DISARM
+AT-0018.6: Waiting for disarm (0.00s so far of allowed 30.00)
+AT-0018.9: Waiting for disarm (1.20s so far of allowed 30.00)
+AT-0019.1: Waiting for disarm (2.20s so far of allowed 30.00)
+AT-0019.1: AP: SIM Hit ground at 0.496616 m/s
+AT-0019.4: AP: RTK landing estimated offset 0.03 m
+AT-0019.5: Waiting for disarm (4.20s so far of allowed 30.00)
+AT-0019.5: AP: Disarming motors
+AT-0019.7: DISARMED after 4.20 seconds (allowed=30.00)
+AT-0019.7: RTK landing horizontal error 0.048 m
+AT-0019.7: Drained 7 messages from mav (9952.585763/s)
+AT-0019.9: set_parameters: ({'SHOW_POST_ACTION': 1.0, 'SHOW_SYNC_MODE': 1.0, 'SHOW_START_AUTH': 0.0, 'SHOW_START_TIME': -1.0, 'SIM_GPS1_ACC': 0.30000001192092896, 'SHOW_OPTIONS': 0.0})
+AT-0019.9: SHOW_POST_ACTION want=1.000000 autopilot=None (attempt=1/60)
+AT-0019.9: Requesting (SHOW_POST_ACTION)
+AT-0019.9: SHOW_SYNC_MODE want=1.000000 autopilot=None (attempt=1/60)
+AT-0019.9: Requesting (SHOW_SYNC_MODE)
+AT-0019.9: SHOW_START_AUTH want=0.000000 autopilot=None (attempt=1/60)
+AT-0019.9: Requesting (SHOW_START_AUTH)
+AT-0019.9: SHOW_START_TIME want=-1.000000 autopilot=None (attempt=1/60)
+AT-0019.9: Requesting (SHOW_START_TIME)
+AT-0019.9: SIM_GPS1_ACC want=0.300000 autopilot=None (attempt=1/60)
+AT-0019.9: Requesting (SIM_GPS1_ACC)
+AT-0019.9: SHOW_OPTIONS want=0.000000 autopilot=None (attempt=1/60)
+AT-0019.9: Requesting (SHOW_OPTIONS)
+AT-0019.9: Received wanted PARAM_VALUE SHOW_POST_ACTION=1.000000
+AT-0019.9: Received wanted PARAM_VALUE SHOW_SYNC_MODE=1.000000
+AT-0019.9: Received wanted PARAM_VALUE SHOW_START_AUTH=1.000000
+AT-0019.9: Received wanted PARAM_VALUE SHOW_START_TIME=179044.000000
+AT-0019.9: Received wanted PARAM_VALUE SIM_GPS1_ACC=0.020000
+AT-0019.9: SHOW_POST_ACTION want=1.000000 autopilot=1.0 (attempt=2/60)
+AT-0019.9: SHOW_POST_ACTION is now 1.000000
+AT-0019.9: SHOW_SYNC_MODE want=1.000000 autopilot=1.0 (attempt=2/60)
+AT-0019.9: SHOW_SYNC_MODE is now 1.000000
+AT-0019.9: SHOW_START_AUTH want=0.000000 autopilot=1.0 (attempt=2/60)
+AT-0019.9: Sending set (SHOW_START_AUTH) to (0.000000) (old=1.000000)
+AT-0019.9: SHOW_START_TIME want=-1.000000 autopilot=179044.0 (attempt=2/60)
+AT-0019.9: Sending set (SHOW_START_TIME) to (-1.000000) (old=179044.000000)
+AT-0019.9: SIM_GPS1_ACC want=0.300000 autopilot=0.019999999552965164 (attempt=2/60)
+AT-0019.9: Sending set (SIM_GPS1_ACC) to (0.300000) (old=0.020000)
+AT-0019.9: SHOW_OPTIONS want=0.000000 autopilot=None (attempt=2/60)
+AT-0019.9: Requesting (SHOW_OPTIONS)
+AT-0019.9: Received wanted PARAM_VALUE SHOW_OPTIONS=16.000000
+AT-0019.9: Received wanted PARAM_VALUE SHOW_START_AUTH=0.000000
+AT-0019.9: Received wanted PARAM_VALUE SHOW_START_TIME=-1.000000
+AT-0019.9: Received wanted PARAM_VALUE SIM_GPS1_ACC=0.300000
+AT-0020.0: Received wanted PARAM_VALUE SHOW_OPTIONS=16.000000
+AT-0020.0: SHOW_START_AUTH want=0.000000 autopilot=0.0 (attempt=3/60)
+AT-0020.0: SHOW_START_AUTH is now 0.000000
+AT-0020.0: SHOW_START_TIME want=-1.000000 autopilot=-1.0 (attempt=3/60)
+AT-0020.0: SHOW_START_TIME is now -1.000000
+AT-0020.0: SIM_GPS1_ACC want=0.300000 autopilot=0.30000001192092896 (attempt=3/60)
+AT-0020.0: SIM_GPS1_ACC is now 0.300000
+AT-0020.0: SHOW_OPTIONS want=0.000000 autopilot=16.0 (attempt=3/60)
+AT-0020.0: Sending set (SHOW_OPTIONS) to (0.000000) (old=16.000000)
+AT-0020.0: Received wanted PARAM_VALUE SHOW_OPTIONS=0.000000
+AT-0020.0: SHOW_OPTIONS want=0.000000 autopilot=0.0 (attempt=4/60)
+AT-0020.0: SHOW_OPTIONS is now 0.000000
+AT-0020.0: Drained 0 messages from mav (0.000000/s)
+AT-0020.1: PASSED: "SkybrushRTKLanding (Return to the physical launch point with an intentionally offset show origin.)"
+AT-0020.1: Received (MISSION_ACK {target_system : 250, target_component : 250, type : 0, mission_type : 1})
+AT-0020.1: MISSION_ACK.target_system has expected value 250
+AT-0020.1: MISSION_ACK.target_component has expected value 250
+AT-0020.1: MISSION_ACK.type has expected value 0 (MAV_MISSION_ACCEPTED)
+AT-0020.1: AP: Fence Indexed OK
+AT-0020.1: Received (MISSION_ACK {target_system : 250, target_component : 250, type : 0, mission_type : 0})
+AT-0020.1: MISSION_ACK.target_system has expected value 250
+AT-0020.1: MISSION_ACK.target_component has expected value 250
+AT-0020.1: MISSION_ACK.type has expected value 0 (MAV_MISSION_ACCEPTED)
+AT-0020.1: AP: Flight plan received
+AT-0020.1: Received (MISSION_ACK {target_system : 250, target_component : 250, type : 0, mission_type : 2})
+AT-0020.1: MISSION_ACK.target_system has expected value 250
+AT-0020.1: MISSION_ACK.target_component has expected value 250
+AT-0020.1: MISSION_ACK.type has expected value 0 (MAV_MISSION_ACCEPTED)
