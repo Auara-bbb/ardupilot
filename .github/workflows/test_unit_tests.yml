@@ -123,6 +123,7 @@ jobs:
         with:
           submodules: 'recursive'
       # Put ccache into github cache for faster build
+      # v2: busted previous cache after a truncated-object corruption (ar: file truncated) served from cache
       - name: Prepare ccache timestamp
         id: ccache_cache_timestamp
         run: |
@@ -132,8 +133,8 @@ jobs:
         uses: actions/cache@v5
         with:
           path: ~/.ccache
-          key: ${{github.workflow}}-ccache-${{ matrix.toolchain }}-${{steps.ccache_cache_timestamp.outputs.timestamp}}
-          restore-keys: ${{github.workflow}}-ccache-${{ matrix.toolchain }}-  # restore ccache from either previous build on this branch or on master
+          key: ${{github.workflow}}-ccache-v2-${{ matrix.toolchain }}-${{steps.ccache_cache_timestamp.outputs.timestamp}}
+          restore-keys: ${{github.workflow}}-ccache-v2-${{ matrix.toolchain }}-  # restore ccache from either previous build on this branch or on master
       - name: setup ccache
         run: |
           . .github/workflows/ccache.env
